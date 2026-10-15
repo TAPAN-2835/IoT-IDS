@@ -3,94 +3,582 @@
 
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do.\do_}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
-% Load dynamically generated numbers
+% Every number in this paper is a macro generated from results/ by paper/build_numbers.py.
+\providecommand{\TBD}{\textcolor{red}{[TBD]}}
 \input{numbers}
+% Table bodies are generated files; \@@input (the primitive) is expandable, so it works inside tabular before \bottomrule.
+\makeatletter\newcommand{\tableinput}[1]{\@@input #1.tex }\makeatother
 
 \begin{document}
 
-\title{Auditing Shortcut Learning in IoT Intrusion Detection: Leakage, Detection Ceilings and Faithful Explanations}
+\title{Auditing Shortcut Learning in IoT Intrusion Detection:\\Leakage, Detection Ceilings and Faithful Explanations}
 
 \author{
-\IEEEauthorblockN{1\textsuperscript{st} Given Name Surname}
-\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
-\textit{name of organization (of Aff.)}\\
-City, Country \\
-email address or ORCID}
+\IEEEauthorblockN{Author names withheld for review}
+\IEEEauthorblockA{\textit{Department, Institution}\\
+City, Country\\
+email}
 }
 
 \maketitle
 
 \begin{abstract}
-Reported near-perfect accuracy on IoT/IIoT intrusion benchmarks is rarely accompanied by an audit of non-behavioural shortcuts. We present a leakage audit protocol and apply it to Edge-IIoTset and CICIoT2023, identifying representation and capture-level artifacts. We quantify the irreducible-error ceiling under a cleaned feature policy, showing that \HiddenPct\ of attack packets are indistinguishable from normal traffic. We demonstrate how reported accuracy changes once shortcuts are removed, observing a drop from \FerragRepAcc\ to \FerragCleanAcc\ in previous pipelines. Within this controlled setting we compare per-packet models against strong tabular baselines, evaluate SHAP fidelity via retraining-based removal, and report edge deployment trade-offs.
+Intrusion detectors for IoT networks are often reported with near-perfect accuracy on public benchmarks. We
+audit what such detectors learn on Edge-IIoTset and CICIoT2023, with a shortcut probe of UNSW-NB15. Re-running
+the Edge-IIoTset authors' pipeline reproduces \FerragRepAcc{} binary accuracy, but a single one-hot
+column---the spelling of empty fields, ``0'' in normal and ``0.0'' in attack captures---already separates the
+classes. With this shortcut, per-packet identifiers and a protocol present only in normal traffic removed, a
+tuned CNN-GRU reaches \CnnGruFone{} Macro-F1, no better than a small MLP and below XGBoost (\XgbFone). An
+exact-pattern analysis explains the limit: \HiddenPct{} of attack packets in the test split match packets that
+are mostly normal in training, which we trace to file-level labelling of attack captures. SHAP and permutation
+importance pass a retraining-based fidelity test with random controls; a global LIME ranking does not, and
+zeroing features at inference, the test used in prior work, overstates importance. At the event level every
+attack session is detected, a median of \EventsMedianSec\,s after it starts, at the cost of about \WinFAh{}
+false alerts per hour. Reported accuracy on these benchmarks depends on encoding, identifier and
+de-duplication choices that should be audited and stated.
 \end{abstract}
 
 \begin{IEEEkeywords}
-IoT, Intrusion Detection, Explainable AI, Shortcut Learning, Leakage
+IoT security, intrusion detection, shortcut learning, data leakage, explainable AI, Edge-IIoTset, CICIoT2023
 \end{IEEEkeywords}
 
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Introduction}
-Intrusion detection systems (IDS) for IoT networks often report near-perfect accuracy (e.g., 99.99\% \cite{ferrag2022edge}), which is highly suspicious given the complexity of the data \cite{arp2022dos, kapoor2023leakage, geirhos2020shortcut}. This paper audits these scores to identify underlying artifacts and shortcuts rather than proposing yet another black-box model. Our contributions are:
-1) A leakage audit protocol that found encoding shortcuts in Edge-IIoTset and CICIoT2023.
-2) A measured empirical detection ceiling under a cleaned feature set.
-3) A retraining-based test of explanation fidelity across explainers \cite{lundberg2017unified, ribeiro2016why}.
-4) An honest benchmark comparing neural networks (CNN-GRU \cite{cho2014learning}) to tabular baselines (XGBoost \cite{chen2016xgboost}) with validation-only thresholds \cite{akiba2019optuna}.
 
+Intrusion detection systems for IoT and IIoT networks are routinely reported with
+near-perfect scores on public benchmarks; the dataset paper of Edge-IIoTset reports
+\FerragReported{} binary accuracy for a deep neural network~\cite{ferrag2022edge}. Such
+scores are hard to reconcile with what a single packet can reveal about intent, and work
+on machine learning in security has shown that benchmark artefacts---capture-specific
+fields, labelling choices, duplicated records---can be learned instead of
+behaviour~\cite{arp2022dos,engelen2021trouble,kapoor2023leakage}. In the vocabulary of
+Geirhos et al.~\cite{geirhos2020shortcut}, such a model learns a \emph{shortcut}: a
+decision rule that works on the benchmark but not for the reason intended.
+
+This paper does not propose a new detector. It audits what an IoT intrusion detector
+learns on two current benchmarks and asks four questions:
+\begin{itemize}
+\item[RQ1] Does a standard pipeline reach near-perfect accuracy through non-behavioural shortcuts?
+\item[RQ2] With every shortcut our audit detects removed, what performance is achievable, and what limits it?
+\item[RQ3] Do feature attributions reflect what the model needs, and does the choice of fidelity test change the answer?
+\item[RQ4] What do the resulting models cost on an edge CPU, and how do they behave at the level of attack events and under perturbation?
+\end{itemize}
+
+\textbf{Contributions.}
+(1)~A leakage audit protocol for packet- and flow-level IoT datasets (representation
+scan, identifier removal, single-feature and shallow-tree probes, an exact-pattern
+detection ceiling, and data fingerprints that tie every model to its data). It finds an
+empty-field encoding shortcut (``0'' vs.\ ``0.0'') in Edge-IIoTset and a window-size
+shortcut in CICIoT2023, and we show what the dataset authors' pipeline achieves with and
+without them.
+(2)~A measured, empirical detection ceiling for Edge-IIoTset under the cleaned feature set:
+\HiddenPct{} of attack packets in the test split have a feature vector that is mostly
+Normal in training, which we trace to file-level labelling of application-layer attack
+captures.
+(3)~A retraining-based fidelity test for explanations with random controls, applied to
+four explainers and compared with the zero-at-inference test used in prior work.
+(4)~An honest benchmark: three seeds, validation-only thresholds, an ablation against
+simpler networks and gradient-boosted trees, single-thread CPU cost, event-level
+detection, adversarial perturbation, and a second dataset. All numbers in this paper are
+generated from the released result files.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Related Work}
-Table~\ref{tab:related} compares our work against recent literature using these datasets \cite{munilla2026xai, sharma2025self, wang2025shap, udurume2026shap}. We note that previous works often do not report a check for data leakage or evaluate explanation fidelity using retraining.
 
-\begin{table*}[htbp]
-\caption{Related Work Comparison}
+\textbf{IoT intrusion datasets.} Edge-IIoTset~\cite{ferrag2022edge} provides packet-level
+records from an IIoT testbed with 14 attacks; CICIoT2023~\cite{neto2023ciciot} provides
+flow-window features for 33 attacks on 105 devices; UNSW-NB15~\cite{moustafa2015unsw} is a
+widely used general network dataset with an official train/test partition.
+\textbf{Explainable IoT intrusion detection.} Recent work explains IoT detectors with SHAP
+and LIME: Munilla and Khammas evaluate explanations under DeepFool
+perturbations~\cite{munilla2026xai}; Sharma et al.\ combine self-attention with
+SHAP/LIME~\cite{sharma2025self}; Wang et al.\ apply SHAP and LIME to interpretable
+models~\cite{wang2025shap}; Udurume et al.\ explain a 1D-CNN and test fidelity by zeroing
+the top features at inference~\cite{udurume2026shap}. SHAP~\cite{lundberg2017unified} and
+LIME~\cite{ribeiro2016why} are the explainers used throughout.
+\textbf{Pitfalls and shortcuts.} Arp et al.\ catalogue pitfalls of machine learning in
+security, including spurious correlations and data snooping~\cite{arp2022dos}; Engelen
+et al.\ document labelling and feature-extraction errors in CICIDS2017~\cite{engelen2021trouble};
+Kapoor and Narayanan give a taxonomy of leakage~\cite{kapoor2023leakage}; Geirhos et al.\
+frame shortcut learning~\cite{geirhos2020shortcut}. Table~\ref{tab:related} summarises
+what each related IoT study checks; it is a comparison of evaluation practice, not of
+accuracy, because only two of the studies use Edge-IIoTset.
+
+\begin{table*}[t]
+\caption{What each study checks (as reported in the papers). Accuracies are not comparable across datasets.}
 \label{tab:related}
-\centering
-\begin{tabular}{|l|l|l|l|l|}
-\hline
-\textbf{Paper} & \textbf{Dataset(s)} & \textbf{Reported} & \textbf{Shortcut Check} & \textbf{Explanation Eval} \\
-\hline
-Ferrag 2022 \cite{ferrag2022edge} & Edge-IIoTset & 99.99\% binary & No & n/a \\
-Munilla 2026 \cite{munilla2026xai} & Edge-IIoT, etc. & No accuracy reported & No (all 63 features) & Robustness under DeepFool \\
-Sharma 2025 \cite{sharma2025self} & BoT-IoT, etc. & 97.9--99.6\% & No & SHAP--LIME alignment \\
-Wang 2025 \cite{wang2025shap} & UNSW-NB15, etc. & up to 99.8\% & No & None \\
-Udurume 2026 \cite{udurume2026shap} & UNSW-NB15, etc. & 97.5\% F1 & No & Zeroing at inference \\
-\textbf{Ours} & Edge-IIoTset, CICIoT2023 \cite{neto2023ciciot} & \CnnGruFone\ (honest) & \textbf{Yes, two found} & \textbf{Retraining with random controls} \\
-\hline
+\centering\footnotesize
+\begin{tabular}{@{}p{2.5cm}p{3.0cm}p{3.2cm}p{3.3cm}p{4.4cm}@{}}
+\toprule
+\textbf{Study} & \textbf{Datasets} & \textbf{Reported} & \textbf{Shortcut / leakage check} & \textbf{Explanation evaluation} \\
+\midrule
+Ferrag et al.~\cite{ferrag2022edge} & Edge-IIoTset & 99.99\% binary, 94.67\% 15-class (DNN) & not reported & -- \\
+Munilla \& Khammas~\cite{munilla2026xai} & Edge-IIoT, BoT-IoT, N-BaIoT & no accuracy reported & not reported (all 63 columns) & sparsity, completeness, DeepFool robustness \\
+Sharma et al.~\cite{sharma2025self} & BoT-IoT, N-BaIoT, UNSW-NB15 & 97.9--99.6\% & not reported & SHAP--LIME agreement \\
+Wang et al.~\cite{wang2025shap} & UNSW-NB15, CICIDS2017 & up to 99.8\% & not reported & single-sample plots \\
+Udurume et al.~\cite{udurume2026shap} & UNSW-NB15, WUSTL-IIoT & 97.5\% F1 & not reported & zeroing at inference, Jaccard stability \\
+\textbf{This work} & Edge-IIoTset, CICIoT2023, UNSW-NB15 & \CnnGruFone{} Macro-F1 (cleaned) & two shortcuts found and removed & retraining with random controls, 4 explainers \\
+\bottomrule
 \end{tabular}
 \end{table*}
 
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Datasets}
-We utilize Edge-IIoTset and CICIoT2023 \cite{neto2023ciciot}. Edge-IIoTset suffers from file-level labels, while CICIoT2023 contains window-size artifacts which we successfully mitigated.
 
-\section{Audit Protocol}
-We implement a robust protocol including representation scans and identifier removals (e.g., \textit{tcp.seq}). We empirically demonstrated a detection ceiling, discovering that \HiddenPct\ of attack packets share identical feature patterns with normal packets, capping maximum detection to \CeilingDetect.
+\textbf{Edge-IIoTset.} We use the machine-learning release
+(\texttt{DNN-EdgeIIoT-dataset.csv}, \TotalRows{} rows, 61 fields, binary and 15-class
+labels). The file holds one contiguous block per traffic type---\NormalRows{} Normal rows
+captured over \NormalHours{} hours, then one capture per attack---and every row of an
+attack capture carries that attack's label, including background traffic recorded during
+the attack. In two captures (\NoTimeTypes) the \texttt{frame.time} field does not contain a
+time. Unless stated otherwise we use a stratified random 70/15/15 split (seed 42) and keep
+duplicates, so that the test set reflects how often each packet occurs.
 
+\textbf{CICIoT2023.} From the 46.8\,M flow windows we keep up to 40,000 rows per attack label
+and 400,000 benign rows, remove exact duplicates before splitting (\CicDuplicates{} rows),
+and use the 8-category and binary targets with the same 70/15/15 protocol.
+
+\textbf{UNSW-NB15.} We use the official partition (\UnswTrainRows{} training, \UnswTestRows{} testing rows)
+only for the shortcut probe of Section~\ref{sec:res-unsw}.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Audit Protocol}\label{sec:audit}
+
+The audit is applied before any model is trained and repeated after every change of the
+feature set.
+
+\textbf{Representation scan.} For every text column, count how each class writes an empty
+field. In Edge-IIoTset, Normal captures write empty protocol fields as ``0'' and attack
+captures as ``0.0'' (e.g.\ \texttt{dns.qry.name.len}: \EmptyNormalZero{} Normal rows ``0'',
+\EmptyAttackZeroF{} attack rows ``0.0'', no overlap; the spelling separates the classes in
+\EmptySepColumns{} columns). One-hot encoding turns the spelling into a perfect label. The
+fix canonicalises numeric-looking tokens before encoding.
+
+\textbf{Identifier removal.} Fields that identify a packet or a capture rather than describe
+behaviour are removed: relative TCP sequence and acknowledgement numbers, the raw
+acknowledgement number, TCP and ICMP checksums, the ICMP sequence counter and the Wireshark
+stream index, besides addresses, ports and timestamps. Every MQTT packet in Edge-IIoTset is
+Normal, so all \texttt{mqtt.*} fields are removed as well (\texttt{strict\_no\_mqtt} policy,
+\NumFeatures{} encoded features). In CICIoT2023 the window length is a shortcut:
+\texttt{packet\_count} is 10 in at least \CicPcLow{} of Benign and Recon windows and 100 in at
+least \CicPcHigh{} of DDoS, DoS and Mirai windows; it and \texttt{total\_sum} are dropped and the
+per-window flag counts become fractions.
+
+\textbf{Probes.} After each change we fit a depth-1 decision tree on every feature alone
+and a depth-3 tree on all features (300,000 training rows, balanced accuracy on 100,000
+validation rows). On the final Edge-IIoTset features the best single feature reaches
+\StumpBest{} (\texttt{\StumpBestFeature}) and the depth-3 tree \TreeDepthThree.
+
+\textbf{Detection ceiling.} The training split contains only \DistinctPatterns{} distinct
+feature vectors. A test packet whose vector occurs in training is classified, by any
+deterministic model, at best by the majority label of that vector in training. The share
+of attack packets whose vector is mostly Normal in training is therefore undetectable from
+these features; we call the complement the empirical ceiling.
+
+\textbf{Fingerprints and row mapping.} Every processed dataset carries a hash of its target,
+feature policy, encoding and split seed; every experiment records it, and evaluation code
+refuses to score a model on data with a different fingerprint. The random split is
+reproduced on row indices and verified against the stored labels and a feature column,
+which lets us map every test packet back to its raw row, capture and timestamp.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Models and Training}
-We evaluated CNN-GRU, MLP, 1D-CNN, GRU, and XGBoost. Hyperparameters were tuned via Optuna \cite{akiba2019optuna}, and thresholds were chosen exclusively on the validation set.
 
-\section{Explanation and Fidelity}
-We evaluated SHAP \cite{lundberg2017unified} using retraining fidelity. Removing the top-5 SHAP features dropped the Macro-F1 to \FidTopFive, confirming the model's reliance on these features, unlike zero-at-inference methods \cite{udurume2026shap}.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=2.5mm, every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners=1pt, minimum height=5mm, align=center, inner sep=2pt}, >={Stealth[length=1.6mm]}]
+\node[box] (in) {Packet features\\$x\in\mathbb{R}^{\NumFeatures}$};
+\node[box, right=4mm of in] (conv) {Conv1D, $k{=}\KernelSize$\\\ConvFilters{} filters, BN, ReLU};
+\node[box, right=4mm of conv] (pool) {MaxPool /2\\Dropout};
+\node[box, below=5mm of pool] (gru) {GRU, \GruUnits{} units\\(over positions)};
+\node[box, left=4mm of gru] (fc) {Dense \DenseUnits\\ReLU, Dropout};
+\node[box, left=4mm of fc] (out) {Sigmoid\\$p(\text{attack})$};
+\draw[->] (in) -- (conv); \draw[->] (conv) -- (pool); \draw[->] (pool) -- (gru);
+\draw[->] (gru) -- (fc); \draw[->] (fc) -- (out);
+\end{tikzpicture}
+\caption{CNN-GRU after tuning (\CnnGruParams{} parameters). The GRU runs over positions of the
+convolved feature vector, not over time: each packet is classified on its own.}
+\label{fig:arch}
+\end{figure}
 
-\section{Results}
-\subsection{Shortcuts and the replication}
-A standard pipeline on this dataset reaches near-perfect accuracy (\FerragRepAcc) through shortcuts. With every shortcut our audit detected removed, this drops to \FerragCleanAcc.
-\subsection{Honest performance}
-After cleaning, the CNN-GRU achieves an F1 of \CnnGruFone, and XGBoost slightly better at \XgbFone.
-\subsection{Ceiling and label noise}
-All networks reach the empirical ceiling under the cleaned feature set and this split.
-\subsection{Fidelity}
-Retraining without top features empirically demonstrated SHAP's faithfulness, dropping F1 to \FidTopFive.
+\textbf{Networks.} The CNN-GRU (Fig.~\ref{fig:arch}) treats the packet's feature vector as a
+one-channel sequence; its layer sizes, dropout, learning rate, batch size and loss were tuned
+with Optuna~\cite{akiba2019optuna} (\OptunaTrials{} trials, validation Macro-F1). Because the records are
+independent packets, the GRU~\cite{cho2014learning} sees positions of the convolved vector,
+not time; we therefore compare it with an MLP (64--32), a 1D-CNN and a GRU over the raw vector,
+trained with the tuned settings (15 epochs, early stopping on validation loss), and with
+XGBoost~\cite{chen2016xgboost} (histogram trees, depth 8, early stopping on validation).
+Each network is trained with seeds 42, 7 and 2024; the decision threshold is chosen on the
+validation split and the test split is used once.
+\textbf{Hardware.} One laptop: NVIDIA RTX~4060 Laptop GPU (8\,GB), PyTorch~2.11 (CUDA~12.8),
+XGBoost~3.0.5; edge measurements use one CPU thread pinned to one core of an Intel i7-14650HX.
 
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Explanations and Fidelity}\label{sec:fidelity}
+
+\textbf{Explainers.} SHAP GradientExplainer~\cite{lundberg2017unified} with 200 training
+rows as background explains 1,000 test packets of the final CNN-GRU; we also rank features
+by permutation importance on the validation split, by XGBoost gain, and by
+LIME~\cite{ribeiro2016why} (200 packets, 5,000 samples each).
+
+\textbf{Retraining fidelity.} If an explainer names the features the model relies on,
+retraining the same configuration without its top-5 features should hurt more than
+removing 5 other features. We retrain once per explainer and, as controls, for 20 random
+5-feature sets drawn from all features outside the SHAP top-5 and 10 drawn from the numeric
+protocol fields only (most features are rare one-hot categories, which makes the first
+control easy to beat).
+
+\textbf{Zeroing at inference.} The test used by Udurume et al.~\cite{udurume2026shap} sets
+the top features to zero at prediction time without retraining. We apply it to the same
+feature sets, with zero meaning the training mean (our standardised inputs) or the training
+minimum (zero after min--max scaling), and compare the rankings of the two tests.
+
+\textbf{Stability.} We compare the SHAP top-10 across the three seeds, across bootstrap
+resamples of the explained packets, and with exact TreeSHAP of XGBoost.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Results}\label{sec:results}
+
+\subsection{Shortcuts and the dataset authors' pipeline (RQ1)}\label{sec:res-shortcuts}
+
+\begin{table*}[t]
+\caption{The Edge-IIoTset authors' pipeline re-run (random 80/20 split stratified by attack type, seed 42), then
+with our fixes. Rows: after de-duplication. DNN: accuracy, as reported by the dataset authors; XGBoost: Macro-F1.
+Last column: best single feature (depth-1 tree) and its balanced accuracy on the binary task.}
+\label{tab:ferrag}
+\centering\footnotesize
+\begin{tabular}{@{}lrccccl@{}}
+\toprule
+Pipeline & Rows & \multicolumn{2}{c}{Binary} & \multicolumn{2}{c}{15 classes} & Best single feature \\
+ & & DNN acc. & XGB F1 & DNN acc. & XGB F1 & \\
+\midrule
+\tableinput{tables/ferrag}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Re-running the dataset authors' pipeline---drop 15 columns, remove duplicate rows, one-hot encode the text
+fields, random 80/20 split---reproduces their result: a small DNN reaches \FerragRepAcc{} binary accuracy
+(reported: \FerragReported) and \FerragRepFifteen{} on the 15 classes (reported: \FerragReportedFifteen;
+Table~\ref{tab:ferrag}). The score needs no learning: a single one-hot column,
+\texttt{\FerragRepStumpFeature}, separates the classes with balanced accuracy \FerragRepStump, because empty
+fields are written ``0'' in Normal captures and ``0.0'' in attack captures. Merging the two spellings removes
+this shortcut (best single feature \FerragCanonStump), but XGBoost still reaches \FerragCanonXgb{} Macro-F1
+with per-packet identifiers (\texttt{tcp.seq}, \texttt{tcp.ack}) among its top features. The identifiers also
+make almost every row unique, so the pipeline's de-duplication removes little (\FerragRepRows{} of
+\TotalRows{} rows remain). Once they and the MQTT fields are removed, \FerragDupPct{} of the rows are exact
+duplicates: de-duplication leaves \FerragDedupRows{} distinct packets, on which XGBoost reaches
+\FerragStrictXgb{}. Keeping the duplicates---so that the test set reflects how often each packet
+occurs---gives \FerragNoDedupXgb, the same as our main pipeline with its different split (\XgbFone). The
+reported accuracy on this dataset therefore depends on three choices that are rarely stated together: how
+empty fields are encoded, whether per-packet identifiers are kept, and whether duplicates are removed.
+
+The ``all raw features'' setup used to explain Edge-IIoT models~\cite{munilla2026xai} shows the same problem
+from the explanation side. XGBoost on all 61 label-encoded columns reaches \MunillaAllFone{} Macro-F1, and
+\MunillaShortcuts{} of its ten most important features by exact TreeSHAP are shortcut columns: the
+empty-field spelling of \texttt{\MunillaTopFeature} carries \MunillaTopRatio{} times the attribution of the
+next feature, followed by three MQTT fields, a source address, the raw acknowledgement number and two ports.
+On the cleaned features the same model reaches \MunillaStrictFone, and its top features describe TCP
+behaviour (flags, length, connection set-up); the two top-10 lists have a Jaccard index of
+\MunillaJaccard. An explanation of a leaky model is faithful to that model: it reports the shortcuts, but
+it cannot tell that they are shortcuts.
+
+\subsection{Performance after cleaning (RQ2)}\label{sec:res-main}
+
+\begin{table}[t]
+\caption{Edge-IIoTset, binary, cleaned features (\texttt{strict\_no\_mqtt}); test split, validation-tuned thresholds.
+Networks: mean $\pm$ SD over seeds 42, 7, 2024 (rates for seed 42).}
+\label{tab:main}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Model & Macro-F1 & FPR & FNR & Params & KB \\
+\midrule
+\tableinput{tables/main_results}
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the cleaned features (Table~\ref{tab:main}) the tuned CNN-GRU reaches a test Macro-F1 of
+\CnnGruSeeds{} over three seeds (accuracy \CnnGruAcc, false-alarm rate \CnnGruFPR) and misses
+\CnnGruFNR{} of attack packets. An MLP with \MlpKB{}\,KB of weights, a 1D-CNN and a GRU trained with
+the same settings reach the same score, and XGBoost is slightly better (\XgbFone). On per-packet
+features the hybrid architecture therefore adds nothing; all models stop at the same level, which
+Section~\ref{sec:res-ceiling} explains. For reference, the same pipeline before the empty-field fix
+reached \LeakyCnnGruFone{} (CNN-GRU), and after the fix but with per-packet identifiers still present
+XGBoost reached \CanonXgbFone; removing the identifiers gives \StrictXgbFone{} and removing MQTT as
+well \XgbFone.
+
+\subsection{Detection ceiling and label noise (RQ2)}\label{sec:res-ceiling}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/label_noise.pdf}
+\caption{Share of each attack type's test packets whose exact feature vector is mostly Normal in training
+(count in brackets). Edge-IIoTset, cleaned features, test split.}
+\label{fig:noise}
+\end{figure}
+
+The training split holds \TrainRows{} rows but only \DistinctPatterns{} distinct feature vectors, and
+\SeenPct{} of test rows repeat a training vector. For \HiddenPct{} of the test attack packets (\HiddenAttacks{}
+of \TestAttacks) the vector is mostly Normal in training, so no deterministic classifier on these features can
+flag them without flagging more Normal packets. Looking up each vector's majority label detects \CeilingDetect{}
+of attacks, close to every model in Table~\ref{tab:main}. The hidden packets are not spread evenly
+(Fig.~\ref{fig:noise}): \HiddenFromWebPct{} come from the eight application-layer attacks, and \HiddenSql{} of
+SQL-injection, \HiddenPassword{} of password, \HiddenXss{} of XSS, \HiddenUploading{} of uploading and
+\HiddenDdosHttp{} of DDoS-HTTP test packets are hidden, against \HiddenFloods{} of the \FloodRows{} packets of the
+UDP, TCP and ICMP floods. The most common hidden vector, a packet whose HTTP and DNS fields are all empty, occurs
+\TopPatternNormal{} times in the Normal test traffic. An application-layer attack capture contains the attack's
+requests and the ordinary traffic around them, and file-level labelling marks all of it as attack: the ceiling
+reflects label noise, not a weakness of the models.
+
+\subsection{Faithfulness of explanations (RQ3)}\label{sec:res-fidelity}
+
+\begin{table*}[t]
+\caption{Macro-F1 drop of the final CNN-GRU (Edge-IIoTset test split, baseline \FidBase) when five features
+are removed and the model retrained, or set to the training mean or minimum at inference (no retraining).
+Random rows: mean $\pm$ SD over the sets.}
+\label{tab:fidelity}
+\centering\footnotesize
+\begin{tabular}{@{}p{3.1cm}p{6.6cm}ccc@{}}
+\toprule
+Features removed & Which & Retrained & Set to mean & Set to min \\
+\midrule
+\tableinput{tables/fidelity}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fidelity_methods.pdf}
+\caption{(a) Macro-F1 drop after retraining the final CNN-GRU without five features: explainer top-5
+sets (diamonds) and random controls (circles: any features; squares: numeric fields; bar: mean).
+(b) The same feature sets under zeroing at inference vs.\ retraining. Edge-IIoTset, test split.}
+\label{fig:fidelity}
+\end{figure*}
+
+Retraining the final configuration without the SHAP top-5 lowers Macro-F1 by \FidDropShap; without the
+permutation-importance top-5 by \FidDropPerm{} and without the XGBoost-gain top-5 by \FidDropGain{}
+(Table~\ref{tab:fidelity}, Fig.~\ref{fig:fidelity}a). None of the \FidRandN{} random sets lowers it by
+more than \FidRandMax{} (mean \FidRandMean), and none of the \FidNumN{} sets of random numeric fields by
+more than \FidNumMax{}. All three rankings therefore name features the model needs, but they are not
+equally faithful: permutation importance, which measures dependence on held-out data directly, names a
+more damaging set than SHAP, and the gain ranking, which describes a different model, the least
+damaging one. LIME fails the test: its global top-5 (mean absolute weight over 200 packets) are rare
+one-hot categories---HTTP methods and DNS names---and removing them changes Macro-F1 by only \LimeDrop,
+no more than random sets. Per packet, LIME and SHAP share \LimeOverlap{} of their five most important
+features on average (global top-10 Jaccard \LimeGlobalJaccard, Spearman \LimeRho). LIME's local weights
+measure how the prediction reacts when a feature is perturbed, which is large for categories that are
+almost never present; averaged into a global ranking they misrepresent what the model depends on. Both
+explainers took under a second per packet (LIME \LimeSec\,s, SHAP \ShapSec\,s on our setup).
+
+Zeroing at inference overstates importance. Setting the SHAP top-5 to the training mean lowers
+Macro-F1 by \ZeroMeanDrop{} and setting them to the training minimum---what zero means after min--max
+scaling---by \ZeroMinDrop, against \RetrainDrop{} when the model is retrained without them. Zeroing
+also makes random features look relevant (mean drop \ZeroRandMean, against almost nothing after
+retraining) and compresses the differences between explainers that retraining shows
+(Fig.~\ref{fig:fidelity}b). Across all 33 feature sets the two tests rank the sets only weakly alike
+(Spearman \ZeroRho{} for the mean, \ZeroMinRho{} for the minimum); most sets are random controls whose
+retraining drops are close to zero, so this coefficient mainly reflects noise among them.
+
+The SHAP ranking is stable for one model: across the three seeds the top-10 features overlap with a
+Jaccard index of \ShapSeedJaccard{} and the full rankings correlate at \ShapSeedSpearman{} (Spearman);
+bootstrap resamples of the explained packets give \ShapBootJaccard, repeated explainer runs the same
+top-10, and the GPU recomputation returns \ShapTopFiveSame{} as the run used for the fidelity test.
+Exact TreeSHAP of XGBoost agrees only partly (Spearman \ShapTreeRho, top-10 Jaccard \ShapTreeJaccard):
+stability across seeds of one model does not mean that different models rely on the same features.
+
+\subsection{Event-level detection (RQ4)}\label{sec:res-events}
+
+\begin{table}[t]
+\caption{Event-level view of Edge-IIoTset test packets: sessions detected ($\geq$3 flagged packets),
+median seconds to the first flag, share of attack windows with an alert ($\geq$3 flagged packets per
+window) and false alerts per hour of Normal traffic.}
+\label{tab:events}
+\centering\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Window & Sessions & s to flag & Windows & FA/h \\
+\midrule
+\tableinput{tables/event_level}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Packet-level recall understates what an operator sees (Table~\ref{tab:events}). Splitting each attack
+capture at gaps longer than 60\,s gives \EventsN{} sessions with timestamps (\NoTimeTypes{} have none).
+The CNN-GRU flags at least ten test packets in \EventsDetected{} of them; the first flagged test packet
+arrives a median of \EventsMedianSec\,s (at most \EventsMaxSec\,s) after the session starts, \EventsMedianPkts{}
+raw packets in. The cost shows on the Normal capture: an alert rule of three flagged packets per 60-s
+window catches \WinDetect{} of attack windows but raises \WinFAh{} false alerts per hour of normal
+traffic. A per-packet false-alarm rate of \CnnGruFPR{} is low as a percentage but not at IoT packet rates.
+
+\subsection{CICIoT2023}\label{sec:res-cic}
+
+\begin{table}[t]
+\caption{CICIoT2023 (strict window features), 8 categories: test F1 per category, mean $\pm$ SD over
+seeds 42, 7, 2024 (XGBoost's training is deterministic without subsampling).}
+\label{tab:cic}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Category & Support & CNN-GRU (sqrt weights) & XGBoost \\
+\midrule
+\tableinput{tables/perclass_cic}
+\bottomrule
+\end{tabular}
+\end{table}
+
+CICIoT2023 behaves differently. Its window features (rates, sizes, inter-arrival times) leave only \CicSeenPct{}
+of test rows identical to a training row, and with the window-size shortcut removed XGBoost reaches \CicXgbBin{}
+Macro-F1 for benign vs.\ attack and the CNN-GRU \CicCnnBin. On the eight categories (Table~\ref{tab:cic})
+XGBoost reaches \CicXgbCatSeeds{} and the CNN-GRU with square-root class weights \CicCnnCatSeeds. Volumetric
+categories are easy (Mirai: \CicMiraiXgb{} F1); the rare application-level categories are not (Web:
+\CicWebXgb{} and \CicWebCnn; brute force: \CicBruteForceXgb{} and \CicBruteForceCnn{} for XGBoost and the
+CNN-GRU). As on Edge-IIoTset, gradient-boosted trees remain the stronger per-record model.
+
+\subsection{UNSW-NB15}\label{sec:res-unsw}
+On the official UNSW-NB15 partition no single feature is a near-perfect shortcut: the best depth-1 tree
+uses \texttt{\UnswStumpFeature} (\UnswStump{} balanced accuracy) and \texttt{sttl} alone reaches
+\UnswSttlStump. XGBoost nevertheless relies on the TTL fields: \texttt{sttl} ranks first by gain and by
+TreeSHAP, and the three TTL fields carry \UnswTtlShare{} of the total attribution. Removing them changes
+Macro-F1 from \UnswXgbAll{} to \UnswXgbNoTtl{}, and also removing the TCP base sequence numbers to
+\UnswXgbNoSeq{} (three seeds). High attribution here does not mean necessity: other flow features carry
+the same information. Attribution rankings alone therefore cannot show whether TTL acts as a shortcut, and
+the studies that rank TTL- or sequence-related fields highly~\cite{sharma2025self,wang2025shap,udurume2026shap}
+do not report a removal test. \UnswOverlap{} of the official test rows have an exact copy in the training file.
+
+\subsection{Cost on an edge CPU (RQ4)}\label{sec:res-edge}
+
+\begin{table}[t]
+\caption{Accuracy, single-thread CPU cost and size (Edge-IIoTset test split, validation-tuned thresholds).
+Latency per packet on one pinned performance core (median, 99th percentile) and on one efficiency core (median, E);
+throughput on the performance core. $^*$Pareto-optimal in accuracy, latency and size.}
+\label{tab:pareto}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccr@{}}
+\toprule
+Model & Macro-F1 & p50 ms & p99 ms & E ms & rows/s & KB \\
+\midrule
+\tableinput{tables/pareto}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pareto.pdf}
+\caption{Test Macro-F1 against single-thread CPU latency per packet (log scale); labels give the model size.
+Filled markers are Pareto-optimal in accuracy, latency and size.}
+\label{fig:pareto}
+\end{figure}
+
+The laptop CPU is hybrid, and one thread runs two to three times slower on an efficiency core than on a
+performance core; unpinned timings varied by up to five times between runs, so every latency below is measured
+with the thread pinned to one core of a stated type. On one performance core a depth-\TreeDepth{} decision tree is
+both the most accurate model (\TreeFone{} Macro-F1) and one of the fastest (\TreeMs\,ms per packet, \TreeKB\,KB;
+Table~\ref{tab:pareto}, Fig.~\ref{fig:pareto}); LightGBM is as accurate (\LgbmFone, \LgbmMs\,ms) but larger. The
+CNN-GRU needs \ParetoCnnMs\,ms per packet (\ParetoCnnMsE\,ms on an efficiency core), \CnnSlowdown{} times the
+tree, without being more accurate; storing its weights in FP16 halves the file
+(\EdgeHalfKB\,KB) at the same Macro-F1, whereas INT8 quantisation of the GRU and dense layers lowers it to
+\EdgeIntFone. The MLP matches the CNN-GRU at \ParetoMlpKB\,KB and \ParetoMlpMs\,ms. With only
+\DistinctPatterns{} distinct feature vectors, a deep tree effectively stores the lookup table of
+Section~\ref{sec:res-ceiling}, which is why it is hard to beat on these features.
+
+\subsection{Robustness to input perturbation (RQ4)}\label{sec:res-robust}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/adversarial.pdf}
+\caption{Test Macro-F1 under FGSM (solid) and 10-step PGD (dashed) perturbations of the standardised inputs
+(20,000-row stratified test sample, Edge-IIoTset). (a)~All inputs may change, including one-hot categories
+and flags (not physically realisable; an upper bound on the damage); the dotted line scores XGBoost on the
+CNN-GRU's PGD inputs. (b)~Only continuous fields (lengths, counts) may change.}
+\label{fig:adversarial}
+\end{figure*}
+
+When every input may change---including one-hot categories and 0/1 flags, which an attacker cannot set to
+fractional values---PGD with $\epsilon=0.1$ training standard deviations lowers the CNN-GRU's Macro-F1 to
+\AdvCnnAllTen{} and the MLP's to \AdvMlpAllTen{} (Fig.~\ref{fig:adversarial}a). Restricted to the continuous
+fields, the same budget leaves \AdvCnnContTen{} and \AdvMlpContTen; at $\epsilon=0.5$ the CNN-GRU falls to
+\AdvCnnContHalf. Neither network is consistently more robust than the other. XGBoost scored on the
+CNN-GRU's adversarial inputs drops to \AdvXgbTransferTen, but a control shows that this is not transfer:
+shifting every input down by 0.001 standard deviations already lowers its Macro-F1 from \XgbClean{} to
+\XgbShiftDown{} (random signs: \XgbShiftRandom), because its split thresholds lie exactly on the discrete
+feature values. Such shifts cannot occur in integer fields, but they mean that a deployed tree model must
+reproduce the preprocessing exactly. Our PGD uses 10 steps without restarts, so the curves bound the
+robustness from above.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Discussion}
-Near-perfect scores on these datasets often indicate artifact learning \cite{engelen2021trouble}. Dataset creators must label background traffic appropriately.
 
+\textbf{What near-perfect scores measure.} On Edge-IIoTset, the reported accuracy measures how empty fields
+were serialised in each capture rather than intrusion behaviour. After the audit every model we tried---four
+networks and gradient-boosted trees---stops near the same Macro-F1, and the exact-pattern analysis shows why:
+about a third of attack packets are identical to normal ones because whole captures carry the attack label.
+A better architecture cannot recover them; better labels or richer features (flows, payloads, timing) can.
+The comparison with CICIoT2023, whose window features leave almost no test row identical to a training row,
+points the same way.
+
+\textbf{What explanations can show.} Explanations are often offered as evidence that a detector can be trusted.
+Our results qualify this. An explanation of a leaky model faithfully reports its shortcuts, so it reveals a
+shortcut only to a reader who already knows what to look for. The fidelity test matters: zeroing at inference
+inflates importance, makes random features look relevant and hides differences between explainers that
+retraining exposes. And explainers differ: permutation importance named the most damaging features, SHAP
+came close, and a global LIME ranking was no better than chance.
+
+\textbf{Recommendations.} For dataset builders: serialise empty fields consistently, label the background
+traffic recorded during attack captures separately, publish capture identifiers so that capture-wise splits are
+possible, and document duplicates. For authors: report a single-feature baseline, the duplicate policy and the
+split, compare against simple models, and test explanations by removal with random controls.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Threats to Validity}
-The evaluation relies on a random split where 99.5\% of test rows share a pattern with training. SHAP values are approximate. No physical hardware test has been conducted yet.
 
+\textbf{Random split.} Following common practice and the dataset authors, the split is random;
+\SeenPct{} of Edge-IIoTset test packets have a feature vector that also occurs in training.
+Scores therefore measure recognition of known packets, not generalisation to new captures
+(CICIoT2023, de-duplicated, has \CicSeenPct). A capture-wise split is not possible because
+each attack is a single capture. \textbf{Duplicates.} We keep duplicates in Edge-IIoTset so
+that the test set reflects traffic frequency; Table~\ref{tab:ferrag} shows how much
+de-duplication changes the numbers. \textbf{Unknown shortcuts.} The audit removes the shortcuts
+it detects; others may remain, so we write ``cleaned'' rather than ``leakage-free''.
+\textbf{Ceiling.} The ceiling is empirical: it holds for this feature set and split and would
+change with flow or payload features. \textbf{Explanations.} GradientExplainer approximates
+SHAP values; the fidelity test retrains one seed per feature set. \textbf{Replication.} Our
+replication follows the published description of the dataset pipeline; the original DNN is
+not fully specified, so we use a small MLP and XGBoost. \textbf{Event level.} Only test
+packets (15\% of each capture) are scored, and two captures lack timestamps.
+\textbf{Edge.} Latency was measured on a laptop CPU (Intel i7-14650HX) with one thread pinned to one core; an
+IoT gateway CPU is slower, so only the ratios between models carry over, and no IoT device was tested.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion and Future Work}
-Future work will explore sequences for the GRU and deployment on edge devices like Raspberry Pi.
+
+We audited what IoT intrusion detectors learn on two current benchmarks. The empty-field shortcut explains the
+near-perfect accuracy of the Edge-IIoTset authors' pipeline, which we reproduced; with every shortcut our audit
+detected removed, the best model reaches \XgbFone{} Macro-F1, and \HiddenPct{} of attack packets cannot be told
+apart from normal ones with these features. SHAP and permutation importance pass a retraining-based fidelity test
+with random controls, a global LIME ranking does not, and zeroing at inference overstates importance. Future work:
+give the GRU real sequences (consecutive packets or flow windows per connection) and compare it with a windowed
+baseline; relabel the background traffic of attack captures; evaluate leave-one-attack-out; and measure the FP16
+model on a Raspberry-Pi-class device.
+
+\section*{Data and Code Availability}
+All datasets are public. The code, the processed-data fingerprints, every result file and the
+script that regenerates every number, table and figure of this paper
+(\texttt{reproduce\_paper.py}, \texttt{paper/build\_numbers.py}) are in the project repository.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

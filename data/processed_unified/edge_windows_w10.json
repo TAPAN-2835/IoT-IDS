@@ -1,0 +1,120 @@
+{
+  "window": 10,
+  "features": [
+    "flag_fin",
+    "flag_syn",
+    "flag_rst",
+    "flag_psh",
+    "flag_ack",
+    "flag_urg",
+    "conn_fin",
+    "conn_rst",
+    "conn_syn",
+    "conn_synack",
+    "flags_ack",
+    "is_tcp",
+    "is_udp",
+    "is_icmp",
+    "is_arp",
+    "is_http",
+    "is_dns",
+    "is_modbus",
+    "http_response",
+    "dns_query",
+    "dns_qu",
+    "dns_retransmission",
+    "dns_retransmit_request",
+    "arp_reply",
+    "icmp_unused",
+    "http_version_malformed",
+    "http_referer",
+    "http_get",
+    "http_post",
+    "http_put",
+    "http_head",
+    "http_options",
+    "http_delete",
+    "http_trace",
+    "http_propfind",
+    "http_other_method",
+    "tcp_len_mean",
+    "http_content_length_mean",
+    "mbtcp_len_mean",
+    "dns_qry_type_mean",
+    "tcp_len_std",
+    "http_content_length_std",
+    "mbtcp_len_std",
+    "dns_qry_type_std",
+    "tcp_len_max",
+    "http_content_length_max",
+    "mbtcp_len_max",
+    "dns_qry_type_max",
+    "rate",
+    "iat_mean",
+    "iat_std",
+    "iat_max",
+    "iat_min"
+  ],
+  "excluded_captures": {
+    "DDoS_UDP": "rows shifted by one column in the published CSV (no timestamp, fields misplaced)",
+    "MITM": "rows shifted by one column in the published CSV (no timestamp, fields misplaced)"
+  },
+  "counts": {
+    "packets": 2219201,
+    "windows": 209638,
+    "windows_by_type": {
+      "Normal": 161564,
+      "DDoS_ICMP": 11643,
+      "SQL_injection": 5120,
+      "Password": 5015,
+      "Vulnerability_scanner": 5011,
+      "DDoS_TCP": 5006,
+      "DDoS_HTTP": 4991,
+      "Uploading": 3763,
+      "Backdoor": 2486,
+      "Port_Scanning": 2256,
+      "XSS": 1591,
+      "Ransomware": 1092,
+      "Fingerprinting": 100
+    },
+    "duplicate_windows_removed": 5
+  },
+  "probes": {
+    "stump_top5": [
+      {
+        "feature": "tcp_len_mean",
+        "balanced_accuracy": 0.7307959421251817
+      },
+      {
+        "feature": "tcp_len_std",
+        "balanced_accuracy": 0.7273130510550379
+      },
+      {
+        "feature": "tcp_len_max",
+        "balanced_accuracy": 0.723050967255914
+      },
+      {
+        "feature": "flag_ack",
+        "balanced_accuracy": 0.6987952581133926
+      },
+      {
+        "feature": "flags_ack",
+        "balanced_accuracy": 0.6987952581133926
+      }
+    ],
+    "depth3_tree_balanced_accuracy": 0.9345596905006309,
+    "test_windows_seen_in_train": 0.0
+  },
+  "split_sizes": {
+    "random": {
+      "train": 146743,
+      "test": 31445,
+      "val": 31445
+    },
+    "time": {
+      "train": 146748,
+      "val": 31446,
+      "test": 31439
+    }
+  }
+}

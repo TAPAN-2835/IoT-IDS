@@ -135,24 +135,24 @@ Present this as "what each paper checks", not as a ranking of accuracy.
 
 ## 7. Reproducibility package (repository)
 
-- [ ] `reproduce_paper.py`: one command that runs Task 1 (A and B) in order through `run_queue.py`, then `make_figures.py` and `paper/build_numbers.py`
-- [ ] Pinned environment: `requirements-lock.txt` with exact versions (Python 3.13, torch 2.11 CUDA 12.8, xgboost 3.0.5, shap 0.52, scikit-learn 1.7.1, lightgbm 4.6, lime) and hardware used (RTX 4060 Laptop GPU)
-- [ ] Data availability: datasets are public and downloaded by `download_dataset.py` (Edge-IIoTset) and `run_ciciot.py` (CICIoT2023, CC BY-NC-SA 4.0 mirror); no data in the repository
-- [ ] Code availability statement and a tagged release (for example `v1.0-paper`) once results are final
-- [ ] `CITATION.cff` and a `LICENSE` file (the team must choose the licence)
-- [ ] Legacy scripts that produced the leaky E01–E08 results moved to `legacy/` or clearly marked
-- [ ] README section "Reproducing the paper"
-- [ ] Unit tests for the audit functions (canonicalisation, fingerprint guard, ceiling computation)
+- [x] `reproduce_paper.py`: one command that runs Task 1 (A and B) in order through `run_queue.py`, then `make_figures.py` and `paper/build_numbers.py`
+- [x] Pinned environment: `requirements-lock.txt` with exact versions (Python 3.13, torch 2.11 CUDA 12.8, xgboost 3.0.5, shap 0.52, scikit-learn 1.7.1, lightgbm 4.6, lime) and hardware used (RTX 4060 Laptop GPU)
+- [x] Data availability: datasets are public and downloaded by `download_dataset.py` (Edge-IIoTset) and `run_ciciot.py` (CICIoT2023, CC BY-NC-SA 4.0 mirror); no data in the repository
+- [ ] Code availability statement (done, in the paper) and a tagged release (for example `v1.0-paper`): **tag not created; team decision**
+- [ ] `CITATION.cff` and a `LICENSE` file (the team must choose the licence): **files exist, but CITATION.cff still has placeholder authors and the MIT licence was added by one member; team decision**
+- [x] Legacy scripts that produced the leaky E01–E08 results moved to `legacy/` or clearly marked (README)
+- [x] README section "Reproducing the paper"
+- [x] Unit tests for the audit functions (canonicalisation, fingerprint guard, ceiling computation, split reproduction, stump scan, event helpers)
 
 ---
 
 ## 8. Before submission: review checklist
 
-- [ ] Every number in the PDF comes from `numbers.tex`; `[TBD]` appears nowhere
-- [ ] Every claim in section 2's table is phrased the allowed way
-- [ ] Every reference opened and its DOI checked
-- [ ] Every figure readable in greyscale and at column width
-- [ ] Threats-to-validity section names the random split, duplicates and SHAP approximation
+- [x] Every result number in the PDF comes from `numbers.tex` (192 macros, index in `paper/numbers_index.md`); `[TBD]` appears nowhere
+- [x] Every claim in section 2's table is phrased the allowed way
+- [ ] Every reference opened and its DOI checked: **DOIs and metadata verified (`paper/REFERENCES_CHECK.md`); a team member still has to read each paper**
+- [x] Every figure readable in greyscale and at column width (marker shapes / line styles carry identity, not colour)
+- [x] Threats-to-validity section names the random split, duplicates and SHAP approximation
 - [ ] A team member who did not write a section re-reads it against the code
 - [ ] Mentor review, then choose the venue together (IEEE conference first, journal extension later)
 - [ ] Author names, affiliations and acknowledgements filled in

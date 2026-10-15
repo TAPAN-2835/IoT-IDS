@@ -32,12 +32,31 @@ logger = setup_logger(__name__)
 PROGRESS_PATH = cfg.BASE_DIR / "training_progress.json"
 
 
-def load_processed_data(expected_target: str):
-    """Load data/processed/* as float32 numpy arrays and verify what it contains.
+def _read_features(path, device=None):
+    """One parquet feature matrix as float32, read a column at a time.
+
+    With `device` the columns go straight into a torch tensor there (host RAM holds one
+    column at a time); otherwise a numpy array, without pandas' intermediate copy.
+    """
+    import pyarrow.parquet as pq
+    pf = pq.ParquetFile(path)
+    columns, n_rows = pf.schema_arrow.names, pf.metadata.num_rows
+    out = (torch.empty((n_rows, len(columns)), dtype=torch.float32, device=device) if device is not None
+           else np.empty((n_rows, len(columns)), dtype=np.float32))
+    for j, c in enumerate(columns):
+        col = np.array(pq.read_table(path, columns=[c]).column(0).to_numpy(), dtype=np.float32)  # writable copy
+        out[:, j] = torch.from_numpy(col).to(device) if device is not None else col
+    return out
+
+
+def load_processed_data(expected_target: str, device=None):
+    """Load data/processed/* (features float32, labels numpy) and verify what it contains.
 
     Raises if the processed data was built for a different target, so a binary
     model can never silently train or evaluate on a multiclass split (or vice versa).
+    With `device`, X_* are torch tensors already on that device.
     """
+    import pyarrow.parquet as pq
     from src.preprocessing import load_processed_metadata
     meta = load_processed_metadata()
     if meta["target_col"] != expected_target:
@@ -45,17 +64,13 @@ def load_processed_data(expected_target: str):
             f"data/processed/ holds {meta['target_col']!r} data (policy={meta['feature_policy']}), "
             f"but {expected_target!r} was requested. Re-run preprocessing for this target first.")
 
-    def _read(name):
-        return pd.read_parquet(cfg.PROCESSED_DATA_DIR / f"{name}.parquet").to_numpy()
-
-    arrays = {name: _read(name) for name in
-              ("X_train", "y_train", "X_val", "y_val", "X_test", "y_test")}
-    for name in ("X_train", "X_val", "X_test"):
-        arrays[name] = arrays[name].astype(np.float32, copy=False)
-    for name in ("y_train", "y_val", "y_test"):
-        arrays[name] = arrays[name].squeeze()
-    # if arrays["X_train"].shape[1] != meta["n_features"]:
-    #     raise RuntimeError(f"data/processed/metadata.json does not match the parquet files (expected {meta['n_features']} but got {arrays['X_train'].shape[1]}); re-run preprocessing.")
+    arrays = {}
+    for split in ("train", "val", "test"):
+        arrays[f"X_{split}"] = _read_features(cfg.PROCESSED_DATA_DIR / f"X_{split}.parquet", device)
+        arrays[f"y_{split}"] = pq.read_table(cfg.PROCESSED_DATA_DIR / f"y_{split}.parquet").column(0).to_numpy()
+    if arrays["X_train"].shape[1] != meta["n_features"]:
+        raise RuntimeError(f"data/processed/metadata.json does not match the parquet files (expected "
+                           f"{meta['n_features']} features, got {arrays['X_train'].shape[1]}); re-run preprocessing.")
     import pyarrow as pa
     pa.default_memory_pool().release_unused()  # hand parquet read buffers back to the OS
     return arrays, meta
@@ -115,9 +130,9 @@ def train_dl_model(experiment_id, model_name, target_col, task_type, loss_type="
     exp_dir = cfg.EXPERIMENTS_DIR / experiment_id
     exp_dir.mkdir(parents=True, exist_ok=True)
 
-    # Load data
+    # Load data straight onto the training device (host RAM holds one column at a time)
     logger.info("Loading parquet datasets...")
-    data, meta = load_processed_data(target_col)
+    data, meta = load_processed_data(target_col, device=device)
     X_train, y_train = data["X_train"], data["y_train"]
     X_val, y_val = data["X_val"], data["y_val"]
     X_test, y_test = data["X_test"], data["y_test"]
@@ -180,11 +195,9 @@ def train_dl_model(experiment_id, model_name, target_col, task_type, loss_type="
         y_val_t = torch.tensor(y_val, dtype=torch.long)
         y_test_t = torch.tensor(y_test, dtype=torch.long)
 
-    # Move every split to the device once (~0.6 GB of VRAM for the full dataset) and
-    # free the host copies, so training does not hold the dataset in system RAM.
-    X_train_t = torch.from_numpy(X_train).to(device)
-    X_val_t = torch.from_numpy(X_val).to(device)
-    X_test_t = torch.from_numpy(X_test).to(device)
+    # The features were loaded onto the device (~0.6 GB of VRAM for the full dataset),
+    # so training never holds the dataset in system RAM.
+    X_train_t, X_val_t, X_test_t = X_train, X_val, X_test
     y_train_t, y_val_t, y_test_t = y_train_t.to(device), y_val_t.to(device), y_test_t.to(device)
     del X_train, X_val, X_test, data
     n_train_batches = -(-len(X_train_t) // batch_size)
@@ -269,8 +282,8 @@ def train_dl_model(experiment_id, model_name, target_col, task_type, loss_type="
 
     # Load best model for inference
     model.load_state_dict(torch.load(best_model_path, map_location=device))
-    if model_name == "CNN-GRU":
-        # Save final architecture as requested
+    if model_name == "CNN-GRU" and not drop_features:
+        # Feature-removal retrains (fidelity studies) must not replace the deployable model.
         torch.save(model.state_dict(), cfg.MODELS_DIR / "cnn_gru_final.pt")
 
     # Inference

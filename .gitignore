@@ -57,3 +57,5 @@ data/processed_ciciot*/
 
 # Ignore large reference papers
 *.pdf
+# ...but keep the paper's vector figures (paper/main.tex includes them)
+!paper/figures/*.pdf

@@ -1,17 +1,592 @@
 {
+  "provenance": {
+    "script": "b11_adversarial.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T01:08:21",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "setting": {
+    "sample_rows": 20000,
+    "attack_share": 0.27195,
+    "space": "standardised features",
+    "epsilons": [
+      0.0,
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "pgd_steps": 10,
+    "pgd_step_size": "eps/4",
+    "continuous_features": [
+      "num__arp.opcode",
+      "num__http.content_length",
+      "num__tcp.flags",
+      "num__tcp.len",
+      "num__dns.qry.name",
+      "num__dns.qry.qu",
+      "num__dns.retransmission",
+      "num__mbtcp.len"
+    ],
+    "note": "the 'all' threat model perturbs one-hot and flag inputs, which is not physically realisable; read it as an upper bound"
+  },
+  "models": {
+    "CNN-GRU": {
+      "experiment_id": "F_strict_no_mqtt_binary_best_s42",
+      "threshold": 0.5900000000000002,
+      "fgsm_all": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8562530968647504,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006318247373119978
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8527789076742016,
+          "attack_detection_rate": 0.6396396396396397,
+          "false_alarm_rate": 0.006592953780646934
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8524924853155911,
+          "attack_detection_rate": 0.6392719249862107,
+          "false_alarm_rate": 0.006730306984410411
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.7988548051975428,
+          "attack_detection_rate": 0.6207023349880493,
+          "false_alarm_rate": 0.061465558684156305
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.7521441189239007,
+          "attack_detection_rate": 0.6006618863761721,
+          "false_alarm_rate": 0.11173683126158918
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.520156183086773,
+          "attack_detection_rate": 0.1310902739474168,
+          "false_alarm_rate": 0.05240024723576677
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.4271467833127117,
+          "attack_detection_rate": 0.005515719801434087,
+          "false_alarm_rate": 6.86766018817389e-05
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.4213130407106276,
+          "attack_detection_rate": 0.0,
+          "false_alarm_rate": 0.0
+        }
+      ],
+      "pgd_all": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8562530968647504,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006318247373119978,
+          "xgboost_transfer": {
+            "macro_f1": 0.8674268334261752,
+            "attack_detection_rate": 0.6712630998345284,
+            "false_alarm_rate": 0.005974864363711283
+          }
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8526125056441245,
+          "attack_detection_rate": 0.6392719249862107,
+          "false_alarm_rate": 0.006592953780646934,
+          "xgboost_transfer": {
+            "macro_f1": 0.35860968323809084,
+            "attack_detection_rate": 0.9924618496047067,
+            "false_alarm_rate": 0.8544742806125953
+          }
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8492243670654324,
+          "attack_detection_rate": 0.6324692038977753,
+          "false_alarm_rate": 0.006936336790055628,
+          "xgboost_transfer": {
+            "macro_f1": 0.3495056325304932,
+            "attack_detection_rate": 0.9987129987129987,
+            "false_alarm_rate": 0.8659432731268457
+          }
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.759063742654936,
+          "attack_detection_rate": 0.6205184776613348,
+          "false_alarm_rate": 0.11414051232745004,
+          "xgboost_transfer": {
+            "macro_f1": 0.38836059687583036,
+            "attack_detection_rate": 0.9819819819819819,
+            "false_alarm_rate": 0.8181443582171554
+          }
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.348874237276791,
+          "attack_detection_rate": 0.5083655083655083,
+          "false_alarm_rate": 0.7055147311311036,
+          "xgboost_transfer": {
+            "macro_f1": 0.327167194466623,
+            "attack_detection_rate": 0.9126677698106269,
+            "false_alarm_rate": 0.8697891628322231
+          }
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.0007999900079999,
+          "attack_detection_rate": 0.001654715940430226,
+          "false_alarm_rate": 0.9995192637868279,
+          "xgboost_transfer": {
+            "macro_f1": 0.5866052218162281,
+            "attack_detection_rate": 0.9192866335723479,
+            "false_alarm_rate": 0.5330677838060572
+          }
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.000349877542859999,
+          "attack_detection_rate": 0.0,
+          "false_alarm_rate": 0.9995192637868279,
+          "xgboost_transfer": {
+            "macro_f1": 0.5769301714786629,
+            "attack_detection_rate": 0.9943004228718515,
+            "false_alarm_rate": 0.5781883112423597
+          }
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.000349877542859999,
+          "attack_detection_rate": 0.0,
+          "false_alarm_rate": 0.9995192637868279,
+          "xgboost_transfer": {
+            "macro_f1": 0.2946754476523328,
+            "attack_detection_rate": 0.5309799595513881,
+            "false_alarm_rate": 0.7935581347434929
+          }
+        }
+      ],
+      "fgsm_continuous": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8562530968647504,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006318247373119978
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8550572145921821,
+          "attack_detection_rate": 0.6444199301342158,
+          "false_alarm_rate": 0.006455600576883456
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8537160788823133,
+          "attack_detection_rate": 0.6418459275602133,
+          "false_alarm_rate": 0.006661630382528673
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.8086025415064813,
+          "attack_detection_rate": 0.6389042103327818,
+          "false_alarm_rate": 0.059336584025822404
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.8003691780758729,
+          "attack_detection_rate": 0.6210700496414782,
+          "false_alarm_rate": 0.05974864363711284
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.7493151148076754,
+          "attack_detection_rate": 0.5997425997425997,
+          "false_alarm_rate": 0.11510198475379438
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.7322265671679925,
+          "attack_detection_rate": 0.595146166574738,
+          "false_alarm_rate": 0.13639173133713345
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.381293064156628,
+          "attack_detection_rate": 0.6089354660783233,
+          "false_alarm_rate": 0.7014628116200811
+        }
+      ],
+      "pgd_continuous": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8562530968647504,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006318247373119978
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8543112076174397,
+          "attack_detection_rate": 0.6427652141937856,
+          "false_alarm_rate": 0.006455600576883456
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8537160788823133,
+          "attack_detection_rate": 0.6418459275602133,
+          "false_alarm_rate": 0.006661630382528673
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.804595521706049,
+          "attack_detection_rate": 0.6304467733039162,
+          "false_alarm_rate": 0.059679967035231096
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.757072643624315,
+          "attack_detection_rate": 0.6159220444934731,
+          "false_alarm_rate": 0.11414051232745004
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.44382633686228723,
+          "attack_detection_rate": 0.5477109762824048,
+          "false_alarm_rate": 0.5753725705652084
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.5479957582184518,
+          "attack_detection_rate": 0.5561684133112704,
+          "false_alarm_rate": 0.40594739372295857
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.10378773085403539,
+          "attack_detection_rate": 0.1976466262180548,
+          "false_alarm_rate": 0.9312547215163793
+        }
+      ]
+    },
+    "MLP": {
+      "experiment_id": "A_mlp_s42",
+      "threshold": 0.6400000000000001,
+      "fgsm_all": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8563132692953284,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006249570771238239
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8519929740649279,
+          "attack_detection_rate": 0.6381687810259239,
+          "false_alarm_rate": 0.006730306984410411
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8506564152185068,
+          "attack_detection_rate": 0.6361463504320647,
+          "false_alarm_rate": 0.007211043197582583
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.7512013749311548,
+          "attack_detection_rate": 0.6223570509284795,
+          "false_alarm_rate": 0.12615891765675435
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.3653533031542341,
+          "attack_detection_rate": 0.12704541275969847,
+          "false_alarm_rate": 0.40924387061328205
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.31456194643614344,
+          "attack_detection_rate": 0.1141753998896856,
+          "false_alarm_rate": 0.5112973010095461
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.3018374512427983,
+          "attack_detection_rate": 0.1141753998896856,
+          "false_alarm_rate": 0.5391800013735321
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.06994195507741638,
+          "attack_detection_rate": 0.1141753998896856,
+          "false_alarm_rate": 0.9465009271341254
+        }
+      ],
+      "pgd_all": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8563132692953284,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006249570771238239
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8519929740649279,
+          "attack_detection_rate": 0.6381687810259239,
+          "false_alarm_rate": 0.006730306984410411
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8072241784068565,
+          "attack_detection_rate": 0.6361463504320647,
+          "false_alarm_rate": 0.05954261383146762
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.5996063875218949,
+          "attack_detection_rate": 0.6164736164736164,
+          "false_alarm_rate": 0.3570496531831605
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.30505991572675584,
+          "attack_detection_rate": 0.11674940246368817,
+          "false_alarm_rate": 0.5345786690474555
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.024151875867155823,
+          "attack_detection_rate": 0.08898694612980328,
+          "false_alarm_rate": 0.9993132339811827
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.024151875867155823,
+          "attack_detection_rate": 0.08898694612980328,
+          "false_alarm_rate": 0.9993132339811827
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.024151875867155823,
+          "attack_detection_rate": 0.08898694612980328,
+          "false_alarm_rate": 0.9993132339811827
+        }
+      ],
+      "fgsm_continuous": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8563132692953284,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006249570771238239
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8553657588438408,
+          "attack_detection_rate": 0.6449715021143593,
+          "false_alarm_rate": 0.006386923975001717
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8551854008909084,
+          "attack_detection_rate": 0.6449715021143593,
+          "false_alarm_rate": 0.006592953780646934
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.850596525616829,
+          "attack_detection_rate": 0.6361463504320647,
+          "false_alarm_rate": 0.0072797197994643225
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.8052981074695583,
+          "attack_detection_rate": 0.6359624931053502,
+          "false_alarm_rate": 0.06187761829544674
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.7313304481165415,
+          "attack_detection_rate": 0.57712814855672,
+          "false_alarm_rate": 0.12636494746239957
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.4919474370108802,
+          "attack_detection_rate": 0.18753447324875896,
+          "false_alarm_rate": 0.19401140031591238
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.40366984148357843,
+          "attack_detection_rate": 0.15683029968744255,
+          "false_alarm_rate": 0.35464597211729965
+        }
+      ],
+      "pgd_continuous": [
+        {
+          "eps": 0.0,
+          "macro_f1": 0.8563132692953284,
+          "attack_detection_rate": 0.6468100753815039,
+          "false_alarm_rate": 0.006249570771238239
+        },
+        {
+          "eps": 0.01,
+          "macro_f1": 0.8553657588438408,
+          "attack_detection_rate": 0.6449715021143593,
+          "false_alarm_rate": 0.006386923975001717
+        },
+        {
+          "eps": 0.02,
+          "macro_f1": 0.8551854008909084,
+          "attack_detection_rate": 0.6449715021143593,
+          "false_alarm_rate": 0.006592953780646934
+        },
+        {
+          "eps": 0.05,
+          "macro_f1": 0.8071698091750874,
+          "attack_detection_rate": 0.6361463504320647,
+          "false_alarm_rate": 0.05961129043334936
+        },
+        {
+          "eps": 0.1,
+          "macro_f1": 0.8039735136582333,
+          "attack_detection_rate": 0.633940062511491,
+          "false_alarm_rate": 0.06242703111050065
+        },
+        {
+          "eps": 0.2,
+          "macro_f1": 0.690803417912619,
+          "attack_detection_rate": 0.5705092847949991,
+          "false_alarm_rate": 0.18185564178284458
+        },
+        {
+          "eps": 0.3,
+          "macro_f1": 0.40550716729625896,
+          "attack_detection_rate": 0.12061040632469204,
+          "false_alarm_rate": 0.3055422017718563
+        },
+        {
+          "eps": 0.5,
+          "macro_f1": 0.12372024907353937,
+          "attack_detection_rate": 0.10884353741496598,
+          "false_alarm_rate": 0.865050477302383
+        }
+      ]
+    },
+    "XGBoost": {
+      "experiment_id": "N01_xgb_binary_strict_nomqtt",
+      "clean": {
+        "macro_f1": 0.8674268334261752,
+        "attack_detection_rate": 0.6712630998345284,
+        "false_alarm_rate": 0.005974864363711283
+      },
+      "shift_control": [
+        {
+          "eps": 0.001,
+          "shift": "all up",
+          "macro_f1": 0.8673057289684025,
+          "attack_detection_rate": 0.6712630998345284,
+          "false_alarm_rate": 0.006112217567474761
+        },
+        {
+          "eps": 0.001,
+          "shift": "all down",
+          "macro_f1": 0.21338298043537665,
+          "attack_detection_rate": 0.9933811362382791,
+          "false_alarm_rate": 0.9993819105830644
+        },
+        {
+          "eps": 0.001,
+          "shift": "random sign",
+          "macro_f1": 0.5442846533967332,
+          "attack_detection_rate": 0.8345284059569774,
+          "false_alarm_rate": 0.5585468031041824
+        },
+        {
+          "eps": 0.01,
+          "shift": "all up",
+          "macro_f1": 0.3042507861244537,
+          "attack_detection_rate": 1.0,
+          "false_alarm_rate": 0.9138108646384177
+        },
+        {
+          "eps": 0.01,
+          "shift": "all down",
+          "macro_f1": 0.21338298043537665,
+          "attack_detection_rate": 0.9933811362382791,
+          "false_alarm_rate": 0.9993819105830644
+        },
+        {
+          "eps": 0.01,
+          "shift": "random sign",
+          "macro_f1": 0.3990228044209614,
+          "attack_detection_rate": 0.9165287736716308,
+          "false_alarm_rate": 0.786965180962846
+        },
+        {
+          "eps": 0.1,
+          "shift": "all up",
+          "macro_f1": 0.2154992420993701,
+          "attack_detection_rate": 1.0,
+          "false_alarm_rate": 0.9984891147586017
+        },
+        {
+          "eps": 0.1,
+          "shift": "all down",
+          "macro_f1": 0.21449895024521268,
+          "attack_detection_rate": 1.0,
+          "false_alarm_rate": 0.9993819105830644
+        },
+        {
+          "eps": 0.1,
+          "shift": "random sign",
+          "macro_f1": 0.3931853441105879,
+          "attack_detection_rate": 0.9203897775326346,
+          "false_alarm_rate": 0.7952063731886546
+        }
+      ]
+    }
+  },
   "epsilons": [
-    0,
+    0.0,
+    0.01,
+    0.02,
+    0.05,
     0.1,
+    0.2,
+    0.3,
     0.5
   ],
   "cnn_gru_f1": [
-    0.86,
-    0.6,
-    0.1
+    0.8562530968647504,
+    0.8527789076742016,
+    0.8524924853155911,
+    0.7988548051975428,
+    0.7521441189239007,
+    0.520156183086773,
+    0.4271467833127117,
+    0.4213130407106276
   ],
   "mlp_f1": [
-    0.86,
-    0.5,
-    0.05
+    0.8563132692953284,
+    0.8519929740649279,
+    0.8506564152185068,
+    0.7512013749311548,
+    0.3653533031542341,
+    0.31456194643614344,
+    0.3018374512427983,
+    0.06994195507741638
   ]
 }

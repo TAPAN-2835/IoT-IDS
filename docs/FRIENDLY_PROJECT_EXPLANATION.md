@@ -110,7 +110,7 @@ integers makes it 88 KB but costs 7.6 points of Macro-F1. XGBoost is faster on a
 Telling *which* of the 14 attacks is happening is hard on single packets (XGBoost 0.429, CNN-GRU
 0.337). Floods and scans are defined by how *fast* packets arrive, and one packet cannot show speed;
 the dataset has no timing for attack packets. For the imbalance between common and rare attacks,
-**square-root class weights** worked best over 3 seeds (0.337), ahead of focal loss (0.254) and plain
+**square-root class weights** worked best over 3 seeds (0.337), ahead of focal loss (0.253) and plain
 cross-entropy (0.238).
 
 ---
@@ -121,7 +121,7 @@ CICIoT2023 describes short windows of traffic (flows) and includes **rate and ti
 Edge-IIoTset lacks. We ran the same honest pipeline and found **another hidden shortcut**: the
 `packet_count` column is just the size of the measurement window (10 for Benign/Recon, 100 for
 DDoS/DoS/Mirai). We removed it, along with the `source_file` column (which names the capture, i.e.
-the answer), and removed 87,417 duplicate rows before splitting.
+the answer), and removed 87,418 duplicate rows (strict features; 87,417 with the flow features) before splitting.
 
 | Task | XGBoost | CNN-GRU |
 |---|---|---|

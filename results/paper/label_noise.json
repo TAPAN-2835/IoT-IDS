@@ -1,0 +1,110 @@
+{
+  "provenance": {
+    "script": "verify_claims.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T03:27:42",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "definition": "test attack rows whose exact feature pattern is mostly Normal in training (strict_no_mqtt binary data; final split)",
+  "hidden_attacks": 28892,
+  "test_attacks": 90534,
+  "by_type": {
+    "Backdoor": {
+      "test_attack_rows": 3720,
+      "hidden": 1828,
+      "hidden_share_of_type": 0.4913978494623656,
+      "share_of_all_hidden": 0.06327010937283677
+    },
+    "DDoS_HTTP": {
+      "test_attack_rows": 7516,
+      "hidden": 5053,
+      "hidden_share_of_type": 0.672299095263438,
+      "share_of_all_hidden": 0.17489270386266095
+    },
+    "DDoS_ICMP": {
+      "test_attack_rows": 17415,
+      "hidden": 1,
+      "hidden_share_of_type": 5.7421762848119435e-05,
+      "share_of_all_hidden": 3.461165720614703e-05
+    },
+    "DDoS_TCP": {
+      "test_attack_rows": 7636,
+      "hidden": 0,
+      "hidden_share_of_type": 0.0,
+      "share_of_all_hidden": 0.0
+    },
+    "DDoS_UDP": {
+      "test_attack_rows": 18236,
+      "hidden": 0,
+      "hidden_share_of_type": 0.0,
+      "share_of_all_hidden": 0.0
+    },
+    "Fingerprinting": {
+      "test_attack_rows": 158,
+      "hidden": 33,
+      "hidden_share_of_type": 0.2088607594936709,
+      "share_of_all_hidden": 0.001142184687802852
+    },
+    "MITM": {
+      "test_attack_rows": 178,
+      "hidden": 0,
+      "hidden_share_of_type": 0.0,
+      "share_of_all_hidden": 0.0
+    },
+    "Password": {
+      "test_attack_rows": 7600,
+      "hidden": 6267,
+      "hidden_share_of_type": 0.8246052631578947,
+      "share_of_all_hidden": 0.21691125571092343
+    },
+    "Port_Scanning": {
+      "test_attack_rows": 3313,
+      "hidden": 1687,
+      "hidden_share_of_type": 0.5092061575611229,
+      "share_of_all_hidden": 0.05838986570677004
+    },
+    "Ransomware": {
+      "test_attack_rows": 1667,
+      "hidden": 777,
+      "hidden_share_of_type": 0.46610677864427114,
+      "share_of_all_hidden": 0.026893257649176244
+    },
+    "SQL_injection": {
+      "test_attack_rows": 7525,
+      "hidden": 6253,
+      "hidden_share_of_type": 0.8309634551495017,
+      "share_of_all_hidden": 0.21642669251003738
+    },
+    "Uploading": {
+      "test_attack_rows": 5646,
+      "hidden": 3984,
+      "hidden_share_of_type": 0.7056323060573858,
+      "share_of_all_hidden": 0.13789284230928978
+    },
+    "Vulnerability_scanner": {
+      "test_attack_rows": 7551,
+      "hidden": 1130,
+      "hidden_share_of_type": 0.14964905310554893,
+      "share_of_all_hidden": 0.03911117264294615
+    },
+    "XSS": {
+      "test_attack_rows": 2373,
+      "hidden": 1879,
+      "hidden_share_of_type": 0.7918246944795617,
+      "share_of_all_hidden": 0.06503530389035027
+    }
+  },
+  "top_hidden_pattern": {
+    "hidden_attacks": 15300,
+    "normal_test_rows_with_it": 99393,
+    "one_hot_fields": [
+      "http.request.method_0.0",
+      "http.referer_0.0",
+      "http.request.version_0.0",
+      "dns.qry.name.len_0.0"
+    ]
+  }
+}

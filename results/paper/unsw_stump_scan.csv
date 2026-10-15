@@ -1,0 +1,43 @@
+rank,feature,kind,n_unique_train,stump_balanced_accuracy,stump_accuracy,train_balanced_accuracy,rule,stump_balanced_accuracy_cw,rule_cw
+1,state,categorical (one-hot),9,0.7667324019068923,0.7553927998833989,0.7697347296073556,state=INT -> attack; else normal,0.7667324019068923,state=INT -> attack; else normal
+2,rate,numeric,76991,0.7556753048380597,0.7436598163533013,0.7811088046617916,rate <= 18824.8 -> normal; else attack,0.7556753048380597,rate <= 18824.8 -> normal; else attack
+3,dbytes,numeric,6660,0.7453129380593865,0.7364937084001361,0.7661366493164246,dbytes <= 83 -> attack; else normal,0.7453129380593865,dbytes <= 83 -> attack; else normal
+4,dpkts,numeric,443,0.7451403352085872,0.7362872273235194,0.7657991374057772,dpkts <= 0.5 -> attack; else normal,0.7451403352085872,dpkts <= 0.5 -> attack; else normal
+5,dinpkt,numeric,74245,0.7450187135869656,0.7361779138123694,0.7657009231200629,dinpkt <= 0.0005 -> attack; else normal,0.7450187135869656,dinpkt <= 0.0005 -> attack; else normal
+6,dttl,numeric,6,0.7443160108842629,0.7355463246368362,0.7649955659772059,dttl <= 14.5 -> attack; else normal,0.7443160108842629,dttl <= 14.5 -> attack; else normal
+7,dur,numeric,74039,0.7438779240724886,0.7331657192829034,0.759026013242964,dur <= 5.5e-05 -> attack; else normal,0.7438779240724886,dur <= 5.5e-05 -> attack; else normal
+8,sttl,numeric,11,0.7401650239315465,0.7663241509983967,0.8771769570570287,sttl <= 61 -> normal; else attack,0.7401650239315465,sttl <= 61 -> normal; else attack
+9,sload,numeric,80885,0.7394435981026468,0.7229874168002721,0.7799083046989,sload <= 4.51667e+07 -> normal; else attack,0.7394435981026468,sload <= 4.51667e+07 -> normal; else attack
+10,ct_state_ttl,numeric,5,0.7267054368848687,0.7540324539668659,0.8526088273309256,ct_state_ttl <= 0.5 -> normal; else attack,0.7267054368848687,ct_state_ttl <= 0.5 -> normal; else attack
+11,sinpkt,numeric,76161,0.712805938648434,0.7056065685274255,0.7146481558846378,sinpkt <= 0.0535 -> attack; else normal,0.712805938648434,sinpkt <= 0.0535 -> attack; else normal
+12,dload,numeric,77474,0.6798989711939063,0.7069912063353253,0.7998752357440324,dload <= 49030.2 -> attack; else normal,0.6804248547055836,dload <= 33906.9 -> attack; else normal
+13,dmean,numeric,1328,0.6772655805456917,0.6947480930865277,0.7751489778090873,dmean <= 75.5 -> attack; else normal,0.6906187538902178,dmean <= 52.5 -> attack; else normal
+14,sbytes,numeric,7214,0.6334708302231464,0.6585531749502016,0.6900884530163864,sbytes <= 1469 -> attack; else normal,0.6334708302231464,sbytes <= 1469 -> attack; else normal
+15,sloss,numeric,409,0.6269798233334367,0.6503303697225866,0.6848473623601996,sloss <= 2.5 -> attack; else normal,0.6269798233334367,sloss <= 2.5 -> attack; else normal
+16,spkts,numeric,480,0.6098542500852568,0.6357795267939562,0.670996491296848,spkts <= 13 -> attack; else normal,0.7008117063061473,spkts <= 3.5 -> attack; else normal
+17,dloss,numeric,370,0.6087334869944505,0.6372613321673225,0.6938013669113836,dloss <= 3.5 -> attack; else normal,0.6087334869944505,dloss <= 3.5 -> attack; else normal
+18,is_sm_ips_ports,numeric,2,0.5123783783783784,0.5617256959626876,0.5246607142857143,is_sm_ips_ports <= 0.5 -> attack; else normal,0.5123783783783784,is_sm_ips_ports <= 0.5 -> attack; else normal
+19,response_body_len,numeric,2386,0.5111496943868779,0.559612301413788,0.5226520450252398,response_body_len <= 3919.5 -> attack; else normal,0.5111496943868779,response_body_len <= 3919.5 -> attack; else normal
+20,proto,categorical (one-hot),133,0.5,0.5506000097167566,0.5,proto=tcp -> attack; else attack,0.7081539369599901,proto=tcp -> normal; else attack
+21,service,categorical (one-hot),13,0.5,0.5506000097167566,0.5,service=dns -> attack; else attack,0.6603736826917803,service=dns -> attack; else normal
+22,sjit,numeric,77532,0.5,0.5506000097167566,0.5,sjit <= 0.0005 -> attack; else attack,0.6920585279535248,sjit <= 0.0005 -> attack; else normal
+23,djit,numeric,76831,0.5,0.5506000097167566,0.5,djit <= 0.005 -> attack; else attack,0.6768701531762062,djit <= 0.005 -> attack; else normal
+24,swin,numeric,13,0.5,0.5506000097167566,0.5,swin <= 7 -> attack; else attack,0.7081404234464765,swin <= 7 -> attack; else normal
+25,stcpb,numeric,75265,0.5,0.5506000097167566,0.5,stcpb <= 376789 -> attack; else attack,0.6859327531890843,stcpb <= 376789 -> attack; else normal
+26,dtcpb,numeric,75089,0.5,0.5506000097167566,0.5,dtcpb <= 739078 -> attack; else attack,0.6857325342637264,dtcpb <= 511646 -> attack; else normal
+27,dwin,numeric,7,0.5,0.5506000097167566,0.5,dwin <= 18.5 -> attack; else attack,0.685662482918814,dwin <= 18.5 -> attack; else normal
+28,tcprtt,numeric,43319,0.5,0.5506000097167566,0.5,tcprtt <= 0.000245 -> attack; else attack,0.6856567593800453,tcprtt <= 0.000245 -> attack; else normal
+29,synack,numeric,40142,0.5,0.5506000097167566,0.5,synack <= 0.0002035 -> attack; else attack,0.6856567593800453,synack <= 0.0002035 -> attack; else normal
+30,ackdat,numeric,37708,0.5,0.5506000097167566,0.5,ackdat <= 3.45e-05 -> attack; else attack,0.6857998514264728,ackdat <= 3.45e-05 -> attack; else normal
+31,smean,numeric,1357,0.5,0.5506000097167566,0.5,smean <= 57.5 -> attack; else attack,0.6316928701400598,smean <= 57.5 -> attack; else normal
+32,trans_depth,numeric,11,0.5,0.5506000097167566,0.5,trans_depth <= 0.5 -> attack; else attack,0.48393277942197027,trans_depth <= 0.5 -> normal; else attack
+33,ct_srv_src,numeric,52,0.5,0.5506000097167566,0.5,ct_srv_src <= 15.5 -> attack; else attack,0.6105112992194524,ct_srv_src <= 15.5 -> normal; else attack
+34,ct_dst_ltm,numeric,50,0.5,0.5506000097167566,0.5,ct_dst_ltm <= 10.5 -> attack; else attack,0.5944016016369321,ct_dst_ltm <= 10.5 -> normal; else attack
+35,ct_src_dport_ltm,numeric,47,0.5,0.5506000097167566,0.5,ct_src_dport_ltm <= 6.5 -> attack; else attack,0.6328726393383589,ct_src_dport_ltm <= 6.5 -> normal; else attack
+36,ct_dst_sport_ltm,numeric,32,0.5,0.5506000097167566,0.5,ct_dst_sport_ltm <= 2.5 -> attack; else attack,0.7319114926273667,ct_dst_sport_ltm <= 2.5 -> normal; else attack
+37,ct_dst_src_ltm,numeric,54,0.5,0.5506000097167566,0.5,ct_dst_src_ltm <= 9.5 -> attack; else attack,0.6026743699933941,ct_dst_src_ltm <= 12.5 -> normal; else attack
+38,is_ftp_login,numeric,4,0.5,0.5506000097167566,0.5,is_ftp_login <= 0.5 -> attack; else attack,0.5015292115109904,is_ftp_login <= 0.5 -> attack; else normal
+39,ct_ftp_cmd,numeric,4,0.5,0.5506000097167566,0.5,ct_ftp_cmd <= 0.5 -> attack; else attack,0.5015562385380175,ct_ftp_cmd <= 0.5 -> attack; else normal
+40,ct_flw_http_mthd,numeric,11,0.5,0.5506000097167566,0.5,ct_flw_http_mthd <= 0.5 -> attack; else attack,0.48391071994963286,ct_flw_http_mthd <= 0.5 -> normal; else attack
+41,ct_src_ltm,numeric,50,0.5,0.5506000097167566,0.5,ct_src_ltm <= 11.5 -> attack; else attack,0.5974637008401678,ct_src_ltm <= 12.5 -> normal; else attack
+42,ct_srv_dst,numeric,52,0.5,0.5506000097167566,0.5,ct_srv_dst <= 15.5 -> attack; else attack,0.6127127797081473,ct_srv_dst <= 15.5 -> normal; else attack

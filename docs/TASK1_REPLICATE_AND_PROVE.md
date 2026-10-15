@@ -120,10 +120,16 @@ Each experiment lists **why** (which paper it tests), **how**, and **what to sav
 
 ## Deliverables checklist
 
-- [ ] `experiments/verify_claims.py` runs end to end; `results/paper/claims_check.md` shows all PASS (or explained FAILs)
-- [ ] B1–B11 scripts in `experiments/`, each runnable alone
-- [ ] All result files in `results/paper/` with the keys listed above
-- [ ] New figures in `paper/figures/`
-- [ ] `docs/FINAL_RESULTS.md` updated with every new number (and nothing that the results do not support)
-- [ ] Unit tests still pass (`python -m pytest tests`)
+- [x] `experiments/verify_claims.py` runs end to end; `results/paper/claims_check.md` shows 13/13 PASS after documented corrections of A7, A10, A11, A12 (see `docs/FINAL_RESULTS.md` section 10)
+- [x] B1–B11 scripts in `experiments/`, each runnable alone (shared helpers in `experiments/common.py`)
+- [x] All result files in `results/paper/` with the keys listed above, each with a provenance block
+- [x] New figures in `paper/figures/` (`paper/make_paper_figures.py`)
+- [x] `docs/FINAL_RESULTS.md` updated with every new number (section 10; earlier placeholder numbers removed)
+- [x] Unit tests still pass (`python -m pytest tests`: 17 passed)
 
+
+**Status (2026-10-14).** Done. Results: `docs/FINAL_RESULTS.md` section 10. The expected values in the Part A table
+above are the original claims; four of them were corrected after the check (A7: Uploading 71%, DDoS_HTTP 67%,
+1 hidden flood packet, 94% refers to the 8 application-layer types; A10: latency measured pinned per core type;
+A11: focal 0.253; A12: packet_count holds for >=99.4% of windows, 87,418 duplicates in the strict build).
+Long runs were made GPU-resident and low-RAM (data on the GPU, raw CSV streamed in 1 MB blocks).

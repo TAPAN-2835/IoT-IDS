@@ -51,7 +51,7 @@ packets, Normal + 14 attacks) and **CICIoT2023** (flow-level, 33 attacks in 7 ca
 * **Edge:** FP16 CNN-GRU is 159 KB with no loss (0.858), 6.5 ms per packet on one CPU thread. INT8 on
   the GRU costs 7.6 points. XGBoost is faster on CPU (0.8 ms).
 * **Attack type** (15 classes) is weak on packet data: XGBoost 0.429, CNN-GRU 0.337 (sqrt class
-  weights beat focal 0.254 and cross-entropy 0.238 over 3 seeds).
+  weights beat focal 0.253 and cross-entropy 0.238 over 3 seeds).
 
 **CICIoT2023 (flow-level, has rate and timing)**
 

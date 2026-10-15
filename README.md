@@ -6,9 +6,11 @@ A deep-learning **intrusion detection system (IDS)** for IoT networks that is **
 The model is a hybrid **CNN-GRU** with **SHAP** explanations, tested on two public IoT datasets:
 **Edge-IIoTset** (2.2 million network packets) and **CICIoT2023** (network flows with timing data).
 
-> **In one sentence:** the "100% accuracy" this dataset usually gives comes from hidden shortcuts
-> in the data. We found and removed them, measured how good a model *can* honestly be, proved our
-> explanations are faithful, and showed which kind of data is needed to recognise attack types.
+> **In one sentence:** re-running the dataset authors' own pipeline gives 100% accuracy, and a single
+> formatting detail (empty fields written "0" in normal and "0.0" in attack captures) is enough to explain it.
+> We found and removed such shortcuts, measured how good a model *can* honestly be on these features, tested
+> whether the explanations are faithful by retraining, and showed which kind of data is needed to recognise
+> attack types.
 
 ---
 
@@ -38,7 +40,7 @@ The model is a hybrid **CNN-GRU** with **SHAP** explanations, tested on two publ
 | **Why** | The dataset writes empty fields as `"0"` in normal traffic but `"0.0"` in attack traffic. Models read the formatting, not the attack. |
 | **What we did** | Removed this and other shortcuts, added automatic checks, retrained everything honestly. |
 | **Honest result** | **0.858 Macro-F1, 90% accuracy, 0.7% false alarms** (Normal vs Attack). |
-| **Explainable?** | Yes, and **proven**: removing the features SHAP points to drops the score from 0.86 to 0.60. |
+| **Explainable?** | Yes, and **tested**: retraining without the 5 features SHAP points to drops the score from 0.86 to 0.60; removing 5 random features changes nothing (30 random sets). |
 | **Lightweight?** | Yes: **159 KB** model, about **6 ms** per packet on one CPU core. |
 | **Second dataset** | CICIoT2023 (with timing data): **0.89–0.92** Macro-F1 for detection, **0.68–0.75** for attack categories. |
 
@@ -75,7 +77,7 @@ the MLP is the smallest at 24 KB).
 ## 🧭 How we got there
 
 ```
-Raw packets ──► Find shortcuts ──► Remove them ──► Train on GPU ──► Explain (SHAP) ──► Prove SHAP ──► Shrink for edge
+Raw packets ──► Find shortcuts ──► Remove them ──► Train on GPU ──► Explain (SHAP) ──► Test SHAP ──► Shrink for edge
  (2.2M rows)    "0" vs "0.0",      clean, strict    CNN-GRU +       which features   remove top      FP16: 159 KB,
                 packet IDs, MQTT   feature set      baselines       matter           features         6 ms / packet
 ```
@@ -87,7 +89,7 @@ Raw packets ──► Find shortcuts ──► Remove them ──► Train on GP
 | 3. Check | Automatic "shortcut scan" after every preprocessing run | Catches any single feature that gives the answer away |
 | 4. Train | CNN-GRU on the GPU, tuned with Optuna, 3 random seeds | Results must be stable, not lucky |
 | 5. Compare | Same data for MLP, 1D-CNN, GRU and XGBoost | Is the hybrid really needed? |
-| 6. Explain | SHAP, then retrain without the top SHAP features | Prove the explanations are true |
+| 6. Explain | SHAP, then retrain without the top SHAP features | Test whether the explanations are faithful |
 | 7. Deploy | CPU benchmark of FP32 / FP16 / INT8 versions | Show it fits an IoT gateway |
 | 8. Second dataset | Same pipeline on CICIoT2023; found and removed a second shortcut (`packet_count`) | Test whether the limit is the model or the data |
 
@@ -263,14 +265,18 @@ All numbers are on the held-out test set. Full tables: [docs/FINAL_RESULTS.md](d
 <details>
 <summary><b>Edge deployment (one CPU thread)</b></summary>
 
-| Version | Macro-F1 | Size | Time per packet |
+| Version | Macro-F1 | Size | Time per packet (performance / efficiency core) |
 |---|---|---|---|
-| CNN-GRU, full precision | 0.858 | 315 KB | 6.4 ms |
-| **CNN-GRU, half precision (FP16)** | **0.858** | **159 KB** | 6.5 ms |
-| CNN-GRU, INT8 compressed | 0.782 | 88 KB | 13.3 ms |
-| XGBoost | 0.868 | 492 KB | 0.8 ms |
+| Decision tree (depth 20) | **0.872** | 32 KB | 0.04 / 0.09 ms |
+| XGBoost | 0.868 | 492 KB | 0.14 / 0.38 ms |
+| MLP | 0.858 | 24 KB | 0.05 / 0.17 ms |
+| CNN-GRU, full precision | 0.858 | 315 KB | 0.88 / 2.32 ms |
+| **CNN-GRU, half precision (FP16)** | **0.858** | **159 KB** | 0.87 / 2.30 ms |
+| CNN-GRU, INT8 compressed | 0.782 | 88 KB | - |
 
-FP16 halves the size with no loss; full INT8 compression hurts accuracy.
+One thread pinned to one core of the laptop CPU (`results/paper/pareto.csv`). FP16 halves the size with no loss;
+full INT8 compression hurts accuracy. On these features a small decision tree is the most accurate and among the
+fastest models.
 </details>
 
 <details>
@@ -279,14 +285,14 @@ FP16 halves the size with no loss; full INT8 compression hurts accuracy.
 On Edge-IIoTset (14 attacks + Normal) per-packet data is not enough: XGBoost 0.429, CNN-GRU
 0.337 Macro-F1. Floods and scans are about packet *rate*, which one packet cannot show.
 
-Loss functions compared over 3 seeds: square-root class weights **0.337** > focal 0.254 >
+Loss functions compared over 3 seeds: square-root class weights **0.337** > focal 0.253 >
 cross-entropy 0.238.
 </details>
 
 <details>
 <summary><b>CICIoT2023 (flow data with timing)</b></summary>
 
-1.41M-row sample, 87,417 duplicates removed before splitting, `source_file` and the
+1.41M-row sample, 87,418 duplicates removed before splitting, `source_file` and the
 `packet_count` window-size shortcut removed.
 
 | Task | Model | Macro-F1 | Notes |
@@ -361,10 +367,21 @@ Minor project, 2026. Contributors: see the commit history.
 
 ## 🔬 Reproducing the paper
 
-To completely reproduce the results, figures, and numbers used in the paper:
-1. Ensure your environment matches the pinned versions in `requirements-lock.txt` (Python 3.13, PyTorch 2.1.1+cu121, XGBoost 3.0.5, etc.).
-2. Run the reproducibility master script from the root directory:
+Every number, table and figure of the paper draft (`paper/main.tex`) is generated from result files;
+nothing is typed by hand.
+
+1. Install the pinned environment in `requirements-lock.txt` (Python 3.13, PyTorch 2.11 + CUDA 12.8,
+   XGBoost 3.0.5, SHAP 0.52, LIME 0.2). The runs were made on one RTX 4060 Laptop GPU.
+2. Build the data and the final models once (see the prerequisites at the top of `reproduce_paper.py`).
+3. Run the paper experiments, then the figures and numbers:
    ```bash
-   python reproduce_paper.py
+   python reproduce_paper.py          # Task 1 experiments B1-B11 + claim checks A1-A13 (several hours)
+   python reproduce_paper.py --paper  # only paper/figures/* and paper/numbers.tex from existing results
    ```
-   This script will automatically run the claim verifications (Task 1A), execute all replication and baseline experiments (Task 1B), generate the figures, and build the `paper/numbers.tex` macro file required to compile the LaTeX paper.
+   Results land in `results/paper/` (each JSON starts with a provenance block: script, git commit, time,
+   data fingerprint); `results/paper/claims_check.md` lists every project claim as PASS/FAIL.
+4. Compile `paper/main.tex` with any LaTeX distribution (IEEEtran class); a missing result shows as a
+   red [TBD].
+
+The experiment scripts keep data on the GPU and stream the raw CSV in 1 MB blocks, so they need little
+system RAM; run them one at a time (`run_queue.py` does this and keeps Windows awake).

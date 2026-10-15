@@ -1,17 +1,21 @@
-# Pinned environment for reproducibility
-# Hardware used: RTX 4060 Laptop GPU
-# Note: exact minor versions may vary by platform, but these were used for the paper results.
-
-python==3.13
-torch==2.1.1+cu121
-xgboost==3.0.5
-shap==0.52.0
+# Exact versions used for the paper results (python -m pip freeze subset, 2026-10-13).
+# Python 3.13.3, Windows 11; GPU: NVIDIA RTX 4060 Laptop (8 GB), driver 610.88, CUDA 12.8, cuDNN 9.19.
+# torch is the CUDA 12.8 build:
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+numpy==2.3.1
+pandas==2.3.1
+pyarrow==21.0.0
 scikit-learn==1.7.1
+xgboost==3.0.5
 lightgbm==4.6.0
-lime
-pandas
-numpy
-matplotlib
-seaborn
-optuna
-pytest
+shap==0.52.0
+lime==0.2.0.1
+scipy==1.16.0
+matplotlib==3.10.3
+seaborn==0.13.2
+optuna==4.5.0
+joblib==1.5.1
+psutil==7.2.2
+kagglehub==1.0.2
+pytest==9.0.2

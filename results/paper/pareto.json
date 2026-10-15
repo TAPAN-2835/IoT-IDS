@@ -1,0 +1,131 @@
+{
+  "provenance": {
+    "script": "b10_pareto.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T03:27:18",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "setting": {
+    "cpu_threads": 1,
+    "latency_packets": 2000,
+    "batch": 1024,
+    "threshold": "tuned on validation per model",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "timing_cores": {
+      "P-core": 0,
+      "E-core": 16
+    },
+    "power_throttling": "disabled for this process",
+    "columns": "latency/throughput = performance core; *_ecore = efficiency core"
+  },
+  "rows": [
+    {
+      "model": "Logistic regression",
+      "macro_f1": 0.807379952291009,
+      "macro_f1_at_0.5": 0.7926427721603381,
+      "threshold": 0.38000000000000006,
+      "latency_ms_p50": 0.049100002797786146,
+      "latency_ms_p99": 0.10485699764103623,
+      "throughput_rows_per_s": 6655617.297735401,
+      "latency_ms_p50_ecore": 0.11109999468317255,
+      "latency_ms_p99_ecore": 0.527192996596568,
+      "throughput_rows_per_s_ecore": 965750.7438871124,
+      "size_kb": 1.060546875,
+      "note": "lbfgs, C=1",
+      "pareto_optimal": true
+    },
+    {
+      "model": "Decision tree",
+      "macro_f1": 0.8719643544108845,
+      "macro_f1_at_0.5": 0.8719643544108845,
+      "threshold": 0.5000000000000001,
+      "latency_ms_p50": 0.04114999683224596,
+      "latency_ms_p99": 0.058301000099163496,
+      "throughput_rows_per_s": 8711186.718609225,
+      "latency_ms_p50_ecore": 0.09250000584870577,
+      "latency_ms_p99_ecore": 0.9111159937310719,
+      "throughput_rows_per_s_ecore": 2741633.200628399,
+      "size_kb": 31.6162109375,
+      "note": "max_depth=20 (validation)",
+      "pareto_optimal": true
+    },
+    {
+      "model": "LightGBM",
+      "macro_f1": 0.8711555043847815,
+      "macro_f1_at_0.5": 0.8711459664617744,
+      "threshold": 0.49000000000000005,
+      "latency_ms_p50": 0.0318000020342879,
+      "latency_ms_p99": 0.06710100162308663,
+      "throughput_rows_per_s": 230537.68863166502,
+      "latency_ms_p50_ecore": 0.07790000381646678,
+      "latency_ms_p99_ecore": 1.6282010038412407,
+      "throughput_rows_per_s_ecore": 35739.12809750517,
+      "size_kb": 675.8115234375,
+      "note": "98 trees, 63 leaves",
+      "pareto_optimal": true
+    },
+    {
+      "model": "XGBoost",
+      "macro_f1": 0.8679805889231063,
+      "macro_f1_at_0.5": 0.8679163837211428,
+      "threshold": 0.4700000000000001,
+      "latency_ms_p50": 0.13889999536331743,
+      "latency_ms_p99": 0.3643289945466677,
+      "throughput_rows_per_s": 138561.4105081222,
+      "latency_ms_p50_ecore": 0.37790000351378694,
+      "latency_ms_p99_ecore": 21.8926039992948,
+      "throughput_rows_per_s_ecore": 22501.392328567563,
+      "size_kb": 491.986328125,
+      "note": "N01_xgb_binary_strict_nomqtt",
+      "pareto_optimal": false
+    },
+    {
+      "model": "MLP",
+      "macro_f1": 0.8584301783488271,
+      "macro_f1_at_0.5": 0.8582575293483392,
+      "threshold": 0.6400000000000001,
+      "latency_ms_p50": 0.04900000203633681,
+      "latency_ms_p99": 0.08160500285157468,
+      "throughput_rows_per_s": 3961162.045364595,
+      "latency_ms_p50_ecore": 0.167199999850709,
+      "latency_ms_p99_ecore": 7.29099399919505,
+      "throughput_rows_per_s_ecore": 918587.4921851149,
+      "size_kb": 23.9580078125,
+      "note": "A_mlp_s42",
+      "pareto_optimal": true
+    },
+    {
+      "model": "CNN-GRU FP32",
+      "macro_f1": 0.8584029238444397,
+      "macro_f1_at_0.5": 0.8583296602566417,
+      "threshold": 0.5900000000000002,
+      "latency_ms_p50": 0.8773999943514355,
+      "latency_ms_p99": 1.146862001114641,
+      "throughput_rows_per_s": 10474.601750306487,
+      "latency_ms_p50_ecore": 2.3174000016297214,
+      "latency_ms_p99_ecore": 51.155831003488835,
+      "throughput_rows_per_s_ecore": 1590.6846400677066,
+      "size_kb": 314.740234375,
+      "note": "F_strict_no_mqtt_binary_best_s42",
+      "pareto_optimal": false
+    },
+    {
+      "model": "CNN-GRU FP16 weights",
+      "macro_f1": 0.8584029238444397,
+      "macro_f1_at_0.5": 0.8583296602566417,
+      "threshold": 0.5900000000000002,
+      "latency_ms_p50": 0.8728999964660034,
+      "latency_ms_p99": 1.1270870008593188,
+      "throughput_rows_per_s": 10372.598107896498,
+      "latency_ms_p50_ecore": 2.2979999994277023,
+      "latency_ms_p99_ecore": 54.802975999409675,
+      "throughput_rows_per_s_ecore": 3937.2826251829474,
+      "size_kb": 159.490234375,
+      "note": "F_strict_no_mqtt_binary_best_s42 (weights stored in FP16)",
+      "pareto_optimal": false
+    }
+  ]
+}

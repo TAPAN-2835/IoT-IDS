@@ -1,63 +1,468 @@
 {
+  "provenance": {
+    "script": "b1_ferrag_replication.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T00:26:10",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "setting": {
+    "split": "random 80/20 stratified by Attack_type, seed 42",
+    "scaler": "StandardScaler fitted on the training part",
+    "dedup": "exact duplicate rows (all kept columns + labels), 64-bit row hashes",
+    "xgboost": "hist, 300 trees, depth 8, lr 0.1",
+    "dnn": "MLP 64-32, Adam 1e-3, 10 epochs, batch 4096",
+    "stump_scan": "depth-1 Gini split per column, 300000 train / 100000 test rows",
+    "dropped_columns": [
+      "frame.time",
+      "ip.src_host",
+      "ip.dst_host",
+      "arp.src.proto_ipv4",
+      "arp.dst.proto_ipv4",
+      "http.file_data",
+      "http.request.full_uri",
+      "icmp.transmit_timestamp",
+      "http.request.uri.query",
+      "tcp.options",
+      "tcp.payload",
+      "tcp.srcport",
+      "tcp.dstport",
+      "udp.port",
+      "mqtt.msg"
+    ],
+    "text_columns_one_hot": [
+      "http.request.method",
+      "http.referer",
+      "http.request.version",
+      "dns.qry.name.len",
+      "mqtt.conack.flags",
+      "mqtt.protoname",
+      "mqtt.topic"
+    ],
+    "strict_columns": [
+      "arp.opcode",
+      "arp.hw.size",
+      "icmp.unused",
+      "http.content_length",
+      "http.request.method",
+      "http.referer",
+      "http.request.version",
+      "http.response",
+      "tcp.connection.fin",
+      "tcp.connection.rst",
+      "tcp.connection.syn",
+      "tcp.connection.synack",
+      "tcp.flags",
+      "tcp.flags.ack",
+      "tcp.len",
+      "dns.qry.name",
+      "dns.qry.name.len",
+      "dns.qry.qu",
+      "dns.qry.type",
+      "dns.retransmission",
+      "dns.retransmit_request",
+      "dns.retransmit_request_in",
+      "mbtcp.len"
+    ]
+  },
   "reported": {
-    "accuracy": 0.9999,
-    "macro_f1": 0.9999,
-    "best_stump_feature": null,
-    "best_stump_bal_acc": null,
-    "top_10_features": []
+    "model": "DNN",
+    "binary_accuracy": 0.9999,
+    "multiclass_15_accuracy": 0.9467
   },
   "replicated": {
-    "accuracy": 1.0,
-    "macro_f1": 1.0,
-    "best_stump_feature": "mqtt.conack.flags_0.0",
+    "counts": {
+      "raw_rows": 2219201,
+      "after_dropna": 2219201,
+      "after_dedup": 1909671,
+      "rows_whose_features_appear_with_both_labels": 0,
+      "n_features": 95,
+      "train_rows": 1527736,
+      "test_rows": 381935
+    },
+    "binary": {
+      "xgboost": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "dnn": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      }
+    },
+    "multiclass_15": {
+      "xgboost": {
+        "accuracy": 0.9840993886394281,
+        "macro_f1": 0.9114477661999758
+      },
+      "dnn": {
+        "accuracy": 0.943110738738267,
+        "macro_f1": 0.6746666351232098
+      }
+    },
+    "top10_xgb_gain": [
+      {
+        "feature": "mqtt.conack.flags=0.0",
+        "gain": 70697.015625,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      }
+    ],
+    "depth3_tree_bal_acc": 1.0,
+    "best_stump_feature": "mqtt.topic=0.0",
     "best_stump_bal_acc": 1.0,
-    "top_10_features": [
-      "mqtt.conack.flags_0.0",
-      "mqtt.topic_0.0",
-      "mqtt.topic_Temperature_and_Humidity",
-      "mqtt.protoname_MQTT",
-      "mqtt.protoname_0.0",
-      "mqtt.protoname_0",
-      "mqtt.topic_0",
-      "mqtt.conack.flags_1574358",
-      "mqtt.conack.flags_1471199",
-      "mqtt.conack.flags_1471198"
-    ]
+    "stump_top5": [
+      {
+        "feature": "mqtt.topic=0.0",
+        "balanced_accuracy": 1.0
+      },
+      {
+        "feature": "mqtt.protoname=0.0",
+        "balanced_accuracy": 1.0
+      },
+      {
+        "feature": "mqtt.conack.flags=0.0",
+        "balanced_accuracy": 1.0
+      },
+      {
+        "feature": "dns.qry.name.len=0.0",
+        "balanced_accuracy": 0.9998433474900787
+      },
+      {
+        "feature": "dns.qry.name.len=0",
+        "balanced_accuracy": 0.9993686337233774
+      }
+    ],
+    "accuracy": 1.0,
+    "macro_f1": 1.0
   },
   "canonicalised": {
-    "accuracy": 0.9694895728330737,
-    "macro_f1": 0.9613477878188149,
+    "counts": {
+      "raw_rows": 2219201,
+      "after_dropna": 2219201,
+      "after_dedup": 1909671,
+      "rows_whose_features_appear_with_both_labels": 41512,
+      "n_features": 88,
+      "train_rows": 1527736,
+      "test_rows": 381935
+    },
+    "binary": {
+      "xgboost": {
+        "accuracy": 0.9695812114626834,
+        "macro_f1": 0.9614665786621237
+      },
+      "dnn": {
+        "accuracy": 0.9055860290363543,
+        "macro_f1": 0.87072275509449
+      }
+    },
+    "multiclass_15": {
+      "xgboost": {
+        "accuracy": 0.9633497846492204,
+        "macro_f1": 0.8833973955560472
+      },
+      "dnn": {
+        "accuracy": 0.8903216515899303,
+        "macro_f1": 0.5527856930594468
+      }
+    },
+    "top10_xgb_gain": [
+      {
+        "feature": "tcp.connection.syn",
+        "gain": 4699.9150390625,
+        "shortcut_group": null
+      },
+      {
+        "feature": "mqtt.conflag.cleansess",
+        "gain": 4699.30322265625,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      },
+      {
+        "feature": "tcp.flags",
+        "gain": 3508.338134765625,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.seq",
+        "gain": 2091.107421875,
+        "shortcut_group": "per-packet identifier"
+      },
+      {
+        "feature": "tcp.ack",
+        "gain": 1655.556884765625,
+        "shortcut_group": "per-packet identifier"
+      },
+      {
+        "feature": "tcp.len",
+        "gain": 1190.811279296875,
+        "shortcut_group": null
+      },
+      {
+        "feature": "mqtt.hdrflags",
+        "gain": 958.08837890625,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      },
+      {
+        "feature": "udp.time_delta",
+        "gain": 376.86572265625,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.fin",
+        "gain": 286.3560485839844,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.rst",
+        "gain": 69.52222442626953,
+        "shortcut_group": null
+      }
+    ],
+    "depth3_tree_bal_acc": 0.9113416012771027,
     "best_stump_feature": "tcp.flags",
-    "best_stump_bal_acc": 0.7192482687143491,
-    "top_10_features": [
-      "tcp.flags",
-      "mqtt.conflag.cleansess",
-      "tcp.connection.syn",
-      "tcp.seq",
-      "tcp.ack",
-      "mqtt.hdrflags",
-      "tcp.len",
-      "udp.time_delta",
-      "tcp.connection.fin",
-      "tcp.connection.rst"
-    ]
+    "best_stump_bal_acc": 0.7220042526130843,
+    "stump_top5": [
+      {
+        "feature": "tcp.flags",
+        "balanced_accuracy": 0.7220042526130843
+      },
+      {
+        "feature": "tcp.flags.ack",
+        "balanced_accuracy": 0.7076409132974423
+      },
+      {
+        "feature": "tcp.seq",
+        "balanced_accuracy": 0.6935971468994265
+      },
+      {
+        "feature": "tcp.checksum",
+        "balanced_accuracy": 0.6754865605477431
+      },
+      {
+        "feature": "tcp.ack_raw",
+        "balanced_accuracy": 0.6717326768565873
+      }
+    ],
+    "accuracy": 0.9055860290363543,
+    "macro_f1": 0.87072275509449
   },
   "strict": {
-    "accuracy": 0.9765834436872194,
-    "macro_f1": 0.9758889364892251,
-    "best_stump_feature": "tcp.len",
-    "best_stump_bal_acc": 0.88257118361097,
-    "top_10_features": [
-      "tcp.len",
-      "dns.qry.qu",
-      "http.content_length",
-      "http.request.method_0.0",
-      "http.response",
-      "tcp.flags",
-      "tcp.connection.syn",
-      "dns.qry.name",
-      "tcp.connection.fin",
-      "tcp.connection.synack"
-    ]
+    "counts": {
+      "raw_rows": 2219201,
+      "after_dropna": 2219201,
+      "after_dedup": 16085,
+      "rows_whose_features_appear_with_both_labels": 723,
+      "n_features": 52,
+      "train_rows": 12868,
+      "test_rows": 3217
+    },
+    "binary": {
+      "xgboost": {
+        "accuracy": 0.972023624494871,
+        "macro_f1": 0.9516254180333785
+      },
+      "dnn": {
+        "accuracy": 0.9602113770593721,
+        "macro_f1": 0.9307157923358249
+      }
+    },
+    "multiclass_15": {
+      "xgboost": {
+        "accuracy": 0.9676717438607398,
+        "macro_f1": 0.39832605506679325
+      },
+      "dnn": {
+        "accuracy": 0.9325458501709667,
+        "macro_f1": 0.1820043358896363
+      }
+    },
+    "top10_xgb_gain": [
+      {
+        "feature": "http.request.method=0.0",
+        "gain": 199.91912841796875,
+        "shortcut_group": null
+      },
+      {
+        "feature": "dns.qry.name",
+        "gain": 188.05264282226562,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.response",
+        "gain": 16.296056747436523,
+        "shortcut_group": null
+      },
+      {
+        "feature": "dns.retransmission",
+        "gain": 16.056947708129883,
+        "shortcut_group": null
+      },
+      {
+        "feature": "dns.qry.qu",
+        "gain": 14.951379776000977,
+        "shortcut_group": null
+      },
+      {
+        "feature": "arp.opcode",
+        "gain": 7.000450134277344,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.fin",
+        "gain": 4.659219741821289,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.content_length",
+        "gain": 2.3718581199645996,
+        "shortcut_group": null
+      },
+      {
+        "feature": "mbtcp.len",
+        "gain": 1.485933542251587,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.rst",
+        "gain": 1.4229838848114014,
+        "shortcut_group": null
+      }
+    ],
+    "depth3_tree_bal_acc": 0.9796032934131736,
+    "best_stump_feature": "dns.qry.name",
+    "best_stump_bal_acc": 0.9316991017964071,
+    "stump_top5": [
+      {
+        "feature": "dns.qry.name",
+        "balanced_accuracy": 0.9316991017964071
+      },
+      {
+        "feature": "dns.retransmission",
+        "balanced_accuracy": 0.6825688073394496
+      },
+      {
+        "feature": "dns.qry.qu",
+        "balanced_accuracy": 0.6805104241059167
+      },
+      {
+        "feature": "dns.qry.name.len=0.0",
+        "balanced_accuracy": 0.6805104241059167
+      },
+      {
+        "feature": "tcp.len",
+        "balanced_accuracy": 0.6661381365708949
+      }
+    ],
+    "accuracy": 0.9602113770593721,
+    "macro_f1": 0.9307157923358249
+  },
+  "strict_no_dedup": {
+    "counts": {
+      "raw_rows": 2219201,
+      "after_dropna": 2219201,
+      "rows_whose_features_appear_with_both_labels": 1862640,
+      "n_features": 52,
+      "train_rows": 1775360,
+      "test_rows": 443841
+    },
+    "binary": {
+      "xgboost": {
+        "accuracy": 0.9063561050015658,
+        "macro_f1": 0.8675268723626615
+      },
+      "dnn": {
+        "accuracy": 0.900241302628644,
+        "macro_f1": 0.858065570035015
+      }
+    },
+    "multiclass_15": {
+      "xgboost": {
+        "accuracy": 0.8447124082723317,
+        "macro_f1": 0.42461014498639155
+      },
+      "dnn": {
+        "accuracy": 0.8328973663992285,
+        "macro_f1": 0.3266213307394646
+      }
+    },
+    "top10_xgb_gain": [
+      {
+        "feature": "http.content_length",
+        "gain": 15807.458984375,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.flags",
+        "gain": 5247.28857421875,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.syn",
+        "gain": 2483.946533203125,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.request.method=0.0",
+        "gain": 1251.40673828125,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.response",
+        "gain": 846.6309814453125,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.rst",
+        "gain": 836.5841064453125,
+        "shortcut_group": null
+      },
+      {
+        "feature": "dns.retransmission",
+        "gain": 533.9622192382812,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.len",
+        "gain": 311.4423522949219,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.fin",
+        "gain": 166.87442016601562,
+        "shortcut_group": null
+      },
+      {
+        "feature": "arp.opcode",
+        "gain": 162.86875915527344,
+        "shortcut_group": null
+      }
+    ],
+    "depth3_tree_bal_acc": 0.7363260053651789,
+    "best_stump_feature": "tcp.flags",
+    "best_stump_bal_acc": 0.699953839195905,
+    "stump_top5": [
+      {
+        "feature": "tcp.flags",
+        "balanced_accuracy": 0.699953839195905
+      },
+      {
+        "feature": "tcp.flags.ack",
+        "balanced_accuracy": 0.6868638355359046
+      },
+      {
+        "feature": "http.content_length",
+        "balanced_accuracy": 0.5370791879290723
+      },
+      {
+        "feature": "http.response",
+        "balanced_accuracy": 0.528084731451228
+      },
+      {
+        "feature": "http.request.method=0.0",
+        "balanced_accuracy": 0.5271852858034436
+      }
+    ],
+    "accuracy": 0.900241302628644,
+    "macro_f1": 0.858065570035015
   }
 }

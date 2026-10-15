@@ -25,7 +25,7 @@ What build_ciciot_datasets() does:
 
 strict=True (written to data/processed_ciciot_strict/): the features were
 extracted over packet windows whose SIZE depends on the capture: packet_count is
-10 for every Benign/Recon row and 100 for every DDoS/DoS/Mirai row, and
+10 for >=99.9% of Benign/Recon rows and 100 for >=99.4% of DDoS/DoS/Mirai rows, and
 total_sum = packet_count x mean_packet_size. Both are dropped, and the per-window
 flag counts are turned into fractions of the window so they no longer encode it.
 """

@@ -1,7 +1,605 @@
 {
-  "zero_mean_drop": 0.1,
-  "zero_min_drop": 0.15,
-  "retrain_drop": 0.25,
-  "random_feature_mean": 0.01,
-  "random_feature_sd": 0.005
+  "provenance": {
+    "script": "b2_fidelity_zero_vs_retrain.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-13T23:15:14",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "setting": {
+    "model": "F_strict_no_mqtt_binary_best_s42",
+    "threshold": 0.5900000000000002,
+    "baseline_macro_f1": 0.8584029238444397,
+    "baseline_accuracy": 0.9004959730354091,
+    "sets": "the feature sets of B5 (results/paper/fidelity_methods.json)"
+  },
+  "sets": {
+    "shap": {
+      "removed": [
+        "num__tcp.flags",
+        "num__tcp.connection.rst",
+        "num__tcp.flags.ack",
+        "num__tcp.len",
+        "num__tcp.connection.fin"
+      ],
+      "retrain_drop": 0.25348530903091737,
+      "zero_mean_macro_f1": 0.5302457056032297,
+      "zero_mean_drop": 0.32815721824121,
+      "zero_mean_accuracy_drop": 0.1418014245330914,
+      "zero_min_macro_f1": 0.2382981879408489,
+      "zero_min_drop": 0.6201047359035908,
+      "zero_min_accuracy_drop": 0.6366088782477823
+    },
+    "permutation": {
+      "removed": [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.31369074576898004,
+      "zero_mean_macro_f1": 0.5254328053397489,
+      "zero_mean_drop": 0.3329701185046908,
+      "zero_mean_accuracy_drop": 0.14328844241635907,
+      "zero_min_macro_f1": 0.30199555416691015,
+      "zero_min_drop": 0.5564073696775296,
+      "zero_min_accuracy_drop": 0.5789005680708722
+    },
+    "xgb_gain": {
+      "removed": [
+        "num__http.content_length",
+        "num__tcp.flags",
+        "num__tcp.connection.syn",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.rst"
+      ],
+      "retrain_drop": 0.11268286304729713,
+      "zero_mean_macro_f1": 0.7356657441721229,
+      "zero_mean_drop": 0.12273717967231679,
+      "zero_mean_accuracy_drop": 0.11359614997551681,
+      "zero_min_macro_f1": 0.31357157405686586,
+      "zero_min_drop": 0.5448313497875739,
+      "zero_min_accuracy_drop": 0.5640904707688333
+    },
+    "random00": {
+      "removed": [
+        "cat__dns.qry.name.len_raspberrypi.local",
+        "cat__http.request.method_PUT",
+        "cat__http.request.version_-al&_PHPLIB[libdir]=http://cirt.net/rfiinc.txt?? HTTP/1.1",
+        "cat__http.request.version_HTTP/1.1",
+        "num__http.content_length"
+      ],
+      "retrain_drop": 9.587154918566654e-05,
+      "zero_mean_macro_f1": 0.8583559337058891,
+      "zero_mean_drop": 4.6990138550584426e-05,
+      "zero_mean_accuracy_drop": 3.905299491413494e-05,
+      "zero_min_macro_f1": 0.8583740062349043,
+      "zero_min_drop": 2.8917609535383804e-05,
+      "zero_min_accuracy_drop": 2.403261225480957e-05
+    },
+    "random01": {
+      "removed": [
+        "cat__dns.qry.name.len_3.debian.pool.ntp.org",
+        "cat__http.referer_() { _; } >_[$($())] { echo 93e4r0-CVE-2014-6278: true; echo;echo; }",
+        "cat__http.request.version_HTTP/1.1",
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1",
+        "num__http.content_length"
+      ],
+      "retrain_drop": 5.019325792965379e-05,
+      "zero_mean_macro_f1": 0.8583848501130176,
+      "zero_mean_drop": 1.8073731422152406e-05,
+      "zero_mean_accuracy_drop": 1.5020382659325371e-05,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "random02": {
+      "removed": [
+        "cat__http.referer_() { _; } >_[$($())] { echo 93e4r0-CVE-2014-6278: true; echo;echo; }",
+        "cat__http.request.method_OPTIONS",
+        "cat__http.request.method_PUT",
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1",
+        "num__dns.qry.qu"
+      ],
+      "retrain_drop": 5.6728838158104367e-05,
+      "zero_mean_macro_f1": 0.8584196782785254,
+      "zero_mean_drop": -1.6754434085664016e-05,
+      "zero_mean_accuracy_drop": -1.5020382659214349e-05,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "random03": {
+      "removed": [
+        "cat__http.referer_0.0",
+        "cat__http.request.method_PUT",
+        "cat__http.request.method_SEARCH",
+        "cat__http.request.version_Src=javascript:alert('Vulnerable')><Img Src=\\\" HTTP/1.1",
+        "num__dns.retransmission"
+      ],
+      "retrain_drop": -6.145630946097214e-05,
+      "zero_mean_macro_f1": 0.8577832937409661,
+      "zero_mean_drop": 0.0006196301034736562,
+      "zero_mean_accuracy_drop": 0.00034546880116315126,
+      "zero_min_macro_f1": 0.857759321742604,
+      "zero_min_drop": 0.0006436021018356719,
+      "zero_min_accuracy_drop": 0.0003664973368862068
+    },
+    "random04": {
+      "removed": [
+        "cat__http.request.version_-al&_PHPLIB[libdir]=http://cirt.net/rfiinc.txt?? HTTP/1.1",
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1",
+        "cat__http.request.version_script>alert(1)/script><\\\" HTTP/1.1",
+        "num__dns.qry.name",
+        "num__dns.retransmit_request_in"
+      ],
+      "retrain_drop": 4.0523337928699554e-05,
+      "zero_mean_macro_f1": 0.8583020686407601,
+      "zero_mean_drop": 0.00010085520367963952,
+      "zero_mean_accuracy_drop": 8.711821942375408e-05,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "random05": {
+      "removed": [
+        "cat__dns.qry.name.len_1.0",
+        "cat__dns.qry.name.len_1.debian.pool.ntp.org",
+        "cat__http.request.method_PUT",
+        "cat__http.request.version_0.0",
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1"
+      ],
+      "retrain_drop": 4.0523337928699554e-05,
+      "zero_mean_macro_f1": 0.8103145338167359,
+      "zero_mean_drop": 0.04808839002770382,
+      "zero_mean_accuracy_drop": 0.05677404237550354,
+      "zero_min_macro_f1": 0.8103145338167359,
+      "zero_min_drop": 0.04808839002770382,
+      "zero_min_accuracy_drop": 0.05677404237550354
+    },
+    "random06": {
+      "removed": [
+        "cat__http.referer_127.0.0.1",
+        "cat__http.request.method_SEARCH",
+        "cat__http.request.version_Src=javascript:alert('Vulnerable')><Img Src=\\\" HTTP/1.1",
+        "num__arp.hw.size",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": 7.719493250224474e-05,
+      "zero_mean_macro_f1": 0.857433232495598,
+      "zero_mean_drop": 0.000969691348841728,
+      "zero_mean_accuracy_drop": 0.0008862025768968662,
+      "zero_min_macro_f1": 0.858101724322001,
+      "zero_min_drop": 0.00030119952243867765,
+      "zero_min_accuracy_drop": 0.00050168078081958
+    },
+    "random07": {
+      "removed": [
+        "cat__dns.qry.name.len_1.debian.pool.ntp.org",
+        "cat__dns.qry.name.len_null-null.local",
+        "cat__dns.qry.name.len_raspberrypi.local",
+        "cat__http.request.method_0.0",
+        "cat__http.request.method_POST"
+      ],
+      "retrain_drop": 5.747196488914419e-05,
+      "zero_mean_macro_f1": 0.7925144684336131,
+      "zero_mean_drop": 0.06588845541082666,
+      "zero_mean_accuracy_drop": 0.06009655101973377,
+      "zero_min_macro_f1": 0.7925144684336131,
+      "zero_min_drop": 0.06588845541082666,
+      "zero_min_accuracy_drop": 0.06009655101973377
+    },
+    "random08": {
+      "removed": [
+        "cat__http.request.method_GET",
+        "cat__http.request.method_PUT",
+        "cat__http.request.method_TRACE",
+        "cat__http.request.version_0.0",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 2.766312217794553e-05,
+      "zero_mean_macro_f1": 0.810118342630203,
+      "zero_mean_drop": 0.04828458121423673,
+      "zero_mean_accuracy_drop": 0.057041405186838534,
+      "zero_min_macro_f1": 0.8103948370717795,
+      "zero_min_drop": 0.04800808677266022,
+      "zero_min_accuracy_drop": 0.05671696492139833
+    },
+    "random09": {
+      "removed": [
+        "cat__http.request.method_PROPFIND",
+        "cat__http.request.version_-al&_PHPLIB[libdir]=http://cirt.net/rfiinc.txt?? HTTP/1.1",
+        "cat__http.request.version_HTTP/1.0",
+        "cat__http.request.version_script>alert(1)/script><\\\" HTTP/1.1",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": -1.2164649972667974e-05,
+      "zero_mean_macro_f1": 0.8577323215161727,
+      "zero_mean_drop": 0.0006706023282669893,
+      "zero_mean_accuracy_drop": 0.0003845217960772862,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "random10": {
+      "removed": [
+        "cat__dns.qry.name.len_0.0",
+        "cat__dns.qry.name.len_2.debian.pool.ntp.org",
+        "cat__http.request.method_POST",
+        "cat__http.request.method_PROPFIND",
+        "cat__http.request.version_Src=javascript:alert('Vulnerable')><Img Src=\\\" HTTP/1.1"
+      ],
+      "retrain_drop": -1.3848482752099045e-05,
+      "zero_mean_macro_f1": 0.8577064402685526,
+      "zero_mean_drop": 0.0006964835758871413,
+      "zero_mean_accuracy_drop": 0.00041155848486396085,
+      "zero_min_macro_f1": 0.8577064402685526,
+      "zero_min_drop": 0.0006964835758871413,
+      "zero_min_accuracy_drop": 0.00041155848486396085
+    },
+    "random11": {
+      "removed": [
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1",
+        "cat__http.request.version_script>alert(1)/script><\\\" HTTP/1.1",
+        "num__arp.opcode",
+        "num__dns.qry.qu",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.0005229476558743507,
+      "zero_mean_macro_f1": 0.8441450540168489,
+      "zero_mean_drop": 0.014257869827590808,
+      "zero_mean_accuracy_drop": 0.019202057191609057,
+      "zero_min_macro_f1": 0.844126191181263,
+      "zero_min_drop": 0.01427673266317675,
+      "zero_min_accuracy_drop": 0.019220081650800136
+    },
+    "random12": {
+      "removed": [
+        "cat__http.referer_TESTING_PURPOSES_ONLY",
+        "cat__http.request.method_PUT",
+        "cat__http.request.version_0.0",
+        "cat__http.request.version_name=a><input name=i value=XSS>&lt;script>alert('Vulnerable')</script> HTTP/1.1",
+        "num__dns.retransmit_request_in"
+      ],
+      "retrain_drop": 4.8031298851558546e-05,
+      "zero_mean_macro_f1": 0.8103948370717795,
+      "zero_mean_drop": 0.04800808677266022,
+      "zero_mean_accuracy_drop": 0.05671696492139833,
+      "zero_min_macro_f1": 0.8103948370717795,
+      "zero_min_drop": 0.04800808677266022,
+      "zero_min_accuracy_drop": 0.05671696492139833
+    },
+    "random13": {
+      "removed": [
+        "cat__dns.qry.name.len__googlecast._tcp.local",
+        "cat__http.request.method_PUT",
+        "cat__http.request.version_0.0",
+        "num__dns.retransmission",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 4.114910576002995e-05,
+      "zero_mean_macro_f1": 0.810233785064914,
+      "zero_mean_drop": 0.04816913877952578,
+      "zero_mean_accuracy_drop": 0.056945274737819185,
+      "zero_min_macro_f1": 0.8103948370717795,
+      "zero_min_drop": 0.04800808677266022,
+      "zero_min_accuracy_drop": 0.05671696492139833
+    },
+    "random14": {
+      "removed": [
+        "cat__http.referer_TESTING_PURPOSES_ONLY",
+        "cat__http.request.version_-a HTTP/1.1",
+        "cat__http.request.version_-al&_PHPLIB[libdir]=http://cirt.net/rfiinc.txt?? HTTP/1.1",
+        "cat__http.request.version_HTTP/1.0",
+        "num__http.content_length"
+      ],
+      "retrain_drop": 9.816486967562099e-05,
+      "zero_mean_macro_f1": 0.8583848501130176,
+      "zero_mean_drop": 1.8073731422152406e-05,
+      "zero_mean_accuracy_drop": 1.5020382659325371e-05,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "random15": {
+      "removed": [
+        "cat__http.referer_TESTING_PURPOSES_ONLY",
+        "cat__http.request.method_GET",
+        "cat__http.request.method_SEARCH",
+        "num__arp.hw.size",
+        "num__dns.retransmit_request_in"
+      ],
+      "retrain_drop": 0.0001339307027781178,
+      "zero_mean_macro_f1": 0.858101724322001,
+      "zero_mean_drop": 0.00030119952243867765,
+      "zero_mean_accuracy_drop": 0.00050168078081958,
+      "zero_min_macro_f1": 0.858101724322001,
+      "zero_min_drop": 0.00030119952243867765,
+      "zero_min_accuracy_drop": 0.00050168078081958
+    },
+    "random16": {
+      "removed": [
+        "cat__dns.qry.name.len_0.0",
+        "cat__dns.qry.name.len_2.debian.pool.ntp.org",
+        "cat__http.request.version_script>alert(1)/script><\\\" HTTP/1.1",
+        "num__arp.hw.size",
+        "num__dns.retransmission"
+      ],
+      "retrain_drop": 9.388140996358096e-05,
+      "zero_mean_macro_f1": 0.8574421296648925,
+      "zero_mean_drop": 0.0009607941795471975,
+      "zero_mean_accuracy_drop": 0.0008831985003650011,
+      "zero_min_macro_f1": 0.8574074095011734,
+      "zero_min_drop": 0.0009955143432662794,
+      "zero_min_accuracy_drop": 0.0009132392656835409
+    },
+    "random17": {
+      "removed": [
+        "cat__http.referer_TESTING_PURPOSES_ONLY",
+        "cat__http.request.method_PROPFIND",
+        "cat__http.request.version_/etc/passwd|?data=Download HTTP/1.1",
+        "num__dns.retransmit_request_in",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 4.566976388598043e-05,
+      "zero_mean_macro_f1": 0.844131678347039,
+      "zero_mean_drop": 0.014271245497400775,
+      "zero_mean_accuracy_drop": 0.019214073497736406,
+      "zero_min_macro_f1": 0.8447118290665696,
+      "zero_min_drop": 0.013691094777870116,
+      "zero_min_accuracy_drop": 0.018874612849636985
+    },
+    "random18": {
+      "removed": [
+        "cat__dns.qry.name.len_3.debian.pool.ntp.org",
+        "cat__http.request.method_0.0",
+        "cat__http.request.method_POST",
+        "cat__http.request.method_PROPFIND",
+        "cat__http.request.version_script>alert(1)/script><\\\" HTTP/1.1"
+      ],
+      "retrain_drop": 3.9481206348335185e-05,
+      "zero_mean_macro_f1": 0.7925488647677061,
+      "zero_mean_drop": 0.06585405907673358,
+      "zero_mean_accuracy_drop": 0.06006350617788336,
+      "zero_min_macro_f1": 0.7925488647677061,
+      "zero_min_drop": 0.06585405907673358,
+      "zero_min_accuracy_drop": 0.06006350617788336
+    },
+    "random19": {
+      "removed": [
+        "cat__dns.qry.name.len_null-null.local",
+        "cat__http.request.method_TRACE",
+        "cat__http.request.version_> HTTP/1.1",
+        "cat__http.request.version_HTTP/1.1",
+        "num__http.content_length"
+      ],
+      "retrain_drop": 0.00022300016672138767,
+      "zero_mean_macro_f1": 0.8583848501130176,
+      "zero_mean_drop": 1.8073731422152406e-05,
+      "zero_mean_accuracy_drop": 1.5020382659325371e-05,
+      "zero_min_macro_f1": 0.8584029238444397,
+      "zero_min_drop": 0.0,
+      "zero_min_accuracy_drop": 0.0
+    },
+    "randnum00": {
+      "removed": [
+        "num__arp.opcode",
+        "num__dns.qry.name",
+        "num__dns.qry.qu",
+        "num__http.response",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.0011534174830485355,
+      "zero_mean_macro_f1": 0.8273748049842699,
+      "zero_mean_drop": 0.031028118860169873,
+      "zero_mean_accuracy_drop": 0.030160928379811436,
+      "zero_min_macro_f1": 0.8275144251801658,
+      "zero_min_drop": 0.0308884986642739,
+      "zero_min_accuracy_drop": 0.03003175308894168
+    },
+    "randnum01": {
+      "removed": [
+        "num__dns.retransmission",
+        "num__dns.retransmit_request",
+        "num__icmp.unused",
+        "num__mbtcp.len",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.0004974391832210934,
+      "zero_mean_macro_f1": 0.8441483979894588,
+      "zero_mean_drop": 0.014254525854980882,
+      "zero_mean_accuracy_drop": 0.01919905311507719,
+      "zero_min_macro_f1": 0.84470848503766,
+      "zero_min_drop": 0.013694438806779674,
+      "zero_min_accuracy_drop": 0.01887761692616885
+    },
+    "randnum02": {
+      "removed": [
+        "num__arp.hw.size",
+        "num__dns.retransmit_request_in",
+        "num__http.response",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": 0.0009339778299214396,
+      "zero_mean_macro_f1": 0.8266066989395837,
+      "zero_mean_drop": 0.03179622490485601,
+      "zero_mean_accuracy_drop": 0.030944992354625223,
+      "zero_min_macro_f1": 0.8278862299379608,
+      "zero_min_drop": 0.03051669390647893,
+      "zero_min_accuracy_drop": 0.03018796506859811
+    },
+    "randnum03": {
+      "removed": [
+        "num__arp.opcode",
+        "num__dns.qry.type",
+        "num__dns.retransmit_request_in",
+        "num__icmp.unused",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.0005098510065991713,
+      "zero_mean_macro_f1": 0.844131678347039,
+      "zero_mean_drop": 0.014271245497400775,
+      "zero_mean_accuracy_drop": 0.019214073497736406,
+      "zero_min_macro_f1": 0.844126191181263,
+      "zero_min_drop": 0.01427673266317675,
+      "zero_min_accuracy_drop": 0.019220081650800136
+    },
+    "randnum04": {
+      "removed": [
+        "num__arp.opcode",
+        "num__dns.qry.type",
+        "num__http.response",
+        "num__mbtcp.len",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": 0.001336560324835423,
+      "zero_mean_macro_f1": 0.8389057244722656,
+      "zero_mean_drop": 0.01949719937217409,
+      "zero_mean_accuracy_drop": 0.011568698724168769,
+      "zero_min_macro_f1": 0.8396403849768501,
+      "zero_min_drop": 0.018762538867589607,
+      "zero_min_accuracy_drop": 0.011157140239304808
+    },
+    "randnum05": {
+      "removed": [
+        "num__dns.qry.name",
+        "num__dns.retransmit_request",
+        "num__dns.retransmit_request_in",
+        "num__mbtcp.len",
+        "num__tcp.connection.syn"
+      ],
+      "retrain_drop": 0.00021513297980946255,
+      "zero_mean_macro_f1": 0.8440571767119738,
+      "zero_mean_drop": 0.014345747132465947,
+      "zero_mean_accuracy_drop": 0.01928316725796908,
+      "zero_min_macro_f1": 0.84470848503766,
+      "zero_min_drop": 0.013694438806779674,
+      "zero_min_accuracy_drop": 0.01887761692616885
+    },
+    "randnum06": {
+      "removed": [
+        "num__arp.hw.size",
+        "num__dns.qry.qu",
+        "num__dns.retransmission",
+        "num__dns.retransmit_request_in",
+        "num__mbtcp.len"
+      ],
+      "retrain_drop": 2.1753836799698334e-05,
+      "zero_mean_macro_f1": 0.8575125010595903,
+      "zero_mean_drop": 0.0008904227848494095,
+      "zero_mean_accuracy_drop": 0.0009522922605976758,
+      "zero_min_macro_f1": 0.857640501089818,
+      "zero_min_drop": 0.0007624227546216833,
+      "zero_min_accuracy_drop": 0.0008862025768968662
+    },
+    "randnum07": {
+      "removed": [
+        "num__arp.opcode",
+        "num__dns.qry.qu",
+        "num__mbtcp.len",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": 0.00047854472340069787,
+      "zero_mean_macro_f1": 0.8433797004582191,
+      "zero_mean_drop": 0.015023223386220641,
+      "zero_mean_accuracy_drop": 0.019679705360173827,
+      "zero_min_macro_f1": 0.844126191181263,
+      "zero_min_drop": 0.01427673266317675,
+      "zero_min_accuracy_drop": 0.019220081650800136
+    },
+    "randnum08": {
+      "removed": [
+        "num__arp.opcode",
+        "num__dns.qry.type",
+        "num__http.content_length",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack"
+      ],
+      "retrain_drop": 0.0005682437999310341,
+      "zero_mean_macro_f1": 0.843360851367011,
+      "zero_mean_drop": 0.015042072477428725,
+      "zero_mean_accuracy_drop": 0.019697729819364906,
+      "zero_min_macro_f1": 0.844126191181263,
+      "zero_min_drop": 0.01427673266317675,
+      "zero_min_accuracy_drop": 0.019220081650800136
+    },
+    "randnum09": {
+      "removed": [
+        "num__arp.hw.size",
+        "num__dns.qry.qu",
+        "num__dns.qry.type",
+        "num__http.content_length",
+        "num__http.response"
+      ],
+      "retrain_drop": 0.001054816528199387,
+      "zero_mean_macro_f1": 0.8407721501834551,
+      "zero_mean_drop": 0.017630773660984644,
+      "zero_mean_accuracy_drop": 0.010907801887160895,
+      "zero_min_macro_f1": 0.8403948631976492,
+      "zero_min_drop": 0.018008060646790502,
+      "zero_min_accuracy_drop": 0.011121091320922538
+    }
+  },
+  "random": {
+    "zero_mean_drop": {
+      "mean": 0.01786127698837724,
+      "sd": 0.025106844874887128,
+      "min": -1.6754434085664016e-05,
+      "max": 0.06588845541082666
+    },
+    "zero_min_drop": {
+      "mean": 0.017739495447484672,
+      "sd": 0.025135860243024194,
+      "min": 0.0,
+      "max": 0.06588845541082666
+    },
+    "retrain_drop": {
+      "mean": 8.024785391866907e-05,
+      "sd": 0.00011938401887445,
+      "min": -6.145630946097214e-05,
+      "max": 0.0005229476558743507
+    }
+  },
+  "random_numeric": {
+    "zero_mean_drop": {
+      "mean": 0.0173779553931531,
+      "sd": 0.008883256154951424,
+      "min": 0.0008904227848494095,
+      "max": 0.03179622490485601
+    },
+    "zero_min_drop": {
+      "mean": 0.01691572904428442,
+      "sd": 0.00873946389319342,
+      "min": 0.0007624227546216833,
+      "max": 0.0308884986642739
+    },
+    "retrain_drop": {
+      "mean": 0.0006769737695765943,
+      "sd": 0.0004248971544754353,
+      "min": 2.1753836799698334e-05,
+      "max": 0.001336560324835423
+    }
+  },
+  "rank_agreement_with_retraining": {
+    "zero_mean": {
+      "spearman_vs_retrain": 0.3404113214898693,
+      "p": 0.05256838873781231,
+      "n_sets": 33
+    },
+    "zero_min": {
+      "spearman_vs_retrain": 0.3735346747502088,
+      "p": 0.03225439827017614,
+      "n_sets": 33
+    }
+  },
+  "zero_mean_drop": 0.32815721824121,
+  "zero_min_drop": 0.6201047359035908,
+  "retrain_drop": 0.25348530903091737,
+  "random_feature_mean": 0.01786127698837724,
+  "random_feature_sd": 0.025106844874887128
 }

@@ -154,7 +154,7 @@ The threshold is chosen on validation and can be moved to trade detections again
 - **Batch size `8192`**: large because the data is held on the GPU.
 - **Learning rate `0.0030`** with the **Adam** optimizer.
 - **Dropout `0.239`**: switches off about 24% of neurons during training.
-- **Loss: cross-entropy** (binary). The loss study (multiclass, 3 seeds) found sqrt class weights 0.337 > focal 0.254 > cross-entropy 0.238.
+- **Loss: cross-entropy** (binary). The loss study (multiclass, 3 seeds) found sqrt class weights 0.337 > focal 0.253 > cross-entropy 0.238.
 - **Epochs `15`** with early stopping on validation loss; `best_model.pt` keeps the best epoch.
 - **Decision threshold**: tuned on validation only.
 - **Seeds**: 42 / 7 / 2024 → 0.8584 / 0.8583 / 0.8582.
@@ -248,7 +248,7 @@ CNN-GRU, Edge-IIoTset → CICIoT2023: binary 0.86 → 0.89, categories 0.34 → 
 > **Answer**: *"That came from the leaky data: MQTT fields carried the "0"/"0.0" artifact, and every MQTT packet is Normal. With vs without MQTT now gives 0.8579 vs 0.8575, so the model does not use them. The real top features are TCP flags, resets, ACKs and length."*
 
 ### Q7: *"Why is attack-type detection weak? Did you try focal loss?"*
-> **Answer**: *"Macro-F1 0.337 (CNN-GRU) and 0.429 (XGBoost): floods and scans are defined by rate, which one packet cannot show, and `udp.time_delta` is 0 for every attack row. Over 3 seeds, sqrt class weights (0.337) beat focal loss (0.254) and cross-entropy (0.238). On CICIoT2023 it rises to 0.675 / 0.752."*
+> **Answer**: *"Macro-F1 0.337 (CNN-GRU) and 0.429 (XGBoost): floods and scans are defined by rate, which one packet cannot show, and `udp.time_delta` is 0 for every attack row. Over 3 seeds, sqrt class weights (0.337) beat focal loss (0.253) and cross-entropy (0.238). On CICIoT2023 it rises to 0.675 / 0.752."*
 
 ### Q8: *"How can we trust there is no other leakage?"*
 > **Answer**: *"Shortcut scans (one-feature stumps, depth-3 tree), validation-only thresholds, 3 seeds, and data fingerprints. Limitations: one random stratified split per dataset and no cross-dataset test yet."*

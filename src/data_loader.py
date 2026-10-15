@@ -69,11 +69,6 @@ def load_dataset_sample(filepath: Path, n_rows: int = 10000) -> pd.DataFrame:
     logger.info(f"Loading sample of {n_rows} rows from {filepath.name}")
     return pd.read_csv(filepath, nrows=n_rows, low_memory=False)
 
-def load_dataset_full(filepath: Path) -> pd.DataFrame:
-    """Load the full dataset into memory. Use carefully!"""
-    logger.info(f"Loading FULL dataset into memory: {filepath.name}")
-    return pd.read_csv(filepath, engine="pyarrow")
-
 
 def canonical_token(value):
     """Canonicalise a numeric-looking string so "0", "0.0" and "0.00" agree.

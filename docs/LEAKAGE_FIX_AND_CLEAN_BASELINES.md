@@ -157,7 +157,7 @@ collapsed C05 span ~1600:1, the square root ~40:1.
 | Loss | Macro-F1 per seed (42 / 7 / 2024) | Macro-F1 mean ± sd | Accuracy mean |
 |---|---|---|---|
 | Cross-entropy | 0.227 / 0.261 / 0.227 | 0.238 ± 0.020 | 0.822 |
-| Focal (γ=2) | 0.245 / 0.254 / 0.261 | 0.254 ± 0.008 | 0.827 |
+| Focal (γ=2) | 0.245 / 0.254 / 0.261 | 0.253 ± 0.008 | 0.827 |
 | **Sqrt class weights** | 0.299 / 0.355 / 0.357 | **0.337 ± 0.033** | 0.822 |
 
 * Square-root class weighting is better than both alternatives on every seed (its worst run beats

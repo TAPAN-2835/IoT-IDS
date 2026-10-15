@@ -69,7 +69,7 @@ Benign/Recon, 100 for floods). Results held after removing it (0.9166 → 0.9165
 
 ### 11. "Did focal loss help with class imbalance? Your earlier slides said so."
 No. The earlier comparison used undertrained models (5 epochs). Re-done at 15 epochs over 3 seeds:
-square-root class weights 0.337 > focal 0.254 > cross-entropy 0.238. Raw inverse-frequency weights
+square-root class weights 0.337 > focal 0.253 > cross-entropy 0.238. Raw inverse-frequency weights
 made training collapse; the square root fixes that.
 
 ### 12. "Can this actually run on an IoT device?"
@@ -87,7 +87,7 @@ honest, reproducible evaluation (3 seeds, fair ablation, validation-only thresho
 ### 14. "How did you split the data? Could the test set leak into training?"
 Stratified random 70/15/15 with seed 42. The scaler and encoder are fitted on the training split
 only. Thresholds and tuning use validation only; the test split is used once for reporting. On
-CICIoT2023 we removed 87,417 exact duplicates *before* splitting so copies cannot land in both.
+CICIoT2023 we removed 87,418 exact duplicates (87,417 with the flow features) *before* splitting so copies cannot land in both.
 Limitation: we have not yet done a cross-dataset or time-based split.
 
 ### 15. "What would you do with three more months?"

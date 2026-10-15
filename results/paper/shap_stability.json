@@ -1,5 +1,266 @@
 {
-  "jaccard_mean": 0.8,
-  "jaccard_sd": 0.05,
-  "spearman": 0.75
+  "provenance": {
+    "script": "b6_shap_stability.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T00:02:42",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "setting": {
+    "explainer": "shap.GradientExplainer (GPU)",
+    "background_rows": 200,
+    "explained_test_rows": 1000,
+    "top_k": 10,
+    "bootstrap_resamples": 5
+  },
+  "reproduces_fidelity_top5": false,
+  "fidelity_top5": [
+    "num__tcp.flags",
+    "num__tcp.connection.rst",
+    "num__tcp.flags.ack",
+    "num__tcp.len",
+    "num__tcp.connection.fin"
+  ],
+  "seeds": {
+    "models": [
+      "F_strict_no_mqtt_binary_best_s42",
+      "F_strict_no_mqtt_binary_best_s7",
+      "F_strict_no_mqtt_binary_best_s2024"
+    ],
+    "top10": {
+      "F_strict_no_mqtt_binary_best_s42": [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      "F_strict_no_mqtt_binary_best_s7": [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.synack",
+        "num__http.response",
+        "cat__http.request.version_HTTP/1.1",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.fin",
+        "cat__http.request.version_0.0"
+      ],
+      "F_strict_no_mqtt_binary_best_s2024": [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_0.0",
+        "num__http.response",
+        "num__dns.qry.name"
+      ]
+    },
+    "jaccard_top10": {
+      "mean": 0.7676767676767677,
+      "sd": 0.08747731351357971,
+      "min": 0.6666666666666666,
+      "values": [
+        0.8181818181818182,
+        0.6666666666666666,
+        0.8181818181818182
+      ]
+    },
+    "jaccard_top5": {
+      "mean": 0.7777777777777777,
+      "sd": 0.1924500897298753,
+      "min": 0.6666666666666666,
+      "values": [
+        0.6666666666666666,
+        1.0,
+        0.6666666666666666
+      ]
+    },
+    "spearman_all_features": {
+      "mean": 0.99520145610987,
+      "sd": 0.0010554604800342411,
+      "min": 0.9944154877140728,
+      "values": [
+        0.9947877885331347,
+        0.9964010920824026,
+        0.9944154877140728
+      ]
+    }
+  },
+  "bootstrap": {
+    "top10": [
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.connection.rst",
+        "num__tcp.flags.ack",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__http.response",
+        "cat__http.request.version_HTTP/1.1",
+        "num__tcp.connection.synack"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__tcp.connection.syn",
+        "cat__http.request.method_0.0",
+        "num__http.response",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.connection.rst",
+        "num__tcp.flags.ack",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__http.response",
+        "num__tcp.connection.synack",
+        "num__dns.qry.name"
+      ]
+    ],
+    "jaccard_top10": {
+      "mean": 0.9272727272727274,
+      "sd": 0.09389050536260403,
+      "min": 0.8181818181818182,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        0.8181818181818182,
+        1.0,
+        1.0,
+        0.8181818181818182,
+        1.0,
+        0.8181818181818182,
+        0.8181818181818182
+      ]
+    },
+    "jaccard_vs_full": {
+      "mean": 0.9636363636363636,
+      "sd": 0.08131156281817414,
+      "min": 0.8181818181818182,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8181818181818182
+      ]
+    }
+  },
+  "explainer_seed": {
+    "top10": [
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ],
+      [
+        "num__tcp.flags",
+        "num__tcp.flags.ack",
+        "num__tcp.connection.rst",
+        "num__tcp.len",
+        "num__tcp.connection.fin",
+        "num__http.response",
+        "cat__http.request.method_0.0",
+        "num__tcp.connection.syn",
+        "num__tcp.connection.synack",
+        "cat__http.request.version_HTTP/1.1"
+      ]
+    ],
+    "jaccard_top10": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "xgboost_treeshap": {
+    "model": "N01_xgb_binary_strict_nomqtt",
+    "top10": [
+      "num__tcp.flags",
+      "num__tcp.len",
+      "num__tcp.connection.syn",
+      "num__http.content_length",
+      "num__tcp.connection.rst",
+      "cat__http.request.method_0.0",
+      "num__http.response",
+      "num__tcp.connection.fin",
+      "num__arp.opcode",
+      "num__dns.qry.name"
+    ],
+    "spearman_vs_cnn_gru": 0.6941346962956525,
+    "spearman_p": 1.618680679123929e-08,
+    "jaccard_top10_vs_cnn_gru": 0.5384615384615384,
+    "jaccard_top5_vs_cnn_gru": 0.42857142857142855
+  },
+  "jaccard_mean": 0.7676767676767677,
+  "jaccard_sd": 0.08747731351357971,
+  "spearman": 0.6941346962956525
 }

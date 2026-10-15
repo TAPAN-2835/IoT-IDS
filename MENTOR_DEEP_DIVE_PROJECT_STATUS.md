@@ -171,7 +171,7 @@ The honest result is 0.858 Macro-F1, 90% accuracy, with only 0.7% false alarms. 
 **🟢 SECOND DATASET: CICIoT2023**
 - **Source:** Kaggle `dhoogla/ciciotdataset2023` (46.8M rows), downloaded via `kagglehub` into the user cache, outside the project/OneDrive.
 - **Content:** Flow-level features (with rate and timing), 33 attacks in 7 categories + Benign.
-- **Our sample:** 1.41M rows (≤ 40k per attack label, 400k Benign), 87,417 duplicates removed **before** splitting.
+- **Our sample:** 1.41M rows (≤ 40k per attack label, 400k Benign), 87,418 duplicates removed **before** splitting (87,417 with the flow features).
 - **Shortcuts found and removed:** `source_file` (names the capture, i.e. the label) and the window-size artifact (`packet_count` is always 10 for Benign/Recon and 100 for DDoS/DoS/Mirai; `total_sum = packet_count × mean_packet_size`).
 
 ---
@@ -427,7 +427,7 @@ Dense Classifier (Final Prediction)
 | Loss | Macro-F1 mean ± sd |
 |---|---|
 | Cross-entropy | 0.238 ± 0.020 |
-| Focal (γ=2) | 0.254 ± 0.008 |
+| Focal (γ=2) | 0.253 ± 0.008 |
 | **Sqrt class weights** `sqrt(N / (K * count))` | **0.337 ± 0.033** |
 
 - Sqrt weights beat both alternatives on every seed. Raw inverse-frequency weights (span ~1600:1) made training collapse; the square root (~40:1) is stable.
@@ -751,7 +751,7 @@ Edge benchmark, detection ceiling, operating points, figures
 - **Q: Where does your temporal information come from for the GRU?**
   *A:* It doesn't. Each row is processed alone; in the CNN-GRU the GRU steps over feature-map positions, not time. Attack rows in Edge-IIoTset have no timing at all. This is a stated limitation.
 - **Q: Earlier you said focal loss was the solution to class imbalance. Was that wrong?**
-  *A:* Yes. Those runs used only 5 epochs, before the shortcut fix. Over 3 seeds on clean data, sqrt class weights (0.337) beat focal loss (0.254) and cross-entropy (0.238).
+  *A:* Yes. Those runs used only 5 epochs, before the shortcut fix. Over 3 seeds on clean data, sqrt class weights (0.337) beat focal loss (0.253) and cross-entropy (0.238).
 - **Q: Earlier you said SHAP showed MQTT drives detection.**
   *A:* That SHAP plot stripped the `_0` / `_0.0` suffix and so showed the formatting shortcut under the name `mqtt.topic`. With exact labels and a fingerprint check, the final model's top features are TCP behaviour, and removing MQTT does not change the score.
 - **Q: Is your dataset split realistic?**
@@ -785,7 +785,7 @@ Edge benchmark, detection ceiling, operating points, figures
 | Features | Strict, no MQTT, canonicalised | Removes all shortcuts we found; score unchanged without MQTT | All features | Fake 100% accuracy |
 | Baseline | GPU XGBoost | Strongest tabular model, fast, small | Random Forest | 1.6 GB file, all CPU cores, several GB RAM |
 | DL Seq | GRU | Lighter parameter count | LSTM | Heavier, slower |
-| Imbalance | Sqrt class weights | Best over 3 seeds (0.337) | Focal / raw weights | Focal 0.254; raw weights collapsed |
+| Imbalance | Sqrt class weights | Best over 3 seeds (0.337) | Focal / raw weights | Focal 0.253; raw weights collapsed |
 | XAI | SHAP GradientExplainer + fidelity test | Works on network gradients; fidelity proves it | LIME | Local surrogate only |
 | Validation | Random Stratified, 3 seeds, validation-only thresholds | No usable timestamps | Chronological | Timestamps dropped as leakage |
 | Compression | FP16 weights | Halves size, no loss | INT8 on GRU | Costs 7.6 points |

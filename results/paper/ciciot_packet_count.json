@@ -1,0 +1,61 @@
+{
+  "provenance": {
+    "script": "verify_claims.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T03:28:34",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "source": "original CICIoT2023 Parquet (kagglehub dhoogla/ciciotdataset2023), all rows",
+  "by_category": {
+    "Benign": {
+      "rows": 1098191,
+      "most_common_value": 10,
+      "share": 0.9994135810619464,
+      "distinct_values": 10
+    },
+    "BruteForce": {
+      "rows": 13064,
+      "most_common_value": 10,
+      "share": 0.9997703612982242,
+      "distinct_values": 3
+    },
+    "DDoS": {
+      "rows": 33984450,
+      "most_common_value": 100,
+      "share": 0.9989857714336998,
+      "distinct_values": 100
+    },
+    "DoS": {
+      "rows": 7845117,
+      "most_common_value": 100,
+      "share": 0.9990812119181907,
+      "distinct_values": 100
+    },
+    "Mirai": {
+      "rows": 2634054,
+      "most_common_value": 100,
+      "share": 0.9942449926994663,
+      "distinct_values": 100
+    },
+    "Recon": {
+      "rows": 690534,
+      "most_common_value": 10,
+      "share": 0.999769743415965,
+      "distinct_values": 10
+    },
+    "Spoofing": {
+      "rows": 486458,
+      "most_common_value": 10,
+      "share": 0.9995004707497872,
+      "distinct_values": 10
+    },
+    "Web": {
+      "rows": 24829,
+      "most_common_value": 10,
+      "share": 0.9995569696725604,
+      "distinct_values": 7
+    }
+  }
+}

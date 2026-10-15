@@ -1,7 +1,89 @@
 {
-  "top_5_overlap_mean": 3.5,
-  "global_top_10_agreement": 0.7,
-  "time_lime": 10.0,
-  "time_shap": 1.0,
-  "lime_fidelity_drop": 0.2
+  "provenance": {
+    "script": "b7_lime_vs_shap.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T00:09:04",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128",
+    "data_fingerprint": "7552e1d5005b53a1"
+  },
+  "setting": {
+    "packets": {
+      "attack": 100,
+      "normal": 100
+    },
+    "device": "model on cuda",
+    "shap": "GradientExplainer, background 200 training rows",
+    "lime": "LimeTabularExplainer, 10000 training rows, quartile discretiser, 5000 samples"
+  },
+  "per_packet_top5_overlap": {
+    "mean": 1.115,
+    "sd": 0.7646557999925925,
+    "histogram": [
+      39,
+      108,
+      44,
+      9,
+      0,
+      0
+    ],
+    "jaccard_mean": 0.1342857142857143
+  },
+  "global": {
+    "shap_top10": [
+      "num__tcp.flags",
+      "num__tcp.connection.rst",
+      "num__tcp.flags.ack",
+      "num__tcp.len",
+      "num__tcp.connection.fin",
+      "num__http.response",
+      "cat__http.request.method_0.0",
+      "num__tcp.connection.syn",
+      "cat__http.request.version_HTTP/1.1",
+      "cat__http.request.version_0.0"
+    ],
+    "lime_top10": [
+      "cat__http.request.method_POST",
+      "num__dns.retransmission",
+      "num__tcp.connection.fin",
+      "cat__http.request.method_TRACE",
+      "cat__dns.qry.name.len_1.debian.pool.ntp.org",
+      "num__dns.qry.qu",
+      "cat__http.referer_() { _; } >_[$($())] { echo 93e4r0-CVE-2014-6278: true; echo;echo; }",
+      "cat__http.referer_127.0.0.1",
+      "cat__dns.qry.name.len_2.debian.pool.ntp.org",
+      "num__tcp.len"
+    ],
+    "jaccard_top10": 0.1111111111111111,
+    "jaccard_top5": 0.1111111111111111,
+    "spearman_all_features": 0.5144252958475974,
+    "spearman_p": 0.00011258746819017604
+  },
+  "seconds_per_explanation": {
+    "shap": 0.5776679454999976,
+    "lime": 0.2840626235000673,
+    "lime_p95": 0.3305642299985265
+  },
+  "fidelity_retrain": {
+    "baseline_macro_f1": 0.8584029238444397,
+    "lime_top5": [
+      "cat__http.request.method_POST",
+      "num__dns.retransmission",
+      "num__tcp.connection.fin",
+      "cat__http.request.method_TRACE",
+      "cat__dns.qry.name.len_1.debian.pool.ntp.org"
+    ],
+    "experiment_id": "B7_drop_lime",
+    "lime_macro_f1": 0.858280109866359,
+    "lime_drop": 0.0001228139780806714,
+    "shap_drop_b5": 0.25348530903091737,
+    "random_drop_mean_b5": 8.024785391866907e-05,
+    "random_drop_sd_b5": 0.00011938401887445
+  },
+  "top_5_overlap_mean": 1.115,
+  "global_top_10_agreement": 0.1111111111111111,
+  "time_lime": 0.2840626235000673,
+  "time_shap": 0.5776679454999976,
+  "lime_fidelity_drop": 0.0001228139780806714
 }

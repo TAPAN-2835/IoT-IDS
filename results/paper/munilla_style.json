@@ -1,30 +1,210 @@
 {
-  "macro_f1_all": 0.9952041442675844,
-  "macro_f1_strict": 0.9758889364892251,
+  "provenance": {
+    "script": "b3_munilla_style.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T00:36:54",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "setting": {
+    "encoding": "label encoding of text columns",
+    "split": "random 80/20, seed 42",
+    "model": "XGBoost hist, 300 trees, depth 8, lr 0.1",
+    "shap": "exact TreeSHAP on 20000 test rows",
+    "text_columns_all": [
+      "frame.time",
+      "ip.src_host",
+      "ip.dst_host",
+      "arp.dst.proto_ipv4",
+      "arp.src.proto_ipv4",
+      "http.file_data",
+      "http.request.uri.query",
+      "http.request.method",
+      "http.referer",
+      "http.request.full_uri",
+      "http.request.version",
+      "tcp.options",
+      "tcp.payload",
+      "tcp.srcport",
+      "dns.qry.name.len",
+      "mqtt.conack.flags",
+      "mqtt.msg",
+      "mqtt.protoname",
+      "mqtt.topic"
+    ]
+  },
+  "all_features": {
+    "n_features": 61,
+    "train_rows": 1775360,
+    "test_rows": 443841,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "top10": [
+      {
+        "feature": "dns.qry.name.len",
+        "mean_abs_shap": 10.966686248779297,
+        "shortcut_group": "empty-field spelling (\"0\" vs \"0.0\")"
+      },
+      {
+        "feature": "mqtt.protoname",
+        "mean_abs_shap": 0.7706456184387207,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      },
+      {
+        "feature": "mqtt.msg",
+        "mean_abs_shap": 0.754964292049408,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      },
+      {
+        "feature": "mqtt.conack.flags",
+        "mean_abs_shap": 0.677158534526825,
+        "shortcut_group": "MQTT (Normal-only protocol)"
+      },
+      {
+        "feature": "tcp.options",
+        "mean_abs_shap": 0.3119301497936249,
+        "shortcut_group": null
+      },
+      {
+        "feature": "ip.src_host",
+        "mean_abs_shap": 0.08491738885641098,
+        "shortcut_group": "address/identity"
+      },
+      {
+        "feature": "tcp.ack_raw",
+        "mean_abs_shap": 0.06426836550235748,
+        "shortcut_group": "per-packet identifier"
+      },
+      {
+        "feature": "tcp.dstport",
+        "mean_abs_shap": 0.0254177488386631,
+        "shortcut_group": "address/identity"
+      },
+      {
+        "feature": "udp.port",
+        "mean_abs_shap": 0.020019225776195526,
+        "shortcut_group": "address/identity"
+      },
+      {
+        "feature": "tcp.flags",
+        "mean_abs_shap": 0.017544042319059372,
+        "shortcut_group": null
+      }
+    ],
+    "text_coding": {
+      "frame.time": "hash order (> 20,000 values)",
+      "ip.src_host": "hash order (> 20,000 values)",
+      "ip.dst_host": "hash order (> 20,000 values)",
+      "arp.dst.proto_ipv4": "sorted values",
+      "arp.src.proto_ipv4": "sorted values",
+      "http.file_data": "sorted values",
+      "http.request.uri.query": "sorted values",
+      "http.request.method": "sorted values",
+      "http.referer": "sorted values",
+      "http.request.full_uri": "sorted values",
+      "http.request.version": "sorted values",
+      "tcp.options": "hash order (> 20,000 values)",
+      "tcp.payload": "hash order (> 20,000 values)",
+      "tcp.srcport": "hash order (> 20,000 values)",
+      "dns.qry.name.len": "sorted values",
+      "mqtt.conack.flags": "sorted values",
+      "mqtt.msg": "sorted values",
+      "mqtt.protoname": "sorted values",
+      "mqtt.topic": "sorted values"
+    }
+  },
+  "strict": {
+    "n_features": 23,
+    "train_rows": 1775360,
+    "test_rows": 443841,
+    "accuracy": 0.9060767256742842,
+    "macro_f1": 0.867165567931155,
+    "top10": [
+      {
+        "feature": "tcp.flags",
+        "mean_abs_shap": 1.9148900508880615,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.len",
+        "mean_abs_shap": 1.0137887001037598,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.syn",
+        "mean_abs_shap": 0.2839716970920563,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.content_length",
+        "mean_abs_shap": 0.16795314848423004,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.rst",
+        "mean_abs_shap": 0.15650372207164764,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.request.method",
+        "mean_abs_shap": 0.14400717616081238,
+        "shortcut_group": null
+      },
+      {
+        "feature": "http.response",
+        "mean_abs_shap": 0.12465571612119675,
+        "shortcut_group": null
+      },
+      {
+        "feature": "tcp.connection.fin",
+        "mean_abs_shap": 0.06593408435583115,
+        "shortcut_group": null
+      },
+      {
+        "feature": "dns.qry.name",
+        "mean_abs_shap": 0.025341644883155823,
+        "shortcut_group": null
+      },
+      {
+        "feature": "arp.opcode",
+        "mean_abs_shap": 0.02490977570414543,
+        "shortcut_group": null
+      }
+    ],
+    "text_coding": {
+      "http.request.method": "sorted values",
+      "http.referer": "sorted values",
+      "http.request.version": "sorted values",
+      "dns.qry.name.len": "sorted values"
+    }
+  },
+  "macro_f1_all": 1.0,
+  "macro_f1_strict": 0.867165567931155,
   "top_10_all": [
+    "dns.qry.name.len",
+    "mqtt.protoname",
+    "mqtt.msg",
+    "mqtt.conack.flags",
+    "tcp.options",
+    "ip.src_host",
+    "tcp.ack_raw",
     "tcp.dstport",
-    "tcp.seq",
-    "tcp.ack",
-    "tcp.flags",
-    "mqtt.hdrflags",
-    "udp.stream",
-    "icmp.seq_le",
-    "icmp.checksum",
-    "tcp.connection.rst",
-    "tcp.connection.synack"
+    "udp.port",
+    "tcp.flags"
   ],
   "top_10_strict": [
-    "tcp.len",
     "tcp.flags",
-    "http.request.method_0.0",
-    "http.response",
+    "tcp.len",
     "tcp.connection.syn",
-    "tcp.connection.fin",
     "http.content_length",
+    "tcp.connection.rst",
+    "http.request.method",
+    "http.response",
+    "tcp.connection.fin",
     "dns.qry.name",
-    "tcp.connection.synack",
-    "dns.qry.qu"
+    "arp.opcode"
   ],
-  "jaccard": 0.1111111111111111,
-  "shortcut_count": 7
+  "jaccard": 0.05263157894736842,
+  "shortcut_count": 8
 }

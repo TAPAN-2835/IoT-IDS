@@ -1,0 +1,60 @@
+{
+  "provenance": {
+    "script": "b8_perclass_mean_sd.py",
+    "git_commit": "d7e2070",
+    "git_dirty": true,
+    "finished_at": "2026-10-14T03:22:36",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "seeds": [
+    42,
+    7,
+    2024
+  ],
+  "models": {
+    "Edge-IIoTset | CNN-GRU (sqrt weights)": {
+      "runs": [
+        "L_strict_sqrt_weighted_s42",
+        "L_strict_sqrt_weighted_s7",
+        "L_strict_sqrt_weighted_s2024"
+      ],
+      "macro_f1_values": [
+        0.29848506786999623,
+        0.3549714187899742,
+        0.35660479166765635
+      ],
+      "macro_f1_mean": 0.33668709277587555,
+      "macro_f1_sd": 0.03309400258236312
+    },
+    "CICIoT2023 | CNN-GRU (sqrt weights)": {
+      "runs": [
+        "CS05_cnn_gru_category_sqrt_strict",
+        "CS05_cnn_gru_category_sqrt_strict_s7",
+        "CS05_cnn_gru_category_sqrt_strict_s2024"
+      ],
+      "macro_f1_values": [
+        0.6751000909301607,
+        0.6661374373089226,
+        0.6658601069665488
+      ],
+      "macro_f1_mean": 0.669032545068544,
+      "macro_f1_sd": 0.005256478157171017
+    },
+    "CICIoT2023 | XGBoost": {
+      "runs": [
+        "CS03_xgb_category_strict",
+        "CS03_xgb_category_strict_s7",
+        "CS03_xgb_category_strict_s2024"
+      ],
+      "macro_f1_values": [
+        0.7522836204079602,
+        0.7522836204079602,
+        0.7522836204079602
+      ],
+      "macro_f1_mean": 0.7522836204079603,
+      "macro_f1_sd": 1.3597399555105182e-16
+    }
+  },
+  "table": "results/paper/perclass_mean_sd.csv"
+}

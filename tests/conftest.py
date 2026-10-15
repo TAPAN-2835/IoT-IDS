@@ -1,16 +1,11 @@
 import pytest
 import pandas as pd
 import numpy as np
-from pathlib import Path
-from src.config import RAW_DATA_DIR
 
 @pytest.fixture(scope="session")
 def dummy_dataset_path(tmp_path_factory):
     """Creates a synthetic dummy dataset mimicking Edge-IIoTset schema for testing."""
-    # We use tmp_path_factory to avoid writing to the real data/raw/ dir during tests
-    # But for the full pipeline execution we'll drop it in raw/ if no data exists.
-    # Wait, the prompt said: "Use a clearly separated synthetic/dummy test fixture ONLY for unit testing. Do NOT mix synthetic data with actual research results."
-    
+    # tmp_path_factory keeps synthetic data out of the real data/raw/ directory
     test_dir = tmp_path_factory.mktemp("raw")
     filepath = test_dir / "dummy_edge_iiotset.csv"
     
