@@ -268,3 +268,22 @@ and each correction is noted in the check's output:
 * A10: the edge latency (6.4 ms CNN-GRU, 0.8 ms XGBoost) came from unpinned timing at below-normal priority on a
   hybrid CPU and varied up to 5x between runs; latency is now measured pinned to a performance core and an
   efficiency core (table in section 4), and the claim check re-measures it independently.
+
+---
+
+## 11. Final model: one CNN-GRU for both datasets (after the presentation)
+
+Single packets have a ceiling (section 4). The final model classifies **windows of 10 consecutive packets**, reads them
+in order with the CNN-GRU, and covers **Edge-IIoTset and CICIoT2023 in one network with 20 classes**. Full write-up,
+including what changed, why and how: [FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md).
+
+| Test Macro-F1 (mean of 3 seeds) | Before (presentation) | Final CNN-GRU | Unified XGBoost |
+|---|---|---|---|
+| Edge-IIoTset attack vs normal | 0.858 | **0.998** | 0.999 |
+| Edge-IIoTset attack type | 0.337 | **0.995** | 0.992 |
+| CICIoT2023 attack vs normal | 0.890 | **0.903** | 0.915 |
+| CICIoT2023 attack category | 0.669 | **0.732** | 0.756 |
+
+1.5 MB (FP16), 0.71 ms per 10-packet window on one CPU core. Stricter time-ordered test on Edge-IIoTset: 0.980 /
+0.970. The DDoS_UDP and MITM captures are excluded from windows: their rows are shifted by one column in the published
+CSV (a third data problem of Edge-IIoTset). Result files: `results/paper/unified_cnn_gru*.json`.

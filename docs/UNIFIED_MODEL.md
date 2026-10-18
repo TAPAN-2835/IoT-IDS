@@ -1,6 +1,6 @@
 # One model for both datasets (Edge-IIoTset + CICIoT2023)
 
-*Status: work in progress, checkpoint of 2026-10-16. Numbers from `results/paper/unified_model.json`,
+*Status: superseded by the final CNN-GRU, see [FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md); this page keeps the XGBoost reference results. Checkpoint of 2026-10-16. Numbers from `results/paper/unified_model.json`,
 `unified_model_time.json` and `edge_windows_w10.json`; the compact model, latency and explanation-fidelity
 results are in `results/paper/unified_compact.json` once `experiments/unified/compact_and_explain.py` has finished.*
 
@@ -48,7 +48,8 @@ Compact model: validation score 0.873 vs 0.876 for the full model.
 
 * Edge-IIoTset: SHAP top-5 removed → attack-type Macro-F1 −0.0067; 5 random sets −0.0002 … −0.0048. SHAP's
   choice hurts most, but the margin is small: the window features are redundant.
-* CICIoT2023: SHAP top-5 removed → −0.022; random controls still running at the checkpoint.
+* CICIoT2023: SHAP top-5 removed → −0.022; 5 random sets −0.0014 … −0.0194. SHAP's choice beats every random set,
+  but only narrowly against the strongest: the flow features overlap too (`unified_compact.json`).
 
 ## Still to do
 

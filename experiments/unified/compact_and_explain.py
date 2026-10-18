@@ -17,8 +17,11 @@ Writes results/paper/unified_compact.json.
 Usage:
     python experiments/unified/compact_and_explain.py
 """
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("ARROW_DEFAULT_MEMORY_POOL", "system")  # before pyarrow: release freed buffers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 

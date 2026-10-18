@@ -135,3 +135,53 @@ class CNN_GRU(nn.Module):
         out = out[:, -1, :] # Take last hidden state (N, 64)
         out = self.dense(out)
         return out
+
+
+class UnifiedCNNGRU(nn.Module):
+    """
+    One CNN-GRU network for two datasets, with a shared classifier over one label space.
+
+    Edge-IIoTset branch: a window of W consecutive packets, (N, W, d_packet). The
+      convolution runs over TIME (neighbouring packets) and the GRU reads the packets in
+      order, so the recurrent part sees a real sequence. Optional window summary features
+      (N, d_agg) join the GRU state.
+    CICIoT2023 branch: a flow-window feature vector, (N, d_cic), with the original design
+      (convolution over feature positions, GRU over the convolved positions); these records
+      carry no packet order.
+    Both branches produce a vector of size gru_units that goes through the same classifier.
+    forward() returns logits for the Edge rows followed by the CICIoT2023 rows.
+    """
+    def __init__(self, d_packet, d_cic, num_classes, d_agg=0, conv_filters=64, kernel_size=3,
+                 cic_kernel_size=5, gru_units=128, dense_units=64, dropout=0.2):
+        super().__init__()
+        self.edge_conv = nn.Sequential(
+            nn.Conv1d(d_packet, conv_filters, kernel_size, padding=kernel_size // 2),
+            nn.BatchNorm1d(conv_filters), nn.ReLU(), nn.Dropout(dropout))
+        self.edge_gru = nn.GRU(conv_filters, gru_units, batch_first=True)
+        self.edge_agg = nn.Sequential(nn.Linear(d_agg, gru_units), nn.ReLU()) if d_agg else None
+        self.edge_merge = nn.Linear(2 * gru_units, gru_units) if d_agg else None
+        self.cic_conv = nn.Sequential(
+            nn.Conv1d(1, conv_filters, cic_kernel_size, padding=cic_kernel_size // 2),
+            nn.BatchNorm1d(conv_filters), nn.ReLU(), nn.MaxPool1d(2), nn.Dropout(dropout))
+        self.cic_gru = nn.GRU(conv_filters, gru_units, batch_first=True)
+        self.head = nn.Sequential(nn.Linear(gru_units, dense_units), nn.ReLU(), nn.Dropout(dropout),
+                                  nn.Linear(dense_units, num_classes))
+
+    def encode_edge(self, seq, agg=None):
+        x = self.edge_conv(seq.transpose(1, 2)).transpose(1, 2)    # (N, W, conv_filters)
+        h = self.edge_gru(x)[0][:, -1, :]                           # state after the last packet
+        if self.edge_agg is not None:
+            h = torch.relu(self.edge_merge(torch.cat([h, self.edge_agg(agg)], dim=1)))
+        return h
+
+    def encode_cic(self, x):
+        z = self.cic_conv(x.unsqueeze(1)).transpose(1, 2)           # (N, d_cic // 2, conv_filters)
+        return self.cic_gru(z)[0][:, -1, :]
+
+    def forward(self, edge_seq=None, edge_agg=None, cic=None):
+        parts = []
+        if edge_seq is not None and len(edge_seq):
+            parts.append(self.encode_edge(edge_seq, edge_agg))
+        if cic is not None and len(cic):
+            parts.append(self.encode_cic(cic))
+        return self.head(torch.cat(parts))

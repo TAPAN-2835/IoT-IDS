@@ -1,0 +1,373 @@
+{
+  "provenance": {
+    "script": "compact_and_explain.py",
+    "git_commit": "26511b5",
+    "git_dirty": false,
+    "finished_at": "2026-10-16T01:22:50",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "compact_grid": [
+    {
+      "max_depth": 6,
+      "learning_rate": 0.2,
+      "rounds": 300,
+      "best_iteration": 299,
+      "size_kb": 12269.8955078125,
+      "seconds": 114.76184829999693,
+      "val_selection_score": 0.8720163485702314
+    },
+    {
+      "max_depth": 8,
+      "learning_rate": 0.2,
+      "rounds": 300,
+      "best_iteration": 299,
+      "size_kb": 22114.2109375,
+      "seconds": 117.5621295000019,
+      "val_selection_score": 0.8734724768678293
+    }
+  ],
+  "compact_selected": {
+    "max_depth": 8,
+    "learning_rate": 0.2,
+    "rounds": 300
+  },
+  "compact_test": {
+    "Edge-IIoTset": {
+      "test_rows": 31445,
+      "binary": {
+        "macro_f1": 0.9991454866078076,
+        "accuracy": 0.9993957703927493,
+        "detection_rate": 0.9990292608514769,
+        "false_alarm_rate": 0.0004951720722951226
+      },
+      "fine": {
+        "n_classes": 13,
+        "macro_f1": 0.9921343868817691,
+        "accuracy": 0.999109556368262,
+        "per_class_f1": {
+          "Benign": 0.9996,
+          "Backdoor": 0.9973,
+          "DDoS_HTTP": 0.992,
+          "DDoS_ICMP": 1.0,
+          "DDoS_TCP": 1.0,
+          "Fingerprinting": 0.9375,
+          "Password": 0.9987,
+          "Port_Scanning": 1.0,
+          "Ransomware": 0.997,
+          "SQL_injection": 0.9981,
+          "Uploading": 0.9965,
+          "Vulnerability_scanner": 0.998,
+          "XSS": 0.9832
+        }
+      },
+      "category": {
+        "macro_f1": 0.9982900827274149,
+        "accuracy": 0.9992049610430911
+      }
+    },
+    "CICIoT2023": {
+      "test_rows": 198918,
+      "binary": {
+        "macro_f1": 0.9128131479757811,
+        "accuracy": 0.9265425954413377,
+        "detection_rate": 0.9467025339672447,
+        "false_alarm_rate": 0.120259822666021
+      },
+      "fine": {
+        "n_classes": 8,
+        "macro_f1": 0.7515914101929331,
+        "accuracy": 0.8435385435204457,
+        "per_class_f1": {
+          "Benign": 0.8782,
+          "BruteForce": 0.4732,
+          "DDoS": 0.8938,
+          "DoS": 0.739,
+          "Mirai": 0.9981,
+          "Recon": 0.7049,
+          "Spoofing": 0.8691,
+          "Web": 0.4564
+        }
+      },
+      "category": {
+        "macro_f1": 0.7515914101929331,
+        "accuracy": 0.8435385435204457
+      }
+    },
+    "overall": {
+      "fine_accuracy": 0.8647742910102751,
+      "fine_macro_f1": 0.8972898042437905,
+      "binary_accuracy": 0.9364871962945438,
+      "binary_macro_f1": 0.9315413978282662
+    }
+  },
+  "size_kb": {
+    "XGBoost full": 116643.939453125,
+    "XGBoost compact": 22114.2109375,
+    "CNN-GRU FP16": 160.677734375
+  },
+  "latency_ms_per_window": {
+    "P-core": {
+      "XGBoost full": 9.193499994580634,
+      "XGBoost compact": 2.5891000041156076,
+      "CNN-GRU FP16": 3.4180999937234446
+    },
+    "E-core": {
+      "XGBoost full": 17.57309999811696,
+      "XGBoost compact": 4.136050003580749,
+      "CNN-GRU FP16": 9.044149999681395
+    }
+  },
+  "explanation": {
+    "Edge-IIoTset": {
+      "top10": [
+        {
+          "feature": "edge:tcp_len_max",
+          "mean_abs_shap": 0.29000046849250793
+        },
+        {
+          "feature": "edge:rate",
+          "mean_abs_shap": 0.2769806385040283
+        },
+        {
+          "feature": "edge:tcp_len_mean",
+          "mean_abs_shap": 0.25980353355407715
+        },
+        {
+          "feature": "edge:flag_psh",
+          "mean_abs_shap": 0.2551976442337036
+        },
+        {
+          "feature": "edge:iat_std",
+          "mean_abs_shap": 0.23751872777938843
+        },
+        {
+          "feature": "edge:flag_fin",
+          "mean_abs_shap": 0.23373202979564667
+        },
+        {
+          "feature": "edge:tcp_len_std",
+          "mean_abs_shap": 0.21757517755031586
+        },
+        {
+          "feature": "edge:is_http",
+          "mean_abs_shap": 0.20719759166240692
+        },
+        {
+          "feature": "edge:iat_min",
+          "mean_abs_shap": 0.20199263095855713
+        },
+        {
+          "feature": "edge:iat_mean",
+          "mean_abs_shap": 0.19743651151657104
+        }
+      ],
+      "routing_share": 0.7149029970169067
+    },
+    "CICIoT2023": {
+      "top10": [
+        {
+          "feature": "cic:inter_arrival_time",
+          "mean_abs_shap": 0.37998607754707336
+        },
+        {
+          "feature": "cic:mean_packet_size",
+          "mean_abs_shap": 0.3601457178592682
+        },
+        {
+          "feature": "cic:max_packet_size",
+          "mean_abs_shap": 0.32230231165885925
+        },
+        {
+          "feature": "cic:ack_flag_number",
+          "mean_abs_shap": 0.22712822258472443
+        },
+        {
+          "feature": "cic:https",
+          "mean_abs_shap": 0.18720877170562744
+        },
+        {
+          "feature": "cic:tcp",
+          "mean_abs_shap": 0.17866608500480652
+        },
+        {
+          "feature": "cic:std_packet_size",
+          "mean_abs_shap": 0.1754550039768219
+        },
+        {
+          "feature": "cic:time_to_live",
+          "mean_abs_shap": 0.15133631229400635
+        },
+        {
+          "feature": "cic:header_length",
+          "mean_abs_shap": 0.15133607387542725
+        },
+        {
+          "feature": "cic:min_packet_size",
+          "mean_abs_shap": 0.14682446420192719
+        }
+      ],
+      "routing_share": 0.520956814289093
+    }
+  },
+  "fidelity": {
+    "Edge-IIoTset": {
+      "baseline_fine_macro_f1": 0.9921343868817691,
+      "sets": {
+        "shap_top5": {
+          "removed": [
+            "edge:tcp_len_max",
+            "edge:rate",
+            "edge:tcp_len_mean",
+            "edge:flag_psh",
+            "edge:iat_std"
+          ],
+          "fine_macro_f1": 0.9853912084162567,
+          "binary_macro_f1": 0.9968516394983435,
+          "drop_fine": 0.006743178465512423
+        },
+        "random0": {
+          "removed": [
+            "edge:flag_ack",
+            "edge:dns_retransmission",
+            "edge:http_options",
+            "edge:http_other_method",
+            "edge:iat_min"
+          ],
+          "fine_macro_f1": 0.9916895847758517,
+          "binary_macro_f1": 0.9991456529473348,
+          "drop_fine": 0.0004448021059174634
+        },
+        "random1": {
+          "removed": [
+            "edge:flag_urg",
+            "edge:icmp_unused",
+            "edge:http_other_method",
+            "edge:mbtcp_len_mean",
+            "edge:dns_qry_type_max"
+          ],
+          "fine_macro_f1": 0.9921343868817691,
+          "binary_macro_f1": 0.9991454866078076,
+          "drop_fine": 0.0
+        },
+        "random2": {
+          "removed": [
+            "edge:conn_synack",
+            "edge:http_response",
+            "edge:dns_retransmission",
+            "edge:icmp_unused",
+            "edge:mbtcp_len_mean"
+          ],
+          "fine_macro_f1": 0.9920597728732738,
+          "binary_macro_f1": 0.999100731069464,
+          "drop_fine": 7.461400849528843e-05
+        },
+        "random3": {
+          "removed": [
+            "edge:is_tcp",
+            "edge:dns_retransmission",
+            "edge:dns_retransmit_request",
+            "edge:http_version_malformed",
+            "edge:mbtcp_len_mean"
+          ],
+          "fine_macro_f1": 0.9922995325915726,
+          "binary_macro_f1": 0.9993253841640586,
+          "drop_fine": -0.00016514570980341592
+        },
+        "random4": {
+          "removed": [
+            "edge:conn_syn",
+            "edge:is_icmp",
+            "edge:http_head",
+            "edge:dns_qry_type_mean",
+            "edge:dns_qry_type_max"
+          ],
+          "fine_macro_f1": 0.9873707080917753,
+          "binary_macro_f1": 0.999010611602811,
+          "drop_fine": 0.0047636787899938415
+        }
+      },
+      "random_drop_mean": 0.0010235898389206355,
+      "random_drop_max": 0.0047636787899938415
+    },
+    "CICIoT2023": {
+      "baseline_fine_macro_f1": 0.7515914101929331,
+      "sets": {
+        "shap_top5": {
+          "removed": [
+            "cic:inter_arrival_time",
+            "cic:mean_packet_size",
+            "cic:max_packet_size",
+            "cic:ack_flag_number",
+            "cic:https"
+          ],
+          "fine_macro_f1": 0.729783422381939,
+          "binary_macro_f1": 0.899924079757533,
+          "drop_fine": 0.021807987810994023
+        },
+        "random0": {
+          "removed": [
+            "cic:telnet",
+            "cic:icmp",
+            "cic:min_packet_size",
+            "cic:std_packet_size",
+            "cic:packet_size_variance"
+          ],
+          "fine_macro_f1": 0.7321930107925365,
+          "binary_macro_f1": 0.907656422772385,
+          "drop_fine": 0.01939839940039656
+        },
+        "random1": {
+          "removed": [
+            "cic:protocol_type",
+            "cic:fin_flag_number",
+            "cic:smtp",
+            "cic:irc",
+            "cic:llc"
+          ],
+          "fine_macro_f1": 0.7530265550272499,
+          "binary_macro_f1": 0.9131032567178401,
+          "drop_fine": -0.0014351448343168371
+        },
+        "random2": {
+          "removed": [
+            "cic:cwr_flag_number",
+            "cic:dns",
+            "cic:packet_size_variance",
+            "cic:ack_count_frac",
+            "cic:rst_count_frac"
+          ],
+          "fine_macro_f1": 0.752007486308571,
+          "binary_macro_f1": 0.9119202987274375,
+          "drop_fine": -0.0004160761156378756
+        },
+        "random3": {
+          "removed": [
+            "cic:rate",
+            "cic:http",
+            "cic:telnet",
+            "cic:ssh",
+            "cic:arp"
+          ],
+          "fine_macro_f1": 0.7386464081372879,
+          "binary_macro_f1": 0.9119265737897699,
+          "drop_fine": 0.012945002055645194
+        },
+        "random4": {
+          "removed": [
+            "cic:fin_flag_number",
+            "cic:dns",
+            "cic:dhcp",
+            "cic:igmp",
+            "cic:min_packet_size"
+          ],
+          "fine_macro_f1": 0.7346073640277473,
+          "binary_macro_f1": 0.9086296476915969,
+          "drop_fine": 0.016984046165185784
+        }
+      },
+      "random_drop_mean": 0.009495245334254564,
+      "random_drop_max": 0.01939839940039656
+    }
+  }
+}

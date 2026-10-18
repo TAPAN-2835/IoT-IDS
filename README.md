@@ -14,6 +14,27 @@ The model is a hybrid **CNN-GRU** with **SHAP** explanations, tested on two publ
 
 ---
 
+## 🏁 Final model (October 2026): one CNN-GRU for both datasets
+
+One CNN-GRU network now covers **both datasets and 20 classes** (normal + 19 attack types). On Edge-IIoTset it reads
+the **last 10 packets in order**, so the GRU works on real time steps; CICIoT2023 flow records go through a second
+branch; one shared classifier decides. Full explanation: **[docs/FINAL_MODEL_CNN_GRU.md](docs/FINAL_MODEL_CNN_GRU.md)**.
+
+| Test Macro-F1 | Our CNN-GRU at the faculty presentation | **Final CNN-GRU** (3 seeds) |
+|---|---|---|
+| Edge-IIoTset: attack vs normal | 0.858 (single packets) | **0.998** (99.8% of attacks caught, 0.10% false alarms) |
+| Edge-IIoTset: attack type | 0.337 | **0.995** |
+| CICIoT2023: attack vs normal | 0.890 | **0.903** |
+| CICIoT2023: attack category | 0.669 | **0.732** |
+| Size / speed | 315 KB, one dataset | **1.5 MB** (FP16), **0.71 ms** per 10-packet window on one CPU core |
+
+Same audit as before (no single-feature shortcut, no duplicate windows between training and test); on a stricter
+time-ordered test the Edge-IIoTset scores stay at 0.980 / 0.970.
+
+![Scores before and after](paper/figures/unified_scores.png)
+
+---
+
 ## 📌 Contents
 
 1. [The project in 1 minute](#-the-project-in-1-minute)
@@ -39,9 +60,10 @@ The model is a hybrid **CNN-GRU** with **SHAP** explanations, tested on two publ
 | **What went wrong first** | Every model scored **100%**, which was too good to be true. |
 | **Why** | The dataset writes empty fields as `"0"` in normal traffic but `"0.0"` in attack traffic. Models read the formatting, not the attack. |
 | **What we did** | Removed this and other shortcuts, added automatic checks, retrained everything honestly. |
-| **Honest result** | **0.858 Macro-F1, 90% accuracy, 0.7% false alarms** (Normal vs Attack). |
+| **Honest result (single packets)** | **0.858 Macro-F1, 90% accuracy, 0.7% false alarms** (Normal vs Attack): about a third of attack packets look exactly like normal ones. |
+| **Final model (10-packet windows)** | One CNN-GRU for both datasets: **0.998** on Edge-IIoTset (attack vs normal), **0.995** for the attack type, **0.903 / 0.732** on CICIoT2023. |
 | **Explainable?** | Yes, and **tested**: retraining without the 5 features SHAP points to drops the score from 0.86 to 0.60; removing 5 random features changes nothing (30 random sets). |
-| **Lightweight?** | Yes: **159 KB** model, about **6 ms** per packet on one CPU core. |
+| **Lightweight?** | Yes: the final model is **1.5 MB** (FP16 weights) and needs **0.71 ms** per window of 10 packets on one CPU core. |
 | **Second dataset** | CICIoT2023 (with timing data): **0.89–0.92** Macro-F1 for detection, **0.68–0.75** for attack categories. |
 
 ---

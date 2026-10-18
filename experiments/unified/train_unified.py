@@ -25,8 +25,11 @@ Usage:
     python experiments/unified/train_unified.py                  # random split (main)
     python experiments/unified/train_unified.py --edge-split time
 """
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("ARROW_DEFAULT_MEMORY_POOL", "system")  # before pyarrow: release freed buffers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 

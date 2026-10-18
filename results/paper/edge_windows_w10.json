@@ -1,9 +1,9 @@
 {
   "provenance": {
     "script": "build_edge_windows.py",
-    "git_commit": "d7e2070",
+    "git_commit": "26511b5",
     "git_dirty": true,
-    "finished_at": "2026-10-15T23:23:14",
+    "finished_at": "2026-10-18T15:08:05",
     "python": "3.13.3",
     "torch": "2.11.0+cu128"
   },

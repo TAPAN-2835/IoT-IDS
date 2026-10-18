@@ -32,8 +32,11 @@ audit probes). Data stays on the GPU; the CSV is streamed in 1 MB blocks.
 Usage:
     python experiments/unified/build_edge_windows.py --window 10
 """
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("ARROW_DEFAULT_MEMORY_POOL", "system")  # before pyarrow: release freed buffers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -168,7 +171,7 @@ def main():
 
     change = np.flatnonzero(code[1:] != code[:-1]) + 1
     bounds = list(zip(np.concatenate([[0], change]), np.concatenate([change, [len(code)]])))
-    windows, labels, block_pos, block_names = [], [], [], []
+    windows, labels, block_pos, block_names, starts = [], [], [], [], []
     for s, e in bounds:
         typ = names[code[s]]
         if typ in EXCLUDED:
@@ -182,11 +185,13 @@ def main():
         windows.append(wf)
         labels += [typ] * len(wf)
         block_pos.append(np.arange(len(wf)) / len(wf))  # relative position inside the capture
+        starts.append(s + W * np.arange(len(wf)))  # raw row of each window's first packet
         block_names += [typ] * len(wf)
     X = torch.cat(windows)
     del P, windows
     y = np.array(labels)
     pos = np.concatenate(block_pos)
+    start_row = np.concatenate(starts)
     counts = {"packets": int(len(code)), "windows": int(len(y)),
               "windows_by_type": pd.Series(y).value_counts().to_dict()}
 
@@ -196,7 +201,7 @@ def main():
     _, keep = np.unique(inv.cpu().numpy(), return_index=True)  # first occurrence of each distinct window
     keep = np.sort(keep)
     counts["duplicate_windows_removed"] = int(len(y) - len(keep))
-    X, y, pos = X[torch.as_tensor(keep, device=X.device)], y[keep], pos[keep]
+    X, y, pos, start_row = X[torch.as_tensor(keep, device=X.device)], y[keep], pos[keep], start_row[keep]
 
     idx = np.arange(len(y))
     tr, tmp = train_test_split(idx, test_size=0.30, random_state=cfg.RANDOM_SEED, stratify=y)
@@ -222,6 +227,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(to_numpy(X), columns=names_f)
     df["attack_type"], df["split_random"], df["split_time"] = y, split_random, split_time
+    df["start_row"] = start_row  # lets the CNN-GRU rebuild the packet sequence of each window
     path = OUT_DIR / f"edge_windows_w{W}.parquet"
     df.to_parquet(path)
     meta = {"window": W, "features": names_f, "excluded_captures": EXCLUDED, "counts": counts, "probes": probes,

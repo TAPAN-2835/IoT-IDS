@@ -1,0 +1,637 @@
+{
+  "provenance": {
+    "script": "train_cnn_gru_unified.py",
+    "git_commit": "26511b5",
+    "git_dirty": true,
+    "finished_at": "2026-10-18T16:40:43",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "setting": {
+    "variant": "seq_agg_w",
+    "use_agg": true,
+    "conv_filters": 128,
+    "gru_units": 256,
+    "dense_units": 128,
+    "train": {
+      "lr": 0.003,
+      "batch": 8192,
+      "epochs": 40,
+      "patience": 6,
+      "dropout": 0.2
+    },
+    "window_packets": 10,
+    "distill_alpha": 0.8,
+    "edge_split": "random",
+    "classes": [
+      "Benign",
+      "Backdoor",
+      "DDoS_HTTP",
+      "DDoS_ICMP",
+      "DDoS_TCP",
+      "Fingerprinting",
+      "Password",
+      "Port_Scanning",
+      "Ransomware",
+      "SQL_injection",
+      "Uploading",
+      "Vulnerability_scanner",
+      "XSS",
+      "BruteForce",
+      "DDoS",
+      "DoS",
+      "Mirai",
+      "Recon",
+      "Spoofing",
+      "Web"
+    ],
+    "packet_fields": [
+      "flag_fin",
+      "flag_syn",
+      "flag_rst",
+      "flag_psh",
+      "flag_ack",
+      "flag_urg",
+      "conn_fin",
+      "conn_rst",
+      "conn_syn",
+      "conn_synack",
+      "flags_ack",
+      "is_tcp",
+      "is_udp",
+      "is_icmp",
+      "is_arp",
+      "is_http",
+      "is_dns",
+      "is_modbus",
+      "http_response",
+      "dns_query",
+      "dns_qu",
+      "dns_retransmission",
+      "dns_retransmit_request",
+      "arp_reply",
+      "icmp_unused",
+      "http_version_malformed",
+      "http_referer",
+      "http_get",
+      "http_post",
+      "http_put",
+      "http_head",
+      "http_options",
+      "http_delete",
+      "http_trace",
+      "http_propfind",
+      "http_other_method",
+      "tcp_len",
+      "http_content_length",
+      "mbtcp_len",
+      "dns_qry_type",
+      "iat"
+    ]
+  },
+  "runs": {
+    "42": {
+      "best_epoch": 29,
+      "val_score": 0.8613384753074476,
+      "test": {
+        "Edge-IIoTset": {
+          "test_rows": 31445,
+          "binary": {
+            "macro_f1": 0.9982014621389277,
+            "accuracy": 0.9987279376689457,
+            "detection_rate": 0.9979198446817362,
+            "false_alarm_rate": 0.001031608483948172
+          },
+          "fine": {
+            "n_classes": 13,
+            "macro_f1": 0.9956458382714828,
+            "accuracy": 0.9983145174113531,
+            "per_class_f1": {
+              "Benign": 0.9992,
+              "Backdoor": 0.9987,
+              "DDoS_HTTP": 0.9795,
+              "DDoS_ICMP": 1.0,
+              "DDoS_TCP": 1.0,
+              "Fingerprinting": 1.0,
+              "Password": 0.9973,
+              "Port_Scanning": 1.0,
+              "Ransomware": 0.997,
+              "SQL_injection": 0.9993,
+              "Uploading": 0.9929,
+              "Vulnerability_scanner": 0.99,
+              "XSS": 0.9896
+            }
+          },
+          "category": {
+            "macro_f1": 0.9967480746329733,
+            "accuracy": 0.9983463189696296
+          }
+        },
+        "CICIoT2023": {
+          "test_rows": 198918,
+          "binary": {
+            "macro_f1": 0.9036226424368263,
+            "accuracy": 0.9180265234920922,
+            "detection_rate": 0.9332882594529278,
+            "false_alarm_rate": 0.1174044450381552
+          },
+          "fine": {
+            "n_classes": 8,
+            "macro_f1": 0.7328842586528482,
+            "accuracy": 0.8318553373751998,
+            "per_class_f1": {
+              "Benign": 0.8664,
+              "BruteForce": 0.479,
+              "DDoS": 0.8859,
+              "DoS": 0.7253,
+              "Mirai": 0.9976,
+              "Recon": 0.6903,
+              "Spoofing": 0.8169,
+              "Web": 0.4017
+            }
+          },
+          "category": {
+            "macro_f1": 0.7328842586528482,
+            "accuracy": 0.8318553373751998
+          }
+        },
+        "overall": {
+          "fine_accuracy": 0.8545773409792371,
+          "fine_macro_f1": 0.8922523490044248,
+          "binary_accuracy": 0.92904242434766,
+          "binary_macro_f1": 0.9238992835968495
+        }
+      }
+    },
+    "7": {
+      "best_epoch": 30,
+      "val_score": 0.8615884051613409,
+      "test": {
+        "Edge-IIoTset": {
+          "test_rows": 31445,
+          "binary": {
+            "macro_f1": 0.9982913890319813,
+            "accuracy": 0.9987915407854985,
+            "detection_rate": 0.9980585217029538,
+            "false_alarm_rate": 0.0009903441445902451
+          },
+          "fine": {
+            "n_classes": 13,
+            "macro_f1": 0.9961157392331376,
+            "accuracy": 0.9984417236444586,
+            "per_class_f1": {
+              "Benign": 0.9992,
+              "Backdoor": 0.9987,
+              "DDoS_HTTP": 0.9815,
+              "DDoS_ICMP": 1.0,
+              "DDoS_TCP": 1.0,
+              "Fingerprinting": 1.0,
+              "Password": 0.9967,
+              "Port_Scanning": 1.0,
+              "Ransomware": 0.9969,
+              "SQL_injection": 0.9981,
+              "Uploading": 0.9956,
+              "Vulnerability_scanner": 0.9913,
+              "XSS": 0.9916
+            }
+          },
+          "category": {
+            "macro_f1": 0.9969786915074378,
+            "accuracy": 0.9984735252027349
+          }
+        },
+        "CICIoT2023": {
+          "test_rows": 198918,
+          "binary": {
+            "macro_f1": 0.9029951062372418,
+            "accuracy": 0.9176997556782192,
+            "detection_rate": 0.9350216858110781,
+            "false_alarm_rate": 0.12251406816170454
+          },
+          "fine": {
+            "n_classes": 8,
+            "macro_f1": 0.7325970478938015,
+            "accuracy": 0.8325038458058094,
+            "per_class_f1": {
+              "Benign": 0.8652,
+              "BruteForce": 0.4727,
+              "DDoS": 0.8894,
+              "DoS": 0.7233,
+              "Mirai": 0.9976,
+              "Recon": 0.6903,
+              "Spoofing": 0.8187,
+              "Web": 0.4035
+            }
+          },
+          "category": {
+            "macro_f1": 0.7325970478938015,
+            "accuracy": 0.8325038458058094
+          }
+        },
+        "overall": {
+          "fine_accuracy": 0.855154690640424,
+          "fine_macro_f1": 0.8924637113579934,
+          "binary_accuracy": 0.9287689429292031,
+          "binary_macro_f1": 0.9235042305930781
+        }
+      }
+    },
+    "2024": {
+      "best_epoch": 20,
+      "val_score": 0.8605715672495788,
+      "test": {
+        "Edge-IIoTset": {
+          "test_rows": 31445,
+          "binary": {
+            "macro_f1": 0.9980655361503901,
+            "accuracy": 0.9986325329941167,
+            "detection_rate": 0.9969491055332131,
+            "false_alarm_rate": 0.0008665511265164644
+          },
+          "fine": {
+            "n_classes": 13,
+            "macro_f1": 0.9941644120871698,
+            "accuracy": 0.9979010971537605,
+            "per_class_f1": {
+              "Benign": 0.9991,
+              "Backdoor": 0.9987,
+              "DDoS_HTTP": 0.9742,
+              "DDoS_ICMP": 1.0,
+              "DDoS_TCP": 1.0,
+              "Fingerprinting": 1.0,
+              "Password": 0.9967,
+              "Port_Scanning": 1.0,
+              "Ransomware": 0.9969,
+              "SQL_injection": 0.9968,
+              "Uploading": 0.9893,
+              "Vulnerability_scanner": 0.9872,
+              "XSS": 0.9853
+            }
+          },
+          "category": {
+            "macro_f1": 0.9960084287493042,
+            "accuracy": 0.9980601049451423
+          }
+        },
+        "CICIoT2023": {
+          "test_rows": 198918,
+          "binary": {
+            "macro_f1": 0.9022623532254979,
+            "accuracy": 0.9168300505736032,
+            "detection_rate": 0.932058317929095,
+            "false_alarm_rate": 0.11852321872860554
+          },
+          "fine": {
+            "n_classes": 8,
+            "macro_f1": 0.7294854424956025,
+            "accuracy": 0.8307845443851235,
+            "per_class_f1": {
+              "Benign": 0.8645,
+              "BruteForce": 0.4665,
+              "DDoS": 0.887,
+              "DoS": 0.7206,
+              "Mirai": 0.9974,
+              "Recon": 0.6866,
+              "Spoofing": 0.816,
+              "Web": 0.3973
+            }
+          },
+          "category": {
+            "macro_f1": 0.7294854424956025,
+            "accuracy": 0.8307845443851235
+          }
+        },
+        "overall": {
+          "fine_accuracy": 0.853596280652709,
+          "fine_macro_f1": 0.8899573293143941,
+          "binary_accuracy": 0.9279962493976898,
+          "binary_macro_f1": 0.922798749887396
+        }
+      }
+    }
+  },
+  "summary": {
+    "Edge-IIoTset": {
+      "binary_macro_f1": {
+        "mean": 0.9981861291070997,
+        "sd": 0.00011370447409644348
+      },
+      "binary_accuracy": {
+        "mean": 0.9987173371495203,
+        "sd": 8.003216659003366e-05
+      },
+      "detection_rate": {
+        "mean": 0.9976424906393011,
+        "sd": 0.000604479121278701
+      },
+      "false_alarm_rate": {
+        "mean": 0.0009628345850182939,
+        "sd": 8.589857223182856e-05
+      },
+      "fine_macro_f1": {
+        "mean": 0.9953086631972634,
+        "sd": 0.0010184226434314272
+      },
+      "fine_accuracy": {
+        "mean": 0.9982191127365242,
+        "sd": 0.0002826584327338527
+      },
+      "category_macro_f1": {
+        "mean": 0.9965783982965718,
+        "sd": 0.0005068974248368722
+      }
+    },
+    "CICIoT2023": {
+      "binary_macro_f1": {
+        "mean": 0.9029600339665219,
+        "sd": 0.0006808224678609238
+      },
+      "binary_accuracy": {
+        "mean": 0.9175187765813049,
+        "sd": 0.0006184269854310484
+      },
+      "detection_rate": {
+        "mean": 0.9334560877310336,
+        "sd": 0.0014887955028113494
+      },
+      "false_alarm_rate": {
+        "mean": 0.11948057730948843,
+        "sd": 0.002685975373206187
+      },
+      "fine_macro_f1": {
+        "mean": 0.7316555830140841,
+        "sd": 0.0018848753029032462
+      },
+      "fine_accuracy": {
+        "mean": 0.8317145758553776,
+        "sd": 0.0008682509417732414
+      },
+      "category_macro_f1": {
+        "mean": 0.7316555830140841,
+        "sd": 0.0018848753029032462
+      }
+    },
+    "overall": {
+      "binary_accuracy": {
+        "mean": 0.9286025388915177,
+        "sd": 0.0005425755563097608
+      },
+      "binary_macro_f1": {
+        "mean": 0.9234007546924411,
+        "sd": 0.0005575159710002388
+      },
+      "fine_accuracy": {
+        "mean": 0.8544427707574567,
+        "sd": 0.0007878719952473437
+      },
+      "fine_macro_f1": {
+        "mean": 0.8915577965589373,
+        "sd": 0.001390068365861433
+      }
+    }
+  },
+  "explanation": {
+    "Edge-IIoTset": {
+      "top_packet_fields": [
+        {
+          "feature": "flag_psh",
+          "mean_abs_shap": 0.08353720679749546
+        },
+        {
+          "feature": "tcp_len",
+          "mean_abs_shap": 0.04631531388180352
+        },
+        {
+          "feature": "iat",
+          "mean_abs_shap": 0.04276694458963019
+        },
+        {
+          "feature": "is_icmp",
+          "mean_abs_shap": 0.031130551672419467
+        },
+        {
+          "feature": "is_http",
+          "mean_abs_shap": 0.021078633646480202
+        },
+        {
+          "feature": "http_get",
+          "mean_abs_shap": 0.017741667584648187
+        },
+        {
+          "feature": "flag_syn",
+          "mean_abs_shap": 0.01222517330766402
+        },
+        {
+          "feature": "flag_rst",
+          "mean_abs_shap": 0.01210685621071829
+        },
+        {
+          "feature": "conn_syn",
+          "mean_abs_shap": 0.011969580958878413
+        },
+        {
+          "feature": "conn_rst",
+          "mean_abs_shap": 0.011193001452256815
+        }
+      ],
+      "all_packet_fields": {
+        "flag_fin": 0.010692702446200122,
+        "flag_syn": 0.01222517330766402,
+        "flag_rst": 0.01210685621071829,
+        "flag_psh": 0.08353720679749546,
+        "flag_ack": 0.00963651909222922,
+        "flag_urg": 0.0,
+        "conn_fin": 0.008865160759352092,
+        "conn_rst": 0.011193001452256815,
+        "conn_syn": 0.011969580958878413,
+        "conn_synack": 0.010141276827600798,
+        "flags_ack": 0.010742199671092412,
+        "is_tcp": 0.008576472129282807,
+        "is_udp": 0.00010428882156611969,
+        "is_icmp": 0.031130551672419467,
+        "is_arp": 0.0009116346439374998,
+        "is_http": 0.021078633646480202,
+        "is_dns": 0.00016183305820285926,
+        "is_modbus": 3.235699365384658e-05,
+        "http_response": 0.011065282415344628,
+        "dns_query": 0.00012694154624641587,
+        "dns_qu": 5.6666445343951694e-05,
+        "dns_retransmission": 9.070037202082113e-05,
+        "dns_retransmit_request": 0.0,
+        "arp_reply": 0.0003737782343624196,
+        "icmp_unused": 0.0,
+        "http_version_malformed": 0.0,
+        "http_referer": 4.8089877097682725e-05,
+        "http_get": 0.017741667584648187,
+        "http_post": 0.0005979425198261701,
+        "http_put": 0.0,
+        "http_head": 0.0,
+        "http_options": 0.0,
+        "http_delete": 0.0,
+        "http_trace": 0.00045475455188754454,
+        "http_propfind": 0.0,
+        "http_other_method": 0.0,
+        "tcp_len": 0.04631531388180352,
+        "http_content_length": 0.004350113429917498,
+        "mbtcp_len": 1.011448280269294e-05,
+        "dns_qry_type": 0.0,
+        "iat": 0.04276694458963019
+      },
+      "per_time_step": [
+        0.0294783313157929,
+        0.04872798284119657,
+        0.043079919631976875,
+        0.03613828232659269,
+        0.031141730992442825,
+        0.037855037565538235,
+        0.035455987998912177,
+        0.03693566799112314,
+        0.03976328237538941,
+        0.028527535380997494
+      ],
+      "top_window_features": [
+        {
+          "feature": "conn_syn",
+          "mean_abs_shap": 0.019056415817459867
+        },
+        {
+          "feature": "flag_syn",
+          "mean_abs_shap": 0.011461088950959921
+        },
+        {
+          "feature": "tcp_len_mean",
+          "mean_abs_shap": 0.011285270355170322
+        },
+        {
+          "feature": "is_icmp",
+          "mean_abs_shap": 0.011075370394434765
+        },
+        {
+          "feature": "rate",
+          "mean_abs_shap": 0.008438467357208638
+        },
+        {
+          "feature": "tcp_len_max",
+          "mean_abs_shap": 0.007864955195753785
+        },
+        {
+          "feature": "iat_max",
+          "mean_abs_shap": 0.0071400736910883274
+        },
+        {
+          "feature": "http_get",
+          "mean_abs_shap": 0.007077272849230808
+        },
+        {
+          "feature": "tcp_len_std",
+          "mean_abs_shap": 0.006546148907631256
+        },
+        {
+          "feature": "flag_rst",
+          "mean_abs_shap": 0.005837034055459468
+        }
+      ],
+      "all_window_features": {
+        "flag_fin": 0.004078230614750506,
+        "flag_syn": 0.011461088950959921,
+        "flag_rst": 0.005837034055459468,
+        "flag_psh": 0.004778922015908486,
+        "flag_ack": 0.0040262117743765724,
+        "flag_urg": 0.0,
+        "conn_fin": 0.003348539352612899,
+        "conn_rst": 0.005351583515869026,
+        "conn_syn": 0.019056415817459867,
+        "conn_synack": 0.004784312143406554,
+        "flags_ack": 0.004391103790490135,
+        "is_tcp": 0.0049069501121975926,
+        "is_udp": 4.6770320944112806e-05,
+        "is_icmp": 0.011075370394434765,
+        "is_arp": 0.0008939178160238733,
+        "is_http": 0.0054644129865006556,
+        "is_dns": 5.943622809112075e-05,
+        "is_modbus": 0.0001254781506588644,
+        "http_response": 0.0029867982302305162,
+        "dns_query": 4.6986897592996756e-05,
+        "dns_qu": 2.425445456002359e-05,
+        "dns_retransmission": 2.2165022176623343e-05,
+        "dns_retransmit_request": 0.0,
+        "arp_reply": 0.0004970199282977087,
+        "icmp_unused": 0.0,
+        "http_version_malformed": 0.0,
+        "http_referer": 0.00017754726089546922,
+        "http_get": 0.007077272849230808,
+        "http_post": 0.0006550815880789362,
+        "http_put": 0.0,
+        "http_head": 0.0,
+        "http_options": 0.0,
+        "http_delete": 0.0,
+        "http_trace": 0.0004191540946213311,
+        "http_propfind": 0.0,
+        "http_other_method": 0.0,
+        "tcp_len_mean": 0.011285270355170322,
+        "http_content_length_mean": 0.00248764976447577,
+        "mbtcp_len_mean": 6.352922496389983e-06,
+        "dns_qry_type_mean": 0.0,
+        "tcp_len_std": 0.006546148907631256,
+        "http_content_length_std": 0.0026283081707668436,
+        "mbtcp_len_std": 7.662589610403737e-05,
+        "dns_qry_type_std": 0.0,
+        "tcp_len_max": 0.007864955195753785,
+        "http_content_length_max": 0.0028602090533225827,
+        "mbtcp_len_max": 0.0001225534317757208,
+        "dns_qry_type_max": 0.0,
+        "rate": 0.008438467357208638,
+        "iat_mean": 0.0055949542694918,
+        "iat_std": 0.004258506271752563,
+        "iat_max": 0.0071400736910883274,
+        "iat_min": 0.0013309656479924513
+      },
+      "share_sequence_vs_summary": 0.6935163366492364
+    },
+    "CICIoT2023": {
+      "top_features": [
+        {
+          "feature": "max_packet_size",
+          "mean_abs_shap": 0.07675585886271044
+        },
+        {
+          "feature": "std_packet_size",
+          "mean_abs_shap": 0.05754792218018488
+        },
+        {
+          "feature": "packet_size_variance",
+          "mean_abs_shap": 0.05537694573332014
+        },
+        {
+          "feature": "mean_packet_size",
+          "mean_abs_shap": 0.041685063606674316
+        },
+        {
+          "feature": "header_length",
+          "mean_abs_shap": 0.03813073830354003
+        },
+        {
+          "feature": "syn_count_frac",
+          "mean_abs_shap": 0.036196044924364956
+        },
+        {
+          "feature": "time_to_live",
+          "mean_abs_shap": 0.034921135767949155
+        },
+        {
+          "feature": "https",
+          "mean_abs_shap": 0.0330936209958002
+        },
+        {
+          "feature": "rate",
+          "mean_abs_shap": 0.032114429729048655
+        },
+        {
+          "feature": "ipv",
+          "mean_abs_shap": 0.026941664652365038
+        }
+      ]
+    }
+  },
+  "size_kb_fp16": 1554.1962890625
+}

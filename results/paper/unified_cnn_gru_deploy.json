@@ -1,0 +1,50 @@
+{
+  "provenance": {
+    "script": "cnn_gru_deploy.py",
+    "git_commit": "26511b5",
+    "git_dirty": true,
+    "finished_at": "2026-10-18T16:55:26",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "model": "results\\experiments\\U_cnn_gru_seq_s42",
+  "variant": "seq_agg_w",
+  "parameters": 790676,
+  "size_kb": {
+    "FP32": 3098.7138671875,
+    "FP16": 1553.8837890625
+  },
+  "test_scores": {
+    "FP32": {
+      "Edge-IIoTset": {
+        "binary_macro_f1": 0.9982014621389277,
+        "fine_macro_f1": 0.9956458382714828
+      },
+      "CICIoT2023": {
+        "binary_macro_f1": 0.9036226424368263,
+        "fine_macro_f1": 0.7328842586528482
+      }
+    },
+    "FP16 weights": {
+      "Edge-IIoTset": {
+        "binary_macro_f1": 0.9982014621389277,
+        "fine_macro_f1": 0.9956458382714828
+      },
+      "CICIoT2023": {
+        "binary_macro_f1": 0.9036298741717574,
+        "fine_macro_f1": 0.7328729238070305
+      }
+    }
+  },
+  "latency_ms_one_thread": {
+    "P-core": {
+      "Edge-IIoTset window (10 packets)": 0.7096499975887127,
+      "CICIoT2023 flow record": 0.9692000021459535
+    },
+    "E-core": {
+      "Edge-IIoTset window (10 packets)": 1.5619499972672202,
+      "CICIoT2023 flow record": 2.232650000223657
+    }
+  },
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+}
