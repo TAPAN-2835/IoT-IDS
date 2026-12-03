@@ -1,0 +1,141 @@
+{
+  "provenance": {
+    "script": "fidelity_cnn_gru.py",
+    "git_commit": "1394540",
+    "git_dirty": true,
+    "finished_at": "2026-11-14T01:06:54",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "variant": "seq_agg_w",
+  "distill_alpha": 0.0,
+  "sets": {
+    "shap_top5": {
+      "edge_removed": [
+        "flag_psh",
+        "iat",
+        "tcp_len",
+        "is_udp",
+        "is_icmp"
+      ],
+      "cic_removed": [
+        "max_packet_size",
+        "packet_size_variance",
+        "std_packet_size",
+        "mean_packet_size",
+        "header_length"
+      ],
+      "Edge-IIoTset": {
+        "fine_macro_f1": 0.8279989376496268,
+        "binary_macro_f1": 0.9672259780151264,
+        "drop_fine": 0.16658025617519245,
+        "drop_binary": 0.03057158328875975
+      },
+      "CICIoT2023": {
+        "fine_macro_f1": 0.6634955521301561,
+        "binary_macro_f1": 0.8767555146509274,
+        "drop_fine": 0.05221798699983504,
+        "drop_binary": 0.020435896164935352
+      }
+    },
+    "random0": {
+      "edge_removed": [
+        "dns_qry_type",
+        "flag_rst",
+        "http_post",
+        "http_response",
+        "http_version_malformed"
+      ],
+      "cic_removed": [
+        "igmp",
+        "ipv",
+        "rate",
+        "smtp",
+        "syn_count_frac"
+      ],
+      "Edge-IIoTset": {
+        "fine_macro_f1": 0.9946284376101963,
+        "binary_macro_f1": 0.9973451942373965,
+        "drop_fine": -4.924378537696228e-05,
+        "drop_binary": 0.0004523670664896562
+      },
+      "CICIoT2023": {
+        "fine_macro_f1": 0.711765631877533,
+        "binary_macro_f1": 0.8950384160530835,
+        "drop_fine": 0.003947907252458194,
+        "drop_binary": 0.0021529947627791923
+      }
+    },
+    "random1": {
+      "edge_removed": [
+        "conn_rst",
+        "dns_qu",
+        "http_put",
+        "is_http",
+        "is_modbus"
+      ],
+      "cic_removed": [
+        "ack_flag_number",
+        "dns",
+        "igmp",
+        "ssh",
+        "telnet"
+      ],
+      "Edge-IIoTset": {
+        "fine_macro_f1": 0.9953864971230453,
+        "binary_macro_f1": 0.9976471365779065,
+        "drop_fine": -0.0008073032982259809,
+        "drop_binary": 0.00015042472597970313
+      },
+      "CICIoT2023": {
+        "fine_macro_f1": 0.7077058503804196,
+        "binary_macro_f1": 0.8991545634448361,
+        "drop_fine": 0.008007688749571584,
+        "drop_binary": -0.001963152628973397
+      }
+    },
+    "random2": {
+      "edge_removed": [
+        "conn_fin",
+        "flags_ack",
+        "http_head",
+        "http_other_method",
+        "http_version_malformed"
+      ],
+      "cic_removed": [
+        "arp",
+        "dns",
+        "inter_arrival_time",
+        "llc",
+        "min_packet_size"
+      ],
+      "Edge-IIoTset": {
+        "fine_macro_f1": 0.9944195362689461,
+        "binary_macro_f1": 0.9976096007658047,
+        "drop_fine": 0.00015965755587321606,
+        "drop_binary": 0.0001879605380814553
+      },
+      "CICIoT2023": {
+        "fine_macro_f1": 0.6950510227931814,
+        "binary_macro_f1": 0.8911946029956577,
+        "drop_fine": 0.02066251633680971,
+        "drop_binary": 0.005996807820205063
+      }
+    }
+  },
+  "summary": {
+    "Edge-IIoTset": {
+      "shap_top5_drop_fine": 0.16658025617519245,
+      "random_drop_fine_mean": -0.00023229650924324238,
+      "random_drop_fine_max": 0.00015965755587321606,
+      "baseline_fine_macro_f1": 0.9945791938248193
+    },
+    "CICIoT2023": {
+      "shap_top5_drop_fine": 0.05221798699983504,
+      "random_drop_fine_mean": 0.010872704112946496,
+      "random_drop_fine_max": 0.02066251633680971,
+      "baseline_fine_macro_f1": 0.7157135391299911
+    }
+  },
+  "removal": "inputs held at 0 (training mean) in every split; with distillation the teacher is retrained without them too"
+}

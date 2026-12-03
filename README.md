@@ -1,409 +1,182 @@
 # Explainable, Lightweight Intrusion Detection for IoT Networks
 
-A deep-learning **intrusion detection system (IDS)** for IoT networks that is **accurate**,
-**explainable** (it shows *why* it raised an alarm) and **small enough for an IoT gateway**.
+An audited, explainable, and lightweight deep-learning **Intrusion Detection System (IDS)** for IoT networks using hybrid **CNN-GRU** architectures with **SHAP** explainability, evaluated on **Edge-IIoTset** (2,219,201 packets) and **CICIoT2023** (1.41M deduplicated flow sample from 46.8M records), plus an external shortcut probe on **UNSW-NB15**.
 
-The model is a hybrid **CNN-GRU** with **SHAP** explanations, tested on two public IoT datasets:
-**Edge-IIoTset** (2.2 million network packets) and **CICIoT2023** (network flows with timing data).
-
-> **In one sentence:** re-running the dataset authors' own pipeline gives 100% accuracy, and a single
-> formatting detail (empty fields written "0" in normal and "0.0" in attack captures) is enough to explain it.
-> We found and removed such shortcuts, measured how good a model *can* honestly be on these features, tested
-> whether the explanations are faithful by retraining, and showed which kind of data is needed to recognise
-> attack types.
+> **Core Scientific Finding:** Standard pipelines on Edge-IIoTset achieve **100% accuracy** by exploiting a CSV serialization shortcut—empty protocol fields written as `"0"` in normal captures and `"0.0"` in attack captures. After removing this and other non-behavioral shortcuts, single-packet detectors hit an empirical ceiling of **0.858 Macro-F1** (`31.9%` of attack packets are identical to normal ones). Our paper manuscript covers this verified **Stage A** audit, while **Stage B** retains **`UnifiedCNNGRU`** (10-packet consecutive windows + CICIoT2023 flows) as an exploratory sequence extension achieving **0.998 / 0.995** Macro-F1 (random) and **0.980 / 0.970** (1-seed chronological) on Edge-IIoTset and **0.903 / 0.732** on CICIoT2023 in **1.5 MB (FP16-stored weights)**, pending windowed-MLP and multi-seed temporal controls.
 
 ---
 
-## 🏁 Final model (October 2026): one CNN-GRU for both datasets
+## Research Objectives
 
-One CNN-GRU network now covers **both datasets and 20 classes** (normal + 19 attack types). On Edge-IIoTset it reads
-the **last 10 packets in order**, so the GRU works on real time steps; CICIoT2023 flow records go through a second
-branch; one shared classifier decides. Full explanation: **[docs/FINAL_MODEL_CNN_GRU.md](docs/FINAL_MODEL_CNN_GRU.md)**.
-
-| Test Macro-F1 | Our CNN-GRU at the faculty presentation | **Final CNN-GRU** (3 seeds) |
-|---|---|---|
-| Edge-IIoTset: attack vs normal | 0.858 (single packets) | **0.998** (99.8% of attacks caught, 0.10% false alarms) |
-| Edge-IIoTset: attack type | 0.337 | **0.995** |
-| CICIoT2023: attack vs normal | 0.890 | **0.903** |
-| CICIoT2023: attack category | 0.669 | **0.732** |
-| Size / speed | 315 KB, one dataset | **1.5 MB** (FP16), **0.71 ms** per 10-packet window on one CPU core |
-
-Same audit as before (no single-feature shortcut, no duplicate windows between training and test); on a stricter
-time-ordered test the Edge-IIoTset scores stay at 0.980 / 0.970.
-
-![Scores before and after](paper/figures/unified_scores.png)
+1. **Leakage Auditing:** Detect and eliminate hidden dataset shortcuts (`"0"`/`"0.0"` serialization, per-packet IDs, protocol priors, and window-size artifacts) using automated stump/tree scans and SHA-1 data fingerprints.
+2. **Honest Benchmarking:** Measure the irreducible detection ceiling on single-packet features and compare `CNN-GRU` fairly against `MLP`, `1D-CNN`, `GRU`, `Decision Tree`, and `XGBoost` across 3 random seeds.
+3. **Faithful Explainability:** Validate SHAP attributions via **retraining-based feature ablation** against random controls, rather than relying solely on summary plots or inference-time zeroing.
+4. **Edge Suitability:** Evaluate FP32, FP16, and INT8 trade-offs with pinned single-thread CPU latency on Performance (P) and Efficiency (E) cores, and unify both datasets into one deployable model.
 
 ---
 
-## 📌 Contents
+## Key Features
 
-1. [The project in 1 minute](#-the-project-in-1-minute)
-2. [Key results](#-key-results)
-3. [How we got there](#-how-we-got-there)
-4. [Quick start](#-quick-start)
-5. [Live demo](#-live-demo)
-6. [Re-run the experiments](#-re-run-the-experiments)
-7. [Project structure](#-project-structure)
-8. [Detailed results](#-detailed-results)
-9. [Limitations and next steps](#-limitations-and-next-steps)
-10. [Documentation guide](#-documentation-guide)
-11. [Datasets and credits](#-datasets-and-credits)
+- **Automated Shortcut & Ceiling Audits:** `audit_shortcuts.py` streams raw CSVs to detect empty-token leaks and fits depth-1 stumps / depth-3 trees after every preprocessing run; `audit_ceiling.py` quantifies identical-pattern ambiguity.
+- **Schema & Fingerprint Safeguards:** Every processed split records a SHA-1 `fingerprint` (`metadata.json`); training and SHAP refuse to run on mismatched data.
+- **Low-RAM Streaming + GPU-Resident Pipeline:** PyArrow streams raw CSVs (~3.4 GB peak RAM) and loads `float32` tensors onto CUDA VRAM (`~8 s/epoch` on RTX 4060).
+- **Retraining-Verified XAI:** SHAP `GradientExplainer` is verified by retraining without top-5 SHAP features vs. 20 random draws (`experiments/b5_fidelity_methods.py`, `experiments/unified/fidelity_cnn_gru.py`).
+- **Interactive Offline-Ready Dashboard (Live Demo vs. Results Explorer):** `dashboard/api.py` + `dashboard/static/` separate **Live Demo** (`/#predict-demo`, running real CPU inference + `GradientExplainer` SHAP on unseen held-out test packets with `F_strict_no_mqtt_binary_best_s42`) from **Results Explorer** (precomputed Stage A, clean multiclass, Stage B v1/v2 exploratory runs, Pareto table, and pre-rendered figures, using local `chart.umd.min.js`).
 
 ---
 
-## ⏱ The project in 1 minute
+## System Architecture
 
-| | |
+```
+Raw Data (Edge-IIoTset 2.22M pkts | CICIoT2023 46.8M flows)
+   │
+   ▼
+[1. Audit & Preprocessing]  (src/preprocessing.py, src/ciciot.py, audit_shortcuts.py)
+   ├── Canonicalize "0" == "0.0" | Drop packet IDs, MQTT bias, packet_count
+   ├── Deduplicate before split  | Train-only StandardScaler + OneHotEncoder
+   └── Write metadata.json (SHA-1 fingerprint) + automated shortcut scan
+   │
+   ├─────────────────────────────────────────────┐
+   ▼                                             ▼
+[2A. Stage A (Paper): Single-Packet / Flow Models]   [2B. Stage B (Exploratory): UnifiedCNNGRU]
+├── CNN_GRU (79k params, 159.5 KB FP16 storage)     ├── Edge branch: Conv1d→GRU over 10 pkts + 53 summary
+├── Baselines: XGBoost, MLP, 1D-CNN, GRU           ├── CICIoT branch: Conv1d→GRU over 36 flow features
+└── SHAP + Retraining Fidelity + Pareto            └── Shared 20-class head + OOF XGBoost KD (1.5 MB FP16)
+   │
+   ▼
+[3. FastAPI Dashboard & Live SHAP Demo]  (dashboard/api.py, dashboard/demo.py)
+```
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| **Problem** | IoT devices (sensors, cameras, meters) are easy to attack and too weak to run heavy security software. |
-| **Goal** | An IDS that is **accurate**, **explainable** and **lightweight**. |
-| **What went wrong first** | Every model scored **100%**, which was too good to be true. |
-| **Why** | The dataset writes empty fields as `"0"` in normal traffic but `"0.0"` in attack traffic. Models read the formatting, not the attack. |
-| **What we did** | Removed this and other shortcuts, added automatic checks, retrained everything honestly. |
-| **Honest result (single packets)** | **0.858 Macro-F1, 90% accuracy, 0.7% false alarms** (Normal vs Attack): about a third of attack packets look exactly like normal ones. |
-| **Final model (10-packet windows)** | One CNN-GRU for both datasets: **0.998** on Edge-IIoTset (attack vs normal), **0.995** for the attack type, **0.903 / 0.732** on CICIoT2023. |
-| **Explainable?** | Yes, and **tested**: retraining without the 5 features SHAP points to drops the score from 0.86 to 0.60; removing 5 random features changes nothing (30 random sets). |
-| **Lightweight?** | Yes: the final model is **1.5 MB** (FP16 weights) and needs **0.71 ms** per window of 10 packets on one CPU core. |
-| **Second dataset** | CICIoT2023 (with timing data): **0.89–0.92** Macro-F1 for detection, **0.68–0.75** for attack categories. |
+| **ML / Deep Learning** | Python 3.13 / 3.14, PyTorch (CUDA), XGBoost (`QuantileDMatrix`), LightGBM, scikit-learn, Optuna |
+| **Explainability** | SHAP (`GradientExplainer`, `TreeExplainer`), LIME |
+| **Data & Performance** | PyArrow (streaming CSV/Parquet), NumPy, Pandas, psutil |
+| **Backend & UI** | FastAPI, Uvicorn, HTML/CSS/JS, Chart.js, Rich (terminal monitor) |
+| **Testing & Paper** | Pytest (22 unit tests), Matplotlib, Seaborn, LaTeX (`IEEEtran`) |
 
 ---
 
-## 📊 Key results
+## Datasets
 
-**1. The 100% was fake; the honest score is about 0.86**
-
-![Fake vs honest results](results/figures/fig1_fake_vs_honest.png)
-
-**2. Our model is at the limit of what this data allows.** About a third of attack packets look
-*exactly* like normal packets, so even a perfect model could catch only 67.5% of attacks. Ours
-catches 65.3%.
-
-![Detection ceiling](results/figures/fig5_detection_ceiling.png)
-
-**3. The explanations are faithful.** Removing the 5 features SHAP ranks highest breaks the model;
-removing 5 random features changes nothing.
-
-![SHAP fidelity test](results/figures/fig2_shap_fidelity.png)
-
-**4. Data with timing makes attack types learnable** (CICIoT2023 vs Edge-IIoTset).
-
-![Edge-IIoTset vs CICIoT2023](results/figures/fig4_datasets.png)
-
-**5. Honest comparison: simpler networks do just as well on per-packet data** (all reach 0.858;
-the MLP is the smallest at 24 KB).
-
-![Model comparison](results/figures/fig3_model_comparison.png)
-
----
-
-## 🧭 How we got there
-
-```
-Raw packets ──► Find shortcuts ──► Remove them ──► Train on GPU ──► Explain (SHAP) ──► Test SHAP ──► Shrink for edge
- (2.2M rows)    "0" vs "0.0",      clean, strict    CNN-GRU +       which features   remove top      FP16: 159 KB,
-                packet IDs, MQTT   feature set      baselines       matter           features         6 ms / packet
-```
-
-| Step | What we did | Why |
+| Dataset | Scope & Size | Key Audit Findings |
 |---|---|---|
-| 1. Audit | Compared how each class writes empty fields | The 100% score needed an explanation |
-| 2. Fix | Wrote `"0"` and `"0.0"` the same way; removed 7 per-packet ID fields and all MQTT fields | They identify the *recording*, not the attack |
-| 3. Check | Automatic "shortcut scan" after every preprocessing run | Catches any single feature that gives the answer away |
-| 4. Train | CNN-GRU on the GPU, tuned with Optuna, 3 random seeds | Results must be stable, not lucky |
-| 5. Compare | Same data for MLP, 1D-CNN, GRU and XGBoost | Is the hybrid really needed? |
-| 6. Explain | SHAP, then retrain without the top SHAP features | Test whether the explanations are faithful |
-| 7. Deploy | CPU benchmark of FP32 / FP16 / INT8 versions | Show it fits an IoT gateway |
-| 8. Second dataset | Same pipeline on CICIoT2023; found and removed a second shortcut (`packet_count`) | Test whether the limit is the model or the data |
+| **Edge-IIoTset** (`DNN-EdgeIIoT-dataset.csv`) | 2,219,201 packets (Normal + 14 attacks) | 1. `"0"` vs `"0.0"` empty-field leak across `dns.qry.name.len` & `mqtt.*`.<br>2. 31.9% of attack packets identical to Normal (`strict_no_mqtt`, 51 features).<br>3. `DDoS_UDP` & `MITM` have column-shifted rows (excluded from 10-pkt windows). |
+| **CICIoT2023** (`dhoogla/ciciotdataset2023`) | 46.8M rows → 1.41M sample (Benign + 7 attack categories) | Removed `source_file`, 87,418 exact duplicates before split, and hidden `packet_count` window-size leak (10 vs 100) under `strict` (36 features). |
+| **UNSW-NB15** (`B4` external probe) | 175,341 train / 82,332 test rows | No single-feature shortcut (`state` stump 0.77); TTL carries 38% SHAP share but removal drops F1 only `0.864→0.862`; 10.4% exact test-in-train overlap. |
 
 ---
 
-## 🚀 Quick start
+## Key Verified Results
 
-**Requirements:** Python 3.10+ (tested on 3.13), Windows/Linux/macOS. A CUDA GPU is optional but
-much faster (tested on an RTX 4060 Laptop GPU).
+### 1. Edge-IIoTset Evolution & Final Unified Model (Test Macro-F1)
 
-```bash
-# 1. Get the code
+| Setting / Model | Edge Binary | Edge Attack Type | CICIoT Binary | CICIoT 8-Cat | Model Size | P-Core Latency |
+|---|---|---|---|---|---|---|
+| **Original Leaky Pipeline** (`E01` / `E05`) | 1.000* | 0.645* (`E08`) | — | — | 88 KB–1.6 GB | — |
+| **Single-Packet `CNN_GRU`** (`F_s42`, 51 feat) | **0.8584** | 0.337 (`L_sqrt`) | 0.890 (`CS02`) | 0.675 (`CS05`) | **159.5 KB** (FP16 storage) | 0.87 ms / pkt |
+| **Single-Packet `XGBoost`** (`N01`, 51 feat) | **0.8679** | 0.429 (`S03`) | **0.917** (`CS01`) | **0.752** (`CS03`) | 492.0 KB | 0.14 ms / pkt |
+| **Stage B (Exploratory) `UnifiedCNNGRU`** (10-pkt, random, 3 seeds) | **0.9982** | **0.9953** (13 cls) | **0.9030** | **0.7317** | **1.5 MB** (FP16 storage) | **0.71 ms** / 10-pkt win |
+| **Stage B (Exploratory) `UnifiedCNNGRU`** (Time-ordered split, s42) | **0.9797** | **0.9695** (13 cls) | 0.9014 | 0.7280 | 1.5 MB (FP16 storage) | 0.71 ms / 10-pkt win |
+
+*\*Inflated by `"0"` vs `"0.0"` serialization and packet-identifier shortcuts.*
+
+### 2. Explainability Fidelity & Quantization Highlights
+- **SHAP Retraining Proof (Single-Packet):** Removing top-5 SHAP features (`tcp.flags`, `tcp.connection.rst`, `tcp.flags.ack`, `tcp.len`, `tcp.connection.fin`) drops Macro-F1 **0.8584 → 0.6049** (−0.2535), while 20 random 5-feature removals average **−0.0001 ± 0.0001**. Global LIME top-5 fails fidelity (**−0.0001**).
+- **SHAP Retraining Proof (`UnifiedCNNGRU`):** Removing top-5 Edge SHAP features (`flag_psh`, `tcp_len`, `iat`, `is_icmp`, `conn_syn`) drops 13-class Macro-F1 by **−0.1798** vs **−0.0032** worst random draw (>50× margin).
+- **Weight-Storage Compression:** Storing PyTorch weights in FP16 and casting back to FP32 on CPU halves disk size (`159.5 KB` single-packet with identical F1; `1,553.9 KB` unified, CICIoT fine F1 `0.7329` unchanged at 3 decimals) without native FP16 compute speedup; INT8 dynamic quantization on GRU+Linear drops single-packet Macro-F1 to `0.7816`.
+- **Claim Verification:** `experiments/verify_claims.py` independently verified **13/13** paper claims (`results/paper/claims_check.md`).
+
+---
+
+## Installation & Quick Start
+
+```powershell
+# 1. Clone and create virtual environment
 git clone https://github.com/TAPAN-2835/IoT-IDS.git
 cd IoT-IDS
-
-# 2. Create an environment and install packages
 python -m venv .venv
-.venv\Scripts\activate                 # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r dashboard/requirements_dashboard.txt   # only for the web dashboard / live demo
+.venv\Scripts\activate
 
-# 3. Download the main dataset (Edge-IIoTset, about 1.2 GB) into data/raw/
+# 2. Install dependencies (+ CUDA PyTorch from pytorch.org if using GPU)
+pip install -r requirements.txt
+pip install -r dashboard/requirements_dashboard.txt
+
+# 3. Download Edge-IIoTset (~1.22 GB) into data/raw/
 python download_dataset.py
 
-# 4. Prepare the data (cleaning + shortcut check) and train the baselines
+# 4. Run clean strict preprocessing + shortcut audit + baseline models
 python run_clean_baselines.py --policy strict_no_mqtt --stage binary
 ```
 
-> For GPU training, install the CUDA build of PyTorch from <https://pytorch.org>. Everything also
-> runs on the CPU, just more slowly.
-
----
-
-## 🎬 Live demo
-
-The web dashboard has a live demo: the final model classifies **real test packets it has never
-seen** and shows **why**, using SHAP.
-
-```bash
+### Running the Dashboard, Results Explorer & Live Demo
+```powershell
+# Requires data/processed/ (strict_no_mqtt binary) and verified F_strict_no_mqtt_binary_best_s42/best_model.pt
 python -m uvicorn dashboard.api:app --port 8000
+# Overview & Results Explorer: http://127.0.0.1:8000/
+# Live Binary Demo (presentation view): http://127.0.0.1:8000/#predict-demo
+# Runtime Pipeline Monitor: http://127.0.0.1:8000/pipeline
 ```
 
-Open **<http://127.0.0.1:8000/#predict-demo>** and click *Random attack packet*.
-
-You will see the verdict (ATTACK / NORMAL), the attack probability, whether it was correct, the
-time taken on the CPU, and the top reasons (for example `tcp.flags`, `tcp.len`).
-
-* The model loads in the background when the server starts (about 30 seconds).
-* The final model must be trained first (`run_tune_cnn_gru.py`) and `data/processed/` must hold
-  the matching data; otherwise the page tells you which command to run.
+### Running Tests
+```powershell
+python -m pytest tests/ -v
+```
 
 ---
 
-## 🔁 Re-run the experiments
-
-Each command saves its results to `results/`. Watch progress live with
-`python watch_dashboard.py` in a second terminal.
-
-| Command | What it does | Time* |
-|---|---|---|
-| `python audit_shortcuts.py --raw` | Shows the `"0"` vs `"0.0"` shortcut in the raw data | 1 min |
-| `python run_clean_baselines.py --policy strict_no_mqtt --stage binary` | Clean data + shortcut scan + XGBoost and CNN-GRU | 6 min |
-| `python run_tune_cnn_gru.py --trials 20 --prefix F` | Tunes the CNN-GRU, then trains the best one with 3 seeds | 45 min |
-| `python run_final_studies.py` | Model comparison, SHAP, SHAP fidelity test, edge benchmark | 30 min |
-| `python run_operating_points.py` | Detection vs false-alarm trade-off | 1 min |
-| `python audit_ceiling.py` | Measures the best detection rate any model could reach | 1 min |
-| `python run_ciciot.py --policy strict` | Second dataset (downloads 718 MB once) + 5 experiments | 10 min |
-| `python make_figures.py` | Rebuilds the charts in `results/figures/` | 10 s |
-
-\* On an RTX 4060 laptop, plugged in.
-
-**Tips for long runs on a laptop**
-
-* `python run_queue.py "script1.py --args" "script2.py"` runs several commands in a row and keeps
-  Windows from going to sleep in between. Keep the lid open and the charger connected (on battery
-  the GPU is slowed down).
-* The pipeline uses little RAM (about 3.4 GB at peak): the CSV is streamed and training data is
-  kept on the GPU.
-
-**Built-in safety checks**
-
-* Every processed dataset gets a *fingerprint*. Training and SHAP refuse to run on data that does
-  not match the model (this prevents explaining a model with the wrong inputs).
-* A shortcut scan runs after every preprocessing step.
-* Thresholds and tuning use the validation set only; the test set is used once, for reporting.
-
----
-
-## 🗂 Project structure
+## Repository Structure
 
 ```
 IoT-IDS/
-├── src/                      Core library
-│   ├── config.py             Paths, seeds, training settings, shortcut-fix switch
-│   ├── data_loader.py        Low-RAM streaming CSV loader
-│   ├── preprocessing.py      Cleaning, "0"/"0.0" fix, encoding, data fingerprint
-│   ├── models.py             CNN-GRU, 1D-CNN, GRU, MLP
-│   ├── training.py           GPU training, class weights, threshold tuning
-│   ├── train.py              XGBoost (GPU) and Random Forest baselines
-│   ├── explainability.py     SHAP with the wrong-data guard
-│   ├── ciciot.py             CICIoT2023 sampling and cleaning
-│   └── run_status.py         Progress file for the terminal dashboard
-│
-├── audit_shortcuts.py        Shortcut evidence and scans
-├── audit_ceiling.py          Best possible detection rate
-├── run_clean_baselines.py    Main experiment runner (feature policies, loss study)
-├── run_tune_cnn_gru.py       Optuna tuning + final 3-seed runs
-├── run_final_studies.py      Model comparison, SHAP, fidelity test, edge benchmark
-├── run_edge_benchmark.py     CPU size/speed benchmark (FP32 / FP16 / INT8 / XGBoost)
-├── run_operating_points.py   Detection vs false-alarm trade-off
-├── run_ciciot.py             Second dataset (CICIoT2023)
-├── run_queue.py              Run several commands without the laptop sleeping
-├── make_figures.py           Presentation charts
-├── watch_dashboard.py        Live terminal dashboard
-│
-├── dashboard/                Web dashboard + live prediction demo (FastAPI)
+├── src/                  Core library (data_loader, preprocessing, models, training, explainability, ciciot, audit)
+├── dashboard/            FastAPI API, live binary SHAP demo (demo.py), and offline-ready UI (static/)
+├── experiments/          Audit & replication suite (b1–b11, verify_claims, unsw/, unified/)
+├── paper/                IEEE conference paper draft (Stage A: main.tex, build_numbers.py, references.bib, figures/, tables/)
+├── tests/                Unit tests (regression suite for leakage, canonicalization, guards, splits, dashboard, UnifiedCNNGRU)
+├── models/               Saved preprocessor (preprocessor.joblib), feature_columns.json, label_mapping.json
 ├── results/
-│   ├── experiment_registry.csv   One row per experiment (all metrics)
-│   ├── experiments/<id>/         Per-experiment reports, confusion matrices, SHAP plots
-│   ├── figures/                  Charts used in this README and the slides
-│   └── audit/                    Shortcut evidence, feature policies, ceiling
-├── docs/                     Results, Q&A and study material (see below)
-└── tests/                    Unit tests (python -m pytest tests)
+│   ├── experiments/      Stage A experiment artifacts (incl. verified F_strict_no_mqtt_binary_best_s{42,7,2024}) & Stage B v1
+│   ├── stage_b_v2/       Preserved Stage B v2 snapshot (Nov 3–14, 22-class recovered-label focal UnifiedCNNGRU)
+│   ├── audit/, figures/, paper/  Audits, summary figures, JSON/CSV benchmark records & training logs
+├── legacy/               Pre-fix historical scripts & checkpoints_archive/ (local pre-recovery backups)
+├── docs/                 Consolidated technical & viva documentation (6 core docs)
+├── README.md
+├── requirements.txt / requirements-lock.txt
+└── .gitignore
 ```
 
-Scripts named `run_phase*.py`, `run_E0*.py`, `run_remaining_pipeline.py` and `run_shap_fix.py`
-produced the **original, leaky** experiments (E01–E08). They are kept for history; do not use
-their results.
-
 ---
 
-## 📋 Detailed results
+## Documentation Index
 
-All numbers are on the held-out test set. Full tables: [docs/FINAL_RESULTS.md](docs/FINAL_RESULTS.md).
-
-<details>
-<summary><b>Edge-IIoTset: Normal vs Attack (final setting)</b></summary>
-
-| Model | Macro-F1 | Accuracy | False alarms | Attacks detected |
-|---|---|---|---|---|
-| Original pipeline (leaky, fake) | 1.000 | 100% | 0% | 100% |
-| **CNN-GRU (ours, tuned)** | **0.858** | **90.0%** | **0.7%** | **65.3%** |
-| XGBoost | 0.868 | 90.7% | 0.6% | 67.3% |
-| Best possible (perfect lookup) | - | - | 0.5% | 67.5% |
-
-* Same score with or without MQTT features (0.8575 vs 0.8579), and over 3 seeds
-  (0.8584 / 0.8583 / 0.8582).
-* Optuna tuning (20 trials) gives no gain: the data, not the model, sets the limit.
-* Accepting 6.6% false alarms raises detection to 73.3%.
-</details>
-
-<details>
-<summary><b>Model comparison (3 seeds each)</b></summary>
-
-| Model | Macro-F1 | Parameters | Size |
-|---|---|---|---|
-| MLP | 0.858 | 5,441 | 24 KB |
-| 1D-CNN | 0.858 | 25,857 | 106 KB |
-| GRU | 0.858 | 24,577 | 99 KB |
-| CNN-GRU (tuned) | 0.858 | 79,169 | 315 KB |
-| XGBoost | 0.868 | 226 trees | 492 KB |
-</details>
-
-<details>
-<summary><b>Explainability (SHAP) and the fidelity test</b></summary>
-
-* Top features of the final model: `tcp.flags`, `tcp.connection.rst`, `tcp.flags.ack`, `tcp.len`,
-  `tcp.connection.fin`: real TCP behaviour.
-* Retrained without those 5 features: Macro-F1 **0.858 → 0.605**.
-* Retrained without 5 random features: **0.858 → 0.858**.
-</details>
-
-<details>
-<summary><b>Edge deployment (one CPU thread)</b></summary>
-
-| Version | Macro-F1 | Size | Time per packet (performance / efficiency core) |
-|---|---|---|---|
-| Decision tree (depth 20) | **0.872** | 32 KB | 0.04 / 0.09 ms |
-| XGBoost | 0.868 | 492 KB | 0.14 / 0.38 ms |
-| MLP | 0.858 | 24 KB | 0.05 / 0.17 ms |
-| CNN-GRU, full precision | 0.858 | 315 KB | 0.88 / 2.32 ms |
-| **CNN-GRU, half precision (FP16)** | **0.858** | **159 KB** | 0.87 / 2.30 ms |
-| CNN-GRU, INT8 compressed | 0.782 | 88 KB | - |
-
-One thread pinned to one core of the laptop CPU (`results/paper/pareto.csv`). FP16 halves the size with no loss;
-full INT8 compression hurts accuracy. On these features a small decision tree is the most accurate and among the
-fastest models.
-</details>
-
-<details>
-<summary><b>Attack-type classification and the loss study</b></summary>
-
-On Edge-IIoTset (14 attacks + Normal) per-packet data is not enough: XGBoost 0.429, CNN-GRU
-0.337 Macro-F1. Floods and scans are about packet *rate*, which one packet cannot show.
-
-Loss functions compared over 3 seeds: square-root class weights **0.337** > focal 0.253 >
-cross-entropy 0.238.
-</details>
-
-<details>
-<summary><b>CICIoT2023 (flow data with timing)</b></summary>
-
-1.41M-row sample, 87,418 duplicates removed before splitting, `source_file` and the
-`packet_count` window-size shortcut removed.
-
-| Task | Model | Macro-F1 | Notes |
-|---|---|---|---|
-| Benign vs Attack | XGBoost | **0.917** | detects 93.4%, 8.4% false alarms |
-| Benign vs Attack | CNN-GRU | **0.890** | detects 90.4%, 9.6% false alarms |
-| 8 attack categories | XGBoost | **0.752** | |
-| 8 attack categories | CNN-GRU | **0.675** | square-root class weights |
-
-At ≤ 1% false alarms the CNN-GRU still detects 82.3% of attacks. SHAP ranks `rate` (packets per
-second) among its top features.
-</details>
-
----
-
-## 🔭 Limitations and next steps
-
-**Limitations (stated honestly)**
-
-* On per-packet features the CNN-GRU is **not better** than a simple MLP or XGBoost.
-* About a third of Edge-IIoTset attack packets are **indistinguishable** from normal ones.
-* The GRU sees **no real time dimension**: each packet is processed alone.
-* Rare attack types (Web, BruteForce) are still weak.
-* One random train/test split per dataset; no cross-dataset test yet.
-
-**Next steps**
-
-| Gap | Plan |
+| Document | Contents |
 |---|---|
-| GRU has no time information | Feed it **sequences** of consecutive flow windows so it can learn how traffic changes |
-| Missed attacks | Use flow-level data as the main setting; pick thresholds by acceptable false-alarm rate |
-| Rare attack types | Square-root class weights (already helps) + targeted oversampling |
-| Generalisation | Train on one dataset, test on the other |
-| Real deployment | Run the 159 KB FP16 model on a Raspberry-Pi-class device |
+| [docs/PROJECT_JOURNEY.md](docs/PROJECT_JOURNEY.md) | Complete chronological story from initial 100% leaky baselines to `UnifiedCNNGRU`, plus Git contribution history. |
+| [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | Datasets, leakage discoveries, preprocessing policies, training, Optuna, OOF distillation, and XAI fidelity protocols. |
+| [docs/RESULTS.md](docs/RESULTS.md) | Full verified tables: leaky vs clean, ablations, ceiling, quantization, CICIoT2023, unified model, and B1–B11. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Detailed breakdown of `src/`, `CNN_GRU`, `UnifiedCNNGRU`, FastAPI dashboard, and active vs legacy scripts. |
+| [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | Environment setup, exact reproduction commands, test/demo workflows, and known local setup caveats. |
+| [docs/VIVA_QA.md](docs/VIVA_QA.md) | Technical Q&A (15 questions) with evidence citations for faculty evaluation. |
 
 ---
 
-## 📚 Documentation guide
+## Limitations & Future Work
 
-| If you want… | Read |
-|---|---|
-| All final numbers in one place | [docs/FINAL_RESULTS.md](docs/FINAL_RESULTS.md) |
-| Answers to hard viva questions | [docs/VIVA_QA.md](docs/VIVA_QA.md) |
-| A friendly, non-technical explanation | [docs/FRIENDLY_PROJECT_EXPLANATION.md](docs/FRIENDLY_PROJECT_EXPLANATION.md) |
-| The presentation script (with timer) | [faculty_presentation_script.html](faculty_presentation_script.html) |
-| A full study guide (also as PDF) | [project_mastery_study_guide.html](project_mastery_study_guide.html) |
-| Deep technical detail for mentors | [MENTOR_DEEP_DIVE_PROJECT_STATUS.md](MENTOR_DEEP_DIVE_PROJECT_STATUS.md) |
-| How the shortcut was found and fixed | [docs/LEAKAGE_FIX_AND_CLEAN_BASELINES.md](docs/LEAKAGE_FIX_AND_CLEAN_BASELINES.md) |
-
-Older documents in `docs/` (E01–E05, Phase 2) describe the earlier, leaky stage and carry a
-correction note at the top.
+- **Per-packet hybrid tie:** On single-packet tabular inputs, `CNN_GRU` ties `MLP` (`0.858`) and trails `XGBoost` (`0.868`) and `DecisionTree` (`0.872`); a window-level `MLP` ablation on 10-packet Edge-IIoTset windows is pending.
+- **Capture & window assumptions:** Edge-IIoTset captures record one class per file, so 10-packet windows never mix benign and attack packets; `DDoS_UDP` and `MITM` are excluded from windowing due to column-shifted raw CSV rows.
+- **No physical IoT hardware test yet:** Single-thread CPU latency was measured on a pinned laptop core (`i7-14650HX`); Raspberry-Pi / ARM deployment and live NIC packet capture remain future work.
+- **Rare attack categories:** CICIoT2023 `Web` (`0.402`) and `BruteForce` (`0.479`) remain challenging across all tested architectures.
 
 ---
 
-## 🙏 Datasets and credits
+## References & Acknowledgements
 
-* **Edge-IIoTset:** M. A. Ferrag et al., *"Edge-IIoTset: A New Comprehensive Realistic Cyber
-  Security Dataset of IoT and IIoT Applications for Centralized and Federated Learning"*, IEEE
-  Access, 2022. Downloaded from Kaggle (`mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot`);
-  file used: `DNN-EdgeIIoT-dataset.csv`.
-* **CICIoT2023:** E. C. P. Neto et al., *"CICIoT2023: A real-time dataset and benchmark for
-  large-scale attacks in IoT environment"*, Sensors, 2023. Used through the Kaggle mirror
-  `dhoogla/ciciotdataset2023` (CC BY-NC-SA 4.0). It is downloaded to the user's cache, not stored
-  in this repository.
-
-Datasets and trained model weights are not committed (see `.gitignore`); every result can be
-regenerated with the commands above.
-
-Minor project, 2026. Contributors: see the commit history.
-
----
-
-## 🔬 Reproducing the paper
-
-Every number, table and figure of the paper draft (`paper/main.tex`) is generated from result files;
-nothing is typed by hand.
-
-1. Install the pinned environment in `requirements-lock.txt` (Python 3.13, PyTorch 2.11 + CUDA 12.8,
-   XGBoost 3.0.5, SHAP 0.52, LIME 0.2). The runs were made on one RTX 4060 Laptop GPU.
-2. Build the data and the final models once (see the prerequisites at the top of `reproduce_paper.py`).
-3. Run the paper experiments, then the figures and numbers:
-   ```bash
-   python reproduce_paper.py          # Task 1 experiments B1-B11 + claim checks A1-A13 (several hours)
-   python reproduce_paper.py --paper  # only paper/figures/* and paper/numbers.tex from existing results
-   ```
-   Results land in `results/paper/` (each JSON starts with a provenance block: script, git commit, time,
-   data fingerprint); `results/paper/claims_check.md` lists every project claim as PASS/FAIL.
-4. Compile `paper/main.tex` with any LaTeX distribution (IEEEtran class); a missing result shows as a
-   red [TBD].
-
-The experiment scripts keep data on the GPU and stream the raw CSV in 1 MB blocks, so they need little
-system RAM; run them one at a time (`run_queue.py` does this and keeps Windows awake).
+- **Edge-IIoTset:** M. A. Ferrag et al., *"Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications for Centralized and Federated Learning"*, *IEEE Access*, vol. 10, pp. 40281–40306, 2022 (`10.1109/ACCESS.2022.3165809`).
+- **CICIoT2023:** E. C. P. Neto et al., *"CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment"*, *Sensors*, 23(13), 5941, 2023 (`10.3390/s23135941`).
+- **UNSW-NB15:** N. Moustafa & J. Slay, *"UNSW-NB15: A comprehensive data set for network intrusion detection systems"*, *MilCIS*, 2015 (`10.1109/MilCIS.2015.7348942`).
+- **Project Team:** Anish Patel & Tapan Patel (B.Tech ICT, PDEU), guided by Dr. Devlina Adhikari. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).

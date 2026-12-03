@@ -46,10 +46,11 @@ class DemoModel:
         if not meta_path.exists():
             raise DemoUnavailable(f"No processed data. Run: {PREP_HINT}")
         meta = json.load(open(meta_path))
-        if meta["fingerprint"] != self.record["preprocessing"]["fingerprint"]:
+        rec_fp = self.record.get("preprocessing", {}).get("fingerprint")
+        if not rec_fp or meta["fingerprint"] != rec_fp:
             raise DemoUnavailable(
                 f"data/processed/ holds different data ({meta['feature_policy']}, {meta['target_col']}) "
-                f"than the demo model was trained on. Run: {PREP_HINT}")
+                f"than the demo model ({DEMO_EXPERIMENT}) was trained on. Run: {PREP_HINT}")
 
         self.feature_names = meta["feature_names"]
         # "=0.0" is the canonical empty protocol field
@@ -58,7 +59,7 @@ class DemoModel:
         self.threshold = float(self.record.get("threshold", 0.5))
 
         # Pool of held-out test packets, balanced between classes.
-        X_test = pd.read_parquet(data_dir / "X_test.parquet").to_numpy(dtype=np.float32)
+        X_test = pd.read_parquet(data_dir / "X_test.parquet").to_numpy(dtype=np.float32, copy=True)
         y_test = pd.read_parquet(data_dir / "y_test.parquet").iloc[:, 0].to_numpy().astype(int)
         rng = np.random.default_rng(0)
         idx = np.concatenate([rng.choice(np.flatnonzero(y_test == c), POOL_PER_CLASS, replace=False)
@@ -69,13 +70,29 @@ class DemoModel:
         del X_test, y_test
 
         torch.set_num_threads(2)
+        expected_params = int(self.record.get("parameters") or 0)
         self.model = CNN_GRU(self.X.shape[1], 1, **_architecture_kwargs(exp_dir))
-        self.model.load_state_dict(torch.load(exp_dir / "best_model.pt", map_location="cpu"))
+        actual_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        if expected_params and actual_params != expected_params:
+            raise DemoUnavailable(
+                f"Architecture mismatch for {DEMO_EXPERIMENT}: built {actual_params} params, "
+                f"expected {expected_params}."
+            )
+        try:
+            self.model.load_state_dict(
+                torch.load(exp_dir / "best_model.pt", map_location="cpu", weights_only=True)
+            )
+        except RuntimeError as exc:
+            raise DemoUnavailable(
+                f"Checkpoint {DEMO_EXPERIMENT}/best_model.pt does not match the tuned binary "
+                f"architecture ({expected_params} params). Restore the matching checkpoint "
+                f"before running the live demo ({exc})."
+            ) from exc
         self.model.eval()
 
         # SHAP background: the first rows of the (already shuffled) training split.
         batch = next(pq.ParquetFile(data_dir / "X_train.parquet").iter_batches(batch_size=BACKGROUND_ROWS))
-        background = torch.from_numpy(batch.to_pandas().to_numpy(dtype=np.float32))
+        background = torch.from_numpy(batch.to_pandas().to_numpy(dtype=np.float32, copy=True))
         import shap
         self.explainer = shap.GradientExplainer(self.model, background)
         self.lock = threading.Lock()
@@ -143,15 +160,39 @@ class DemoModel:
                             "pushes_towards": "attack" if sv[j] > 0 else "normal"})
         predicted_attack = prob > self.threshold
         actual_attack = bool(self.y[sample_id] == 1)
+        confidence = prob if predicted_attack else (1.0 - prob)
+        active_fields = []
+        for j, name in enumerate(self.display_names):
+            raw = self.raw_values[sample_id, j]
+            is_onehot = "=" in name
+            if (is_onehot and raw > 0.5) or (not is_onehot and abs(raw) > 1e-6):
+                active_fields.append({
+                    "feature": name,
+                    "value": "present" if is_onehot else f"{raw:.4g}",
+                })
+        top_names = ", ".join(r["feature"] for r in reasons[:3])
+        if predicted_attack:
+            interpretation = (
+                f"Flagged as ATTACK ({prob * 100:.1f}% > {self.threshold * 100:.0f}% validation threshold), "
+                f"driven primarily by {top_names}."
+            )
+        else:
+            interpretation = (
+                f"Classified as NORMAL ({(1.0 - prob) * 100:.1f}% confidence; attack score "
+                f"{prob * 100:.1f}% <= {self.threshold * 100:.0f}% threshold), shaped by {top_names}."
+            )
         return {
             "sample_id": sample_id,
             "probability_attack": prob,
+            "confidence": confidence,
             "threshold": self.threshold,
             "prediction": "ATTACK" if predicted_attack else "NORMAL",
             "actual": "ATTACK" if actual_attack else "NORMAL",
             "correct": predicted_attack == actual_attack,
             "latency_ms": latency_ms,
             "top_reasons": reasons,
+            "active_fields": active_fields[:10],
+            "interpretation": interpretation,
         }
 
 

@@ -1,0 +1,53 @@
+{
+  "note": "frozen CNN-GRU encoder + per-cluster logistic-regression specialists, seed-42 focal model",
+  "groups": [
+    [
+      "DoS",
+      "DDoS"
+    ],
+    [
+      "Web",
+      "Recon",
+      "BruteForce"
+    ]
+  ],
+  "cic_fine_macro_f1": {
+    "stage1": 0.7157,
+    "two_stage": 0.6881,
+    "delta": -0.0276
+  },
+  "per_class_f1": {
+    "Benign": {
+      "stage1": 0.857,
+      "two_stage": 0.857
+    },
+    "BruteForce": {
+      "stage1": 0.449,
+      "two_stage": 0.36
+    },
+    "DDoS": {
+      "stage1": 0.875,
+      "two_stage": 0.84
+    },
+    "DoS": {
+      "stage1": 0.706,
+      "two_stage": 0.705
+    },
+    "Mirai": {
+      "stage1": 0.997,
+      "two_stage": 0.997
+    },
+    "Recon": {
+      "stage1": 0.667,
+      "two_stage": 0.619
+    },
+    "Spoofing": {
+      "stage1": 0.795,
+      "two_stage": 0.795
+    },
+    "Web": {
+      "stage1": 0.378,
+      "two_stage": 0.331
+    }
+  }
+}

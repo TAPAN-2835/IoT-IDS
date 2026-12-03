@@ -1,0 +1,77 @@
+{
+  "note": "recovered data (DDoS_UDP+MITM included), seed 42, sqrt weights, no distillation",
+  "n_classes": 22,
+  "best_epoch": 20,
+  "Edge-IIoTset": {
+    "binary_macro_f1": 0.9979,
+    "detection_rate": 0.9983,
+    "false_alarm_rate": 0.0017,
+    "fine_macro_f1": 0.9948,
+    "per_class_f1": {
+      "Benign": {
+        "f1": 0.999,
+        "test_support": 24234
+      },
+      "Backdoor": {
+        "f1": 0.999,
+        "test_support": 373
+      },
+      "DDoS_HTTP": {
+        "f1": 0.968,
+        "test_support": 749
+      },
+      "DDoS_ICMP": {
+        "f1": 1.0,
+        "test_support": 1747
+      },
+      "DDoS_TCP": {
+        "f1": 0.999,
+        "test_support": 751
+      },
+      "DDoS_UDP": {
+        "f1": 1.0,
+        "test_support": 1805
+      },
+      "Fingerprinting": {
+        "f1": 1.0,
+        "test_support": 15
+      },
+      "MITM": {
+        "f1": 1.0,
+        "test_support": 18
+      },
+      "Password": {
+        "f1": 1.0,
+        "test_support": 753
+      },
+      "Port_Scanning": {
+        "f1": 1.0,
+        "test_support": 338
+      },
+      "Ransomware": {
+        "f1": 0.997,
+        "test_support": 164
+      },
+      "SQL_injection": {
+        "f1": 0.996,
+        "test_support": 768
+      },
+      "Uploading": {
+        "f1": 0.981,
+        "test_support": 564
+      },
+      "Vulnerability_scanner": {
+        "f1": 0.994,
+        "test_support": 752
+      },
+      "XSS": {
+        "f1": 0.989,
+        "test_support": 238
+      }
+    }
+  },
+  "CICIoT2023": {
+    "binary_macro_f1": 0.8989,
+    "fine_macro_f1": 0.7219
+  }
+}

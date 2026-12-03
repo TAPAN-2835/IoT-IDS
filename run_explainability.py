@@ -4,8 +4,8 @@ run_explainability.py
 Phase 4: SHAP Explainability for the trained CNN-GRU Hybrid (E05).
 Also runs SHAP on 1D-CNN (E03) and GRU (E04) for ablation comparison.
 
-Run AFTER phase 3 training has completed:
-    python run_phase3_binary.py
+Run AFTER clean binary preprocessing & training has completed:
+    python run_clean_baselines.py --policy strict_no_mqtt --stage binary
     python run_explainability.py
 """
 import logging

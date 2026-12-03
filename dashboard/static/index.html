@@ -3,248 +3,587 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IoT-IDS | Explainable CNN-GRU Intrusion Detection</title>
-  <meta name="description" content="Research dashboard for an Explainable Hybrid CNN-GRU Intrusion Detection System trained on the Edge-IIoTset dataset." />
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
-  <!-- CSS -->
+  <title>IoT-IDS | Explainable Lightweight Intrusion Detection</title>
+  <meta name="description" content="Enterprise-grade cybersecurity dashboard for Explainable, Lightweight Hybrid CNN-GRU Intrusion Detection System for IoT Networks." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
 
   <!-- ── Navigation ─────────────────────────────────────────────────────── -->
-  <nav id="navbar">
+  <nav id="navbar" aria-label="Main Navigation">
     <div class="nav-inner">
-      <div class="nav-brand">
-        <span class="brand-icon">🛡️</span>
+      <div class="nav-brand" data-go="overview" role="button" tabindex="0">
+        <svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
         <span class="brand-text">IoT<span class="accent-cyan">-IDS</span></span>
       </div>
-      <ul class="nav-links">
-        <li><a href="#pipeline" class="nav-link">Pipeline</a></li>
-        <li><a href="#experiments" class="nav-link">Experiments</a></li>
-        <li><a href="#dataset" class="nav-link">Dataset</a></li>
-        <li><a href="#predict" class="nav-link">Live Predict</a></li>
+
+      <button class="nav-mobile-btn" id="nav-toggle" aria-label="Toggle Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <ul class="nav-links" id="nav-links">
+        <li><button class="nav-tab active" data-tab="overview">Overview</button></li>
+        <li><button class="nav-tab" data-go-workflow="true">IoT Workflow</button></li>
+        <li><button class="nav-tab" data-tab="demo">Live Demo</button></li>
+        <li><button class="nav-tab" data-tab="explorer">Results Explorer</button></li>
+        <li><button class="nav-tab" data-tab="audit">Explainability &amp; Audit</button></li>
+        <li><button class="nav-tab" data-tab="about">Methodology</button></li>
+        <li><a href="/pipeline" class="nav-tab nav-link-anchor">Pipeline</a></li>
       </ul>
-      <div class="nav-status">
-        <span class="pulse-dot"></span>
-        <span id="nav-phase-status">Loading...</span>
+
+      <div class="nav-right">
+        <div class="nav-status" title="Active Demonstration Checkpoint State">
+          <span class="pulse-dot" id="nav-dot"></span>
+          <span id="nav-phase-status">Initializing…</span>
+        </div>
       </div>
     </div>
   </nav>
 
-  <!-- ── Hero ───────────────────────────────────────────────────────────── -->
-  <header id="hero">
-    <div class="hero-grid-bg"></div>
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="hero-badge-dot"></span>
-        Research Project · Edge-IIoTset + CICIoT2023 · 2026
-      </div>
-      <h1 class="hero-title">
-        Explainable <span class="gradient-text">CNN-GRU</span><br />
-        Intrusion Detection
-      </h1>
-      <p class="hero-subtitle">
-        Shortcut-free, explainable deep learning for IoT network security &mdash;<br />
-        2,219,201 packets audited &middot; hidden dataset shortcuts removed &middot; SHAP proven faithful
-      </p>
-      <div class="hero-stats" id="hero-stats">
-        <div class="hero-stat">
-          <span class="hero-stat-val" data-target="2219201" data-format="int">0</span>
-          <span class="hero-stat-label">Packets Audited</span>
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VIEW 1: OVERVIEW (PROBLEM -> INTERACTIVE WORKFLOW -> IMPACT -> PROTOTYPE)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="view-overview" class="view-pane active">
+
+    <!-- 1. Hero + Compact Model Status Panel -->
+    <header id="hero" class="hero-compact">
+      <div class="container hero-split">
+        <div class="hero-copy">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Explainable IoT Network Security · Stage A Audited Prototype
+          </div>
+          <h1 class="hero-title-pro">
+            Explainable, Lightweight <span class="accent-cyan">CNN-GRU</span><br />
+            Intrusion Detection for IoT Networks
+          </h1>
+          <p class="hero-subtitle-pro">
+            Audited intrusion detection pipeline built on cleaned <code>Edge-IIoTset</code> and <code>CICIoT2023</code> traffic—eliminating hidden dataset shortcuts, measuring the single-packet detection ceiling, and explaining live verdicts with retraining-verified SHAP attributions.
+          </p>
+          <div class="hero-actions-left">
+            <button class="btn-primary" data-go-workflow="true">Explore Workflow</button>
+            <button class="btn-secondary" data-go="demo">Launch Live Demo</button>
+            <button class="btn-ghost" data-go="explorer">View Results</button>
+          </div>
         </div>
-        <div class="hero-stat-sep"></div>
-        <div class="hero-stat">
-          <span class="hero-stat-val" data-target="85.8" data-format="pct">0</span>
-          <span class="hero-stat-label">Honest Macro-F1</span>
+
+        <aside class="status-panel" aria-label="Active Model Status">
+          <div class="status-panel-head">
+            <span>Active Local Prototype Status</span>
+            <span class="status-pill" id="hero-model-pill">Checking…</span>
+          </div>
+          <div class="status-rows" id="hero-model-rows">
+            <div class="status-row"><span>Checkpoint</span><code>F_strict_no_mqtt_binary_best_s42</code></div>
+            <div class="status-row"><span>Architecture</span><strong>CNN-GRU (Binary)</strong></div>
+            <div class="status-row"><span>Trainable Params</span><strong>79,169 (314.9 KB FP32)</strong></div>
+            <div class="status-row"><span>Input Features</span><strong>51 cleaned (<code>strict_no_mqtt</code>)</strong></div>
+            <div class="status-row"><span>Decision Threshold</span><strong>0.59 (val-calibrated)</strong></div>
+            <div class="status-row"><span>Local Inference</span><strong>CPU (Held-out Test Split)</strong></div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <!-- 2. The IoT Security Problem -->
+    <section class="section section-tight section-dark">
+      <div class="container">
+        <div class="section-header section-header-left">
+          <span class="section-kicker">01 · THE IOT SECURITY CHALLENGE</span>
+          <h2 class="section-title">Why IoT Networks Need Audited Intrusion Detection</h2>
+          <p class="section-sub">Resource-constrained devices face diverse attacks, while naive IDS benchmarks often succeed for the wrong reasons.</p>
         </div>
-        <div class="hero-stat-sep"></div>
-        <div class="hero-stat">
-          <span class="hero-stat-val" data-target="0.7" data-format="pct">0</span>
-          <span class="hero-stat-label">False Alarms</span>
+        <div class="three-col">
+          <div class="surface-card">
+            <div class="card-icon-row">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              <h3>Diverse Threats on Thin Hardware</h3>
+            </div>
+            <p class="card-text">IoT ecosystems span smart sensors, cameras, and industrial controllers exposed to volumetric floods (<code>DDoS_ICMP</code>, <code>DDoS_TCP</code>, <code>Mirai</code>), probing (<code>Port_Scanning</code>, <code>Recon</code>), and web/application exploits (<code>SQL_injection</code>, <code>XSS</code>, <code>Password</code>).</p>
+          </div>
+          <div class="surface-card">
+            <div class="card-icon-row">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <h3>Hidden Shortcuts vs. Real Detection</h3>
+            </div>
+            <p class="card-text">Prior pipelines hit 99–100% by exploiting CSV artifacts like empty strings written as <code>"0"</code> in Normal rows vs <code>"0.0"</code> in Attack rows, or <code>packet_count</code> window-size priors—failing once shortcuts are removed.</p>
+          </div>
+          <div class="surface-card">
+            <div class="card-icon-row">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <h3>Inspectable Verdicts for Operators</h3>
+            </div>
+            <p class="card-text">Security analysts cannot trust opaque scores. Our pipeline attaches per-packet SHAP explanations validated via feature-removal retraining to confirm which protocol fields actually drive decisions.</p>
+          </div>
         </div>
-        <div class="hero-stat-sep"></div>
-        <div class="hero-stat">
-          <span class="hero-stat-val" data-target="159" data-format="int">0</span>
-          <span class="hero-stat-label">KB Model (FP16)</span>
-        </div>
       </div>
-    </div>
-  </header>
+    </section>
 
-  <!-- ── Pipeline ───────────────────────────────────────────────────────── -->
-  <section id="pipeline" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Research Pipeline</h2>
-        <p class="section-sub">End-to-end progress from raw data to explainable deep learning</p>
-      </div>
-      <div class="pipeline-steps" id="pipeline-steps">
-        <!-- Injected by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Overview Metrics ───────────────────────────────────────────────── -->
-  <section id="overview" class="section section-dark">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Key Results</h2>
-        <p class="section-sub">Aggregated across all completed experiments</p>
-      </div>
-      <div class="metrics-grid" id="metrics-grid">
-        <!-- Injected by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Experiments ────────────────────────────────────────────────────── -->
-  <section id="experiments" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Experiment Registry</h2>
-        <p class="section-sub">Leaky originals first, then the honest final experiments — click a row to explore artifacts</p>
-      </div>
-
-      <!-- Experiment Table -->
-      <div class="table-card">
-        <table class="exp-table" id="exp-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Model</th>
-              <th>Task</th>
-              <th>Accuracy</th>
-              <th>Macro F1</th>
-              <th>Latency (ms)</th>
-              <th>Size (MB)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="exp-tbody">
-            <!-- Injected by JS -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Experiment Detail Panel -->
-      <div class="detail-panel" id="detail-panel" style="display:none;">
-        <div class="detail-panel-header">
+    <!-- 3. CENTRAL VISUAL CENTERPIECE: INTERACTIVE IOT SECURITY WORKFLOW -->
+    <section id="workflow-section" class="section">
+      <div class="container">
+        <div class="workflow-header-bar">
           <div>
-            <h3 class="detail-title" id="detail-title"></h3>
-            <span class="detail-subtitle" id="detail-subtitle"></span>
+            <span class="section-kicker">02 · SYSTEM ARCHITECTURE IN MOTION</span>
+            <h2 class="section-title">How IoT-IDS Works</h2>
+            <p class="section-sub">Click any stage or launch the step-by-step Guided Tour to walk evaluators from network traffic to verified SHAP explanations.</p>
           </div>
-          <button class="close-btn" id="close-detail" aria-label="Close">✕</button>
+          <div class="workflow-toolbar">
+            <button class="btn-primary" id="btn-start-tour">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Guided Tour
+            </button>
+            <button class="btn-secondary" data-go="demo">Run Demo</button>
+            <button class="btn-ghost" data-go="explorer">Explore Results</button>
+          </div>
         </div>
 
-        <!-- Metric mini-cards -->
-        <div class="detail-metrics" id="detail-metrics"></div>
+        <!-- Guided Tour Control Bar (manual navigation, zero forced timers) -->
+        <div class="tour-bar" id="tour-bar" style="display:none;" role="region" aria-label="Guided Tour Controls">
+          <div class="tour-progress-wrap">
+            <span class="tour-badge" id="tour-step-label">Guided Tour · Stage 1 of 6</span>
+            <strong class="tour-step-name" id="tour-step-title">IoT Environment</strong>
+          </div>
+          <div class="tour-controls">
+            <button class="btn-ghost btn-sm" id="tour-prev">&larr; Previous</button>
+            <button class="btn-primary btn-sm" id="tour-next">Next Stage &rarr;</button>
+            <button class="btn-ghost btn-sm" id="tour-exit">Exit Tour</button>
+          </div>
+        </div>
 
-        <!-- Charts Row -->
-        <div class="detail-charts">
-          <!-- Feature Importance -->
-          <div class="chart-card" id="fi-card">
-            <h4 class="chart-title">Top 15 Feature Importances</h4>
-            <div class="chart-wrap chart-wrap-tall">
-              <canvas id="fi-chart"></canvas>
+        <!-- Horizontal 6-Stage Flow (Desktop) / Vertical Stepper (Mobile) -->
+        <div class="iot-workflow" id="iot-workflow" role="tablist" aria-label="IoT-IDS Detection Workflow">
+
+          <!-- Stage 1 -->
+          <button type="button" class="wf-stage active" data-stage="1" aria-pressed="true">
+            <span class="wf-step-num">STAGE 01</span>
+            <div class="wf-devices-mini" aria-hidden="true">
+              <span title="Smart Sensors"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+              <span title="Smart Cameras"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span>
+              <span title="Industrial IoT"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></span>
+              <span title="Smart Meters"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+            </div>
+            <h3 class="wf-title">IoT Environment</h3>
+            <p class="wf-short">Sensors, cameras, IIoT &amp; smart meters</p>
+            <span class="wf-tag wf-tag-concept">Conceptual Scope</span>
+          </button>
+
+          <div class="wf-connector" aria-hidden="true"><span class="wf-particle"></span></div>
+
+          <!-- Stage 2 -->
+          <button type="button" class="wf-stage" data-stage="2" aria-pressed="false">
+            <span class="wf-step-num">STAGE 02</span>
+            <div class="wf-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="2" y="14" width="20" height="6" rx="2"/><path d="M6 14V6"/><path d="M18 14V9"/><circle cx="6" cy="4.5" r="1.5"/><circle cx="18" cy="7.5" r="1.5"/><line x1="6" y1="17" x2="6.01" y2="17"/><line x1="10" y1="17" x2="10.01" y2="17"/></svg>
+            </div>
+            <h3 class="wf-title">Traffic Collection</h3>
+            <p class="wf-short">Gateway / monitoring capture point</p>
+            <span class="wf-tag wf-tag-concept">Collection Stage</span>
+          </button>
+
+          <div class="wf-connector" aria-hidden="true"><span class="wf-particle"></span></div>
+
+          <!-- Stage 3 -->
+          <button type="button" class="wf-stage" data-stage="3" aria-pressed="false">
+            <span class="wf-step-num">STAGE 03</span>
+            <div class="wf-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </div>
+            <h3 class="wf-title">Preprocessing</h3>
+            <p class="wf-short">51 features · <code>strict_no_mqtt</code></p>
+            <span class="wf-tag wf-tag-real">Implemented</span>
+          </button>
+
+          <div class="wf-connector" aria-hidden="true"><span class="wf-particle"></span></div>
+
+          <!-- Stage 4 (Central Highlighted Stage) -->
+          <button type="button" class="wf-stage wf-stage-core" data-stage="4" aria-pressed="false">
+            <span class="wf-step-num">STAGE 04 · CORE MODEL</span>
+            <div class="nn-mini-diagram" aria-hidden="true">
+              <span class="nn-layer" title="51 Input Features">51</span>
+              <span class="nn-wire"></span>
+              <span class="nn-layer nn-conv" title="Conv1d (64)">Conv</span>
+              <span class="nn-wire"></span>
+              <span class="nn-layer nn-gru" title="GRU (128)">GRU</span>
+              <span class="nn-wire"></span>
+              <span class="nn-layer nn-out" title="Dense 32→1">Out</span>
+            </div>
+            <h3 class="wf-title">Lightweight CNN-GRU</h3>
+            <p class="wf-short">79,169 params · Thr 0.59</p>
+            <span class="wf-tag wf-tag-real">Verified Model</span>
+          </button>
+
+          <div class="wf-connector" aria-hidden="true"><span class="wf-particle"></span></div>
+
+          <!-- Stage 5 (Dual Outcome Branches) -->
+          <button type="button" class="wf-stage wf-stage-outcome" data-stage="5" aria-pressed="false">
+            <span class="wf-step-num">STAGE 05</span>
+            <div class="wf-branches-mini">
+              <div class="wf-branch-ok">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Normal</span>
+              </div>
+              <div class="wf-branch-atk">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>Attack</span>
+              </div>
+            </div>
+            <h3 class="wf-title">Detection Outcome</h3>
+            <p class="wf-short">Binary verdict &amp; alert flag</p>
+            <span class="wf-tag wf-tag-real">Inference Output</span>
+          </button>
+
+          <div class="wf-connector" aria-hidden="true"><span class="wf-particle"></span></div>
+
+          <!-- Stage 6 -->
+          <button type="button" class="wf-stage" data-stage="6" aria-pressed="false">
+            <span class="wf-step-num">STAGE 06</span>
+            <div class="wf-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3 class="wf-title">Monitoring &amp; SHAP</h3>
+            <p class="wf-short">Confidence, latency &amp; reasons</p>
+            <span class="wf-tag wf-tag-real">Live Dashboard</span>
+          </button>
+        </div>
+
+        <!-- Stage Inspector Panel (Updates dynamically on stage click or Guided Tour) -->
+        <div class="wf-inspector" id="wf-inspector" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 4. Before vs After: Why Intrusion Detection Matters in IoT -->
+    <section class="section section-dark">
+      <div class="container">
+        <div class="section-header section-header-left">
+          <span class="section-kicker">03 · SYSTEM IMPACT</span>
+          <h2 class="section-title">Why Intrusion Detection Matters in IoT</h2>
+          <p class="section-sub">Practical monitoring and explainability gains without overstating automated enforcement.</p>
+        </div>
+        <div class="two-col">
+          <div class="compare-card compare-without">
+            <div class="compare-head">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <h3>WITHOUT IoT-IDS</h3>
+            </div>
+            <ul class="compare-list">
+              <li>Malicious traffic may remain unnoticed among routine device packets.</li>
+              <li>No model-based classification distinguishing benign vs suspicious activity.</li>
+              <li>Limited visibility into anomalous protocol flags, lengths, or traffic patterns.</li>
+              <li>No model-generated explanation supporting individual operator triage.</li>
+            </ul>
+          </div>
+          <div class="compare-card compare-with">
+            <div class="compare-head">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <h3>WITH IoT-IDS</h3>
+            </div>
+            <ul class="compare-list">
+              <li>Traffic records are analyzed consistently by an audited, trained CNN-GRU detector.</li>
+              <li>Normal and attack traffic are separated using a calibrated 0.59 decision threshold.</li>
+              <li>Suspicious predictions are flagged clearly in the dashboard for investigation.</li>
+              <li>SHAP explanations expose top contributing packet fields per prediction.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="notice-banner notice-slate mt-md">
+          <strong>Scope Note:</strong> IoT-IDS is a detection and monitoring prototype. Automatic firewall enforcement, device isolation, and physical IoT gateway deployment are not currently implemented.
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Conceptual Deployment vs Current Working Prototype -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header section-header-left">
+          <span class="section-kicker">04 · ACADEMIC HONESTY &amp; ARCHITECTURE BOUNDARY</span>
+          <h2 class="section-title">Conceptual IoT Deployment vs. Current Working Prototype</h2>
+          <p class="section-sub">Explicitly distinguishing proposed physical integration from what is executed and verified in this repository.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="surface-card surface-concept">
+            <div class="surface-head-row">
+              <span class="mode-badge badge-leaky">A. Conceptual / Proposed Deployment</span>
+            </div>
+            <h3 class="surface-h3">Target Real-World Gateway Flow</h3>
+            <div class="arch-chain">
+              <span>IoT Devices</span> &rarr; <span>Network Gateway / Monitoring Point</span> &rarr; <span>Traffic Analysis</span> &rarr; <span>Feature Extraction</span> &rarr; <span>CNN-GRU Detection</span> &rarr; <span>Monitoring Dashboard</span>
+            </div>
+            <p class="card-text mt-sm">Physical sensors, live NIC packet capture, inline router hooks, and Raspberry-Pi / ARM gateway benchmarks represent proposed deployment integration and future work—not active hardware connections in this repo.</p>
+          </div>
+
+          <div class="surface-card surface-proto">
+            <div class="surface-head-row">
+              <span class="mode-badge badge-live">B. Current Working Prototype (Verified)</span>
+            </div>
+            <h3 class="surface-h3">Actual Executable Repository Pipeline</h3>
+            <div class="arch-chain">
+              <span>Dataset-Backed Test Samples</span> &rarr; <span><code>strict_no_mqtt</code> 51-Feature Preprocessing</span> &rarr; <span>Recovered Binary CNN-GRU (79,169 params, thr 0.59)</span> &rarr; <span>FastAPI <code>/api/predict</code></span> &rarr; <span>Verdict + Live SHAP (CPU)</span>
+            </div>
+            <p class="card-text mt-sm">Operates end-to-end on held-out <code>Edge-IIoTset</code> test vectors with schema/fingerprint verification, producing real Normal/Attack predictions, probabilities, CPU latency, and live <code>GradientExplainer</code> attributions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Model at a Glance & Verified Results Preview + Final CTA -->
+    <section class="section section-dark">
+      <div class="container">
+        <div class="section-header section-header-left">
+          <span class="section-kicker">05 · BENCHMARK EVIDENCE SUMMARY</span>
+          <h2 class="section-title">Model at a Glance &amp; Verified Results</h2>
+          <p class="section-sub">Core Stage A performance alongside exploratory Stage B sequence benchmarks (view full evidence in Results Explorer).</p>
+        </div>
+
+        <div class="spec-strip">
+          <div><span>Model</span><strong>CNN-GRU (Tuned)</strong></div>
+          <div><span>Parameters</span><strong>79,169 (314.9 KB FP32)</strong></div>
+          <div><span>Input Space</span><strong>51 features (no IDs/MQTT)</strong></div>
+          <div><span>Threshold</span><strong>0.59 (validation-tuned)</strong></div>
+          <div><span>3-Seed Mean F1</span><strong>0.8583 ± 0.0001</strong></div>
+        </div>
+
+        <div class="metrics-grid mt-md" id="metrics-grid"></div>
+
+        <div class="cta-banner mt-lg">
+          <div>
+            <h3>Ready to Inspect Live Inference or Precomputed Evidence?</h3>
+            <p class="card-text">Test unseen packets with live SHAP attribution or browse all 15 Stage A experiments, CICIoT2023 audits, and Stage B exploratory runs.</p>
+          </div>
+          <div class="cta-actions">
+            <button class="btn-primary" data-go="demo">Launch Live Demo &rarr;</button>
+            <button class="btn-secondary" data-go="explorer">Explore Experiments</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VIEW 2: LIVE DEMO (STAGED REAL-TIME INFERENCE SEQUENCE)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="view-demo" class="view-pane">
+    <section class="section section-page-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="mode-badge badge-live">LIVE INFERENCE · VERIFIED STAGE A CHECKPOINT</span>
+          <h2 class="section-title mt-sm">Live Intrusion Detection &amp; SHAP Explanation</h2>
+          <p class="section-sub">
+            Select a held-out <code>Edge-IIoTset</code> test packet (51 cleaned <code>strict_no_mqtt</code> features) and execute live inference via FastAPI <code>/api/predict</code>.
+          </p>
+        </div>
+
+        <div class="predict-card" id="predict-card">
+          <div class="predict-lock" id="predict-lock">
+            <div class="lock-icon">⏳</div>
+            <h3 class="lock-title" id="predict-lock-title">Initializing verified CNN-GRU &amp; SHAP explainer…</h3>
+            <p class="lock-desc" id="predict-lock-desc">Validating 51-feature schema, checkpoint parameters (79,169), and test split fingerprint.</p>
+          </div>
+
+          <div class="predict-form" id="predict-form" style="display:none;">
+            <div class="demo-model-line" id="demo-model-line"></div>
+
+            <!-- 1. Input Kind Selector + Primary Run Detection CTA -->
+            <div class="demo-controls-bar">
+              <div class="kind-pills" role="radiogroup" aria-label="Test Packet Selection">
+                <button type="button" class="kind-pill" data-select-kind="normal">Normal Packet</button>
+                <button type="button" class="kind-pill active" data-select-kind="attack">Attack Packet</button>
+                <button type="button" class="kind-pill" data-select-kind="any">Random Held-Out Packet</button>
+              </div>
+              <button type="button" class="btn-primary" id="btn-run-detection">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Run Detection
+              </button>
+            </div>
+
+            <!-- 2. Real-Time Pipeline Execution Tracker -->
+            <div class="exec-steps" id="exec-steps" aria-live="polite">
+              <div class="exec-step" data-exec="1"><span class="exec-dot">1</span><span>Input Received</span></div>
+              <div class="exec-line"></div>
+              <div class="exec-step" data-exec="2"><span class="exec-dot">2</span><span>Features Prepared (51)</span></div>
+              <div class="exec-line"></div>
+              <div class="exec-step" data-exec="3"><span class="exec-dot">3</span><span>CNN-GRU Inference</span></div>
+              <div class="exec-line"></div>
+              <div class="exec-step" data-exec="4"><span class="exec-dot">4</span><span>Prediction &amp; SHAP</span></div>
+            </div>
+
+            <!-- 3. Actual API Result Output -->
+            <div id="predict-result" class="predict-result demo-result" aria-live="polite">
+              <span class="demo-muted">Select a packet type above and click <strong>Run Detection</strong> to classify an unseen test packet.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VIEW 3: RESULTS EXPLORER (SEPARATED PRECOMPUTED HISTORICAL & EXPLORATORY)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="view-explorer" class="view-pane">
+    <section class="section section-page-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="mode-badge badge-historical">PRECOMPUTED RESULTS ARCHIVE · READ-ONLY EVIDENCE</span>
+          <h2 class="section-title mt-sm">Results Explorer</h2>
+          <p class="section-sub">
+            Verified Stage A baselines, strict multiclass &amp; CICIoT2023 evaluations, separated Stage B v1/v2 exploratory snapshots, CPU Pareto efficiency, and saved figures.
+          </p>
+        </div>
+
+        <div class="subtab-bar" id="explorer-subtabs">
+          <button class="subtab-btn active" data-subtab="stage-a">Stage A Registry &amp; Comparison</button>
+          <button class="subtab-btn" data-subtab="multiclass">Clean Multiclass &amp; CICIoT2023</button>
+          <button class="subtab-btn" data-subtab="stage-b">Stage B Exploratory (v1 vs v2)</button>
+          <button class="subtab-btn" data-subtab="pareto">Edge CPU Pareto &amp; Figures</button>
+        </div>
+
+        <div id="subtab-stage-a" class="subtab-pane active">
+          <div class="table-card">
+            <table class="exp-table" id="exp-table">
+              <thead>
+                <tr>
+                  <th>Experiment ID</th>
+                  <th>Dataset</th>
+                  <th>Model</th>
+                  <th>Task</th>
+                  <th>Accuracy</th>
+                  <th>Macro-F1</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody id="exp-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="detail-panel" id="detail-panel" style="display:none;">
+            <div class="detail-panel-header">
+              <div>
+                <h3 class="detail-title" id="detail-title"></h3>
+                <span class="detail-subtitle" id="detail-subtitle"></span>
+              </div>
+              <button class="close-btn" id="close-detail" aria-label="Close">✕</button>
+            </div>
+            <div class="detail-metrics" id="detail-metrics"></div>
+            <div class="detail-charts">
+              <div class="chart-card" id="fi-card">
+                <h4 class="chart-title">Top 15 Feature Importances</h4>
+                <div class="chart-wrap chart-wrap-tall"><canvas id="fi-chart"></canvas></div>
+              </div>
+              <div class="chart-card" id="perclass-card" style="display:none;">
+                <h4 class="chart-title">Per-Class F1 Breakdown</h4>
+                <div class="chart-wrap chart-wrap-tall"><canvas id="perclass-chart"></canvas></div>
+              </div>
+            </div>
+            <div class="cm-section" id="cm-section" style="display:none;">
+              <h4 class="chart-title">Saved Visualizations (Click to Zoom)</h4>
+              <div class="artifact-gallery" id="detail-gallery"></div>
             </div>
           </div>
 
-          <!-- Per-class F1 (multiclass) -->
-          <div class="chart-card" id="perclass-card" style="display:none;">
-            <h4 class="chart-title">Per-Class F1 Score</h4>
-            <div class="chart-wrap chart-wrap-tall">
-              <canvas id="perclass-chart"></canvas>
+          <div class="chart-card mt-lg" id="comparison-card">
+            <h4 class="chart-title">Stage A Benchmark Overview — Accuracy &amp; Macro-F1 (%)</h4>
+            <div class="chart-wrap"><canvas id="comparison-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div id="subtab-multiclass" class="subtab-pane">
+          <div class="subtab-controls">
+            <label for="mc-selector">Multiclass Benchmark:</label>
+            <select id="mc-selector" class="select-input">
+              <option value="S03_xgb_multiclass_strict">Edge-IIoTset Strict 15-Class — XGBoost (Macro-F1 0.4294)</option>
+              <option value="L_strict_sqrt_weighted_s42">Edge-IIoTset Strict 15-Class — CNN-GRU sqrt weights (0.2985 s42 / 0.337 mean)</option>
+              <option value="CS03_xgb_category_strict">CICIoT2023 Strict 8-Category — XGBoost (Macro-F1 0.7523)</option>
+              <option value="CS05_cnn_gru_category_sqrt_strict">CICIoT2023 Strict 8-Category — CNN-GRU sqrt weights (0.6751 s42)</option>
+            </select>
+          </div>
+          <div class="two-col">
+            <div class="chart-card">
+              <h4 class="chart-title" id="mc-chart-title">Clean Strict Multiclass F1 by Attack Class</h4>
+              <div class="chart-wrap chart-wrap-tall"><canvas id="attack-f1-chart"></canvas></div>
+            </div>
+            <div class="attack-legend-col">
+              <h4 class="chart-title">Class F1 &amp; Test Support</h4>
+              <div id="attack-legend" class="attack-legend"></div>
             </div>
           </div>
         </div>
 
-        <!-- Confusion Matrix Image -->
-        <div class="cm-section" id="cm-section">
-          <h4 class="chart-title">Confusion Matrix</h4>
-          <div class="cm-wrap">
-            <img id="cm-img" src="" alt="Confusion Matrix" class="cm-img" />
+        <div id="subtab-stage-b" class="subtab-pane">
+          <div class="notice-banner notice-amber">
+            <strong>Exploratory Sequence Extension Only:</strong> Stage B (<code>UnifiedCNNGRU</code>) evaluates 10-packet Edge-IIoTset windows paired with CICIoT2023 flows. Versions <strong>v1 (Oct 18, 20-class distilled)</strong> and <strong>v2 (Nov 3–14, 22-class recovered focal)</strong> are preserved strictly separately below and are not wired into the Live Demo.
+          </div>
+          <div class="two-col mt-md" id="stage-b-cards"></div>
+          <div class="chart-card mt-lg" id="stage-b-followups"></div>
+        </div>
+
+        <div id="subtab-pareto" class="subtab-pane">
+          <div class="table-card" id="pareto-table-wrap"></div>
+          <div class="chart-card mt-lg">
+            <h4 class="chart-title">Pre-Rendered Evaluation &amp; Paper Figures (Click to Zoom)</h4>
+            <div class="figure-gallery" id="figure-gallery"></div>
           </div>
         </div>
       </div>
+    </section>
+  </div>
 
-      <!-- Model Comparison Radar -->
-      <div class="chart-card mt-lg" id="comparison-card">
-        <h4 class="chart-title">Model Comparison — Macro F1 by Experiment</h4>
-        <div class="chart-wrap">
-          <canvas id="comparison-chart"></canvas>
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VIEW 4: EXPLAINABILITY & AUDIT
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="view-audit" class="view-pane">
+    <section class="section section-page-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="mode-badge badge-verified">LEAKAGE AUDIT &amp; RETRAINING XAI PROOF</span>
+          <h2 class="section-title mt-sm">Shortcut Auditing, Detection Ceiling &amp; SHAP Fidelity</h2>
+          <p class="section-sub">How shortcut removal exposed the true 0.858 ceiling and why retraining-based ablation proves SHAP faithfulness over naive zeroing.</p>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ── Attack Landscape ───────────────────────────────────────────────── -->
-  <section id="attacks" class="section section-dark">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Attack Class Analysis</h2>
-        <p class="section-sub">Per-class F1 scores from E02 (Random Forest Multiclass)</p>
+        <div class="audit-grid" id="audit-grid"></div>
+        <div class="audit-grid mt-lg" id="fidelity-grid"></div>
       </div>
-      <div class="two-col">
-        <div class="chart-card">
-          <h4 class="chart-title">F1 Score by Attack Type</h4>
-          <div class="chart-wrap chart-wrap-tall">
-            <canvas id="attack-f1-chart"></canvas>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VIEW 5: METHODOLOGY
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="view-about" class="view-pane">
+    <section class="section section-page-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="mode-badge badge-verified">ARCHITECTURE &amp; VIVA REFERENCE</span>
+          <h2 class="section-title mt-sm">Methodology, Architecture &amp; Honest Limitations</h2>
+          <p class="section-sub">Explainable, Lightweight Hybrid CNN-GRU Intrusion Detection System — PDEU B.Tech ICT Final Project</p>
+        </div>
+
+        <div class="audit-grid">
+          <div class="audit-card">
+            <div class="audit-card-title">1. Preprocessing &amp; Leakage Controls</div>
+            <p class="about-p">Stratified <code>70/15/15</code> split (<code>seed=42</code>) runs strictly before imputation, <code>StandardScaler</code>, and <code>OneHotEncoder</code>. Numeric-token canonicalization merges <code>"0"</code> and <code>"0.0"</code>, and <code>strict_no_mqtt</code> removes 7 per-packet capture IDs and all MQTT fields, producing 51 verified features locked by SHA-1 fingerprint <code>7552e1d5005b53a1</code>.</p>
+          </div>
+          <div class="audit-card">
+            <div class="audit-card-title">2. Stage A Binary CNN-GRU (Active Demo)</div>
+            <p class="about-p"><code>51</code> features &rarr; <code>Conv1d(1&rarr;64, k=5)</code> &rarr; <code>BatchNorm1d</code> &rarr; <code>MaxPool1d(2)</code> &rarr; <code>Dropout(0.24)</code> &rarr; <code>GRU(64&rarr;128)</code> &rarr; <code>Linear(128&rarr;32&rarr;1)</code>. <strong>79,169 parameters</strong> (314.9 KB FP32), validation threshold <code>0.59</code>, Macro-F1 <code>0.8584</code> across 332,881 test rows.</p>
+          </div>
+          <div class="audit-card">
+            <div class="audit-card-title">3. Stage B Exploratory Extension</div>
+            <p class="about-p"><code>UnifiedCNNGRU</code> (~791k params) extends Edge-IIoTset to 10-packet consecutive windows paired with 53 summaries and 36 CICIoT2023 flow features. Both <strong>v1 (Oct 18, 20-class distilled)</strong> and <strong>v2 (Nov 3–14, 22-class focal)</strong> are archived cleanly as exploratory research.</p>
+          </div>
+          <div class="audit-card">
+            <div class="audit-card-title">4. Limitations &amp; Team</div>
+            <p class="about-p"><strong>Limitations:</strong> 31.9% identical-feature ambiguity limits packet-level recall; benchmarks ran on laptop CPU/GPU rather than physical ARM/Raspberry Pi devices; Stage B lacks a flattened-window MLP control and automated blocking is out of scope.<br><br><strong>Team:</strong> Anish Patel (23BIT144) &amp; Tapan Patel (23BIT158) · Guide: Dr. Devlina Adhikari.</p>
           </div>
         </div>
-        <div class="attack-legend-col">
-          <h4 class="chart-title">Class Distribution</h4>
-          <div id="attack-legend" class="attack-legend"></div>
-        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ── Dataset Audit ──────────────────────────────────────────────────── -->
-  <section id="dataset" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Dataset Audit</h2>
-        <p class="section-sub">Leakage analysis and operational feature policy</p>
-      </div>
-      <div class="audit-grid" id="audit-grid">
-        <!-- Injected by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Live Predict ───────────────────────────────────────────────────── -->
-  <section id="predict" class="section section-dark">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Live Prediction</h2>
-        <p class="section-sub">The final CNN-GRU classifies real test packets it has never seen, and SHAP explains why</p>
-      </div>
-      <div class="predict-card" id="predict-card">
-        <div class="predict-lock" id="predict-lock">
-          <div class="lock-icon">⏳</div>
-          <h3 class="lock-title" id="predict-lock-title">Loading the model…</h3>
-          <p class="lock-desc" id="predict-lock-desc">The first load takes about 30 seconds.</p>
-        </div>
-
-        <div class="predict-form" id="predict-form" style="display:none;">
-          <div class="demo-model-line" id="demo-model-line"></div>
-          <div class="demo-buttons">
-            <button class="btn-primary" data-kind="attack">Random attack packet →</button>
-            <button class="btn-secondary" data-kind="normal">Random normal packet →</button>
-            <button class="btn-secondary" data-kind="any">Surprise me →</button>
-          </div>
-          <div id="predict-result" class="predict-result demo-result" aria-live="polite"></div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
   <footer class="footer">
@@ -255,18 +594,18 @@
         Explainable Hybrid Deep Learning for IoT Intrusion Detection
       </div>
       <div class="footer-right">
-        Dataset: <a href="https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot" target="_blank" class="footer-link">Edge-IIoTset</a>
+        <a href="/pipeline" class="footer-link">Pipeline Monitor</a>
         <span class="footer-sep">·</span>
-        Seed: 42
+        <span>Stage A Binary Demo Ready</span>
       </div>
     </div>
   </footer>
 
-  <!-- Modal Overlay (for enlarged confusion matrix) -->
+  <!-- Modal Overlay -->
   <div class="modal-overlay" id="modal-overlay" style="display:none;">
     <div class="modal-content">
-      <button class="modal-close" id="modal-close">✕</button>
-      <img id="modal-img" src="" alt="Full size image" class="modal-img" />
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      <img id="modal-img" src="" alt="Full size artifact" class="modal-img" />
     </div>
   </div>
 

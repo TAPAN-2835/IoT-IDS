@@ -15,7 +15,7 @@ from sklearn.metrics import (
 )
 
 from src.config import RANDOM_SEED, MODELS_DIR, RESULTS_DIR, PROCESSED_DATA_DIR, RAW_DATA_DIR, AUDIT_DIR
-from src.utils import setup_logger, save_json
+from src.utils import infer_dataset_name, setup_logger, save_json
 
 logger = setup_logger(__name__)
 
@@ -110,7 +110,7 @@ def train_and_evaluate(experiment_id: str, target_col: str, task_type: str):
     metrics = {
         "experiment_id": experiment_id,
         "timestamp": datetime.now().isoformat(),
-        "dataset": "Edge-IIoTset",
+        "dataset": infer_dataset_name(metadata),
         "dataset_file": metadata.get("filename"),
         "dataset_hash": metadata.get("sha256"),
         "target": target_col,
@@ -258,7 +258,7 @@ def train_xgb_gpu(experiment_id: str, target_col: str, task_type: str,
         "experiment_id": experiment_id,
         "timestamp": datetime.now().isoformat(),
         "model": "XGBoost-GPU",
-        "dataset": "Edge-IIoTset",
+        "dataset": infer_dataset_name(meta),
         "feature_policy": meta["feature_policy"],
         "split": "stratified_random",
         "seed": seed,

@@ -1,0 +1,133 @@
+{
+  "provenance": {
+    "script": "build_edge_windows.py",
+    "git_commit": "1394540",
+    "git_dirty": true,
+    "finished_at": "2026-10-30T23:33:00",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "window": 10,
+  "features": [
+    "flag_fin",
+    "flag_syn",
+    "flag_rst",
+    "flag_psh",
+    "flag_ack",
+    "flag_urg",
+    "conn_fin",
+    "conn_rst",
+    "conn_syn",
+    "conn_synack",
+    "flags_ack",
+    "is_tcp",
+    "is_udp",
+    "is_icmp",
+    "is_arp",
+    "is_http",
+    "is_dns",
+    "is_modbus",
+    "http_response",
+    "dns_query",
+    "dns_qu",
+    "dns_retransmission",
+    "dns_retransmit_request",
+    "arp_reply",
+    "icmp_unused",
+    "http_version_malformed",
+    "http_referer",
+    "http_get",
+    "http_post",
+    "http_put",
+    "http_head",
+    "http_options",
+    "http_delete",
+    "http_trace",
+    "http_propfind",
+    "http_other_method",
+    "tcp_len_mean",
+    "http_content_length_mean",
+    "mbtcp_len_mean",
+    "dns_qry_type_mean",
+    "tcp_len_std",
+    "http_content_length_std",
+    "mbtcp_len_std",
+    "dns_qry_type_std",
+    "tcp_len_max",
+    "http_content_length_max",
+    "mbtcp_len_max",
+    "dns_qry_type_max",
+    "rate",
+    "iat_mean",
+    "iat_std",
+    "iat_max",
+    "iat_min"
+  ],
+  "excluded_captures": {},
+  "recovered_captures": {
+    "DDoS_UDP": "frame.time corrupt (IP in the timestamp field); timing imputed by sampling",
+    "MITM": "frame.time corrupt (bare number in the timestamp field); timing imputed by sampling"
+  },
+  "timing_imputation": "no-timestamp windows (DDoS_UDP, MITM): 5 timing features sampled from real windows; per-packet iat sampled likewise in train_cnn_gru_unified; no flag",
+  "counts": {
+    "packets": 2219201,
+    "windows": 221915,
+    "recovered_windows": 12277,
+    "windows_by_type": {
+      "Normal": 161564,
+      "DDoS_UDP": 12156,
+      "DDoS_ICMP": 11643,
+      "SQL_injection": 5120,
+      "Password": 5015,
+      "Vulnerability_scanner": 5011,
+      "DDoS_TCP": 5006,
+      "DDoS_HTTP": 4991,
+      "Uploading": 3763,
+      "Backdoor": 2486,
+      "Port_Scanning": 2256,
+      "XSS": 1591,
+      "Ransomware": 1092,
+      "MITM": 121,
+      "Fingerprinting": 100
+    },
+    "duplicate_windows_removed": 128
+  },
+  "probes": {
+    "stump_top5": [
+      {
+        "feature": "flag_ack",
+        "balanced_accuracy": 0.7578520488692178
+      },
+      {
+        "feature": "flags_ack",
+        "balanced_accuracy": 0.7578520488692178
+      },
+      {
+        "feature": "flag_psh",
+        "balanced_accuracy": 0.7523991205648999
+      },
+      {
+        "feature": "tcp_len_mean",
+        "balanced_accuracy": 0.7069766579940763
+      },
+      {
+        "feature": "tcp_len_max",
+        "balanced_accuracy": 0.7069766579940763
+      }
+    ],
+    "depth3_tree_balanced_accuracy": 0.9463482087280449,
+    "test_windows_seen_in_train": 0.0
+  },
+  "split_sizes": {
+    "random": {
+      "train": 155250,
+      "test": 33269,
+      "val": 33268
+    },
+    "time": {
+      "train": 155287,
+      "val": 33254,
+      "test": 33246
+    }
+  }
+}

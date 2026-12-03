@@ -58,3 +58,68 @@ def test_pattern_ids_and_controls():
     assert draws == random_feature_draws(names, exclude=["f0", "f1"], n_draws=5, k=3)  # deterministic
     assert all(len(d) == 3 and not {"f0", "f1"} & set(d) for d in draws)
     assert jaccard(["a", "b"], ["b", "c"]) == pytest.approx(1 / 3)
+
+
+def test_build_numbers_checks_verified_and_missing_weights():
+    from paper.build_numbers import exp_size_kb
+
+    # Verified 322 KB binary checkpoint resolves cleanly to 315 KB.
+    assert round(exp_size_kb("F_strict_no_mqtt_binary_best_s42", "best_model.pt")) == 315
+    # Gitignored weights absent locally still resolve from experiment_record.json.
+    assert round(exp_size_kb("A_mlp_s42", "best_model.pt")) == 24
+    assert round(exp_size_kb("N01_xgb_binary_strict_nomqtt", "model.ubj")) == 492
+
+
+def test_infer_dataset_name():
+    from src.utils import infer_dataset_name
+
+    assert infer_dataset_name({"feature_policy": "ciciot_flow_strict"}) == "CICIoT2023"
+    assert infer_dataset_name({"dataset_file": "kaggle:dhoogla/ciciotdataset2023/ciciot2023.parquet"}) == "CICIoT2023"
+    assert infer_dataset_name({"feature_policy": "strict_no_mqtt", "dataset_file": "DNN-EdgeIIoT-dataset.csv"}) == "Edge-IIoTset"
+
+
+def test_dashboard_api_explorer_and_live_demo(monkeypatch):
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    import dashboard.demo as demo_mod
+    from dashboard.api import app
+
+    client = TestClient(app)
+    assert client.get("/").status_code == 200
+    assert client.get("/pipeline").status_code == 200
+    assert client.get("/static/vendor/chart.umd.min.js").status_code == 200
+
+    labels = client.get("/api/labels").json()
+    assert labels["0"] == "Normal" and labels["1"] == "Attack"
+
+    pstat = client.get("/api/pipeline-status").json()
+    assert pstat.get("status") == "idle" or "phases" in pstat
+
+    audit = client.get("/api/audit").json()
+    assert audit["feature_policy_count"] == 48
+    assert len(audit["retained_features"]) == 48
+
+    exps = {e["experiment_id"]: e for e in client.get("/api/experiments").json()["experiments"]}
+    assert exps["CS01_xgb_binary_strict"]["dataset"] == "CICIoT2023"
+
+    exp_res = client.get("/api/results-explorer").json()
+    assert exp_res["stage_b"]["v1"]["classes_count"] == 20
+    assert exp_res["stage_b"]["v2"]["classes_count"] == 22
+    assert client.get("/api/figures/results/fig1_fake_vs_honest.png").status_code == 200
+    assert client.get("/api/figures/paper/unified_scores.png").status_code == 200
+
+    info = client.get("/api/demo/info")
+    assert info.status_code == 200 and info.json()["parameters"] == 79169
+    sample = client.get("/api/demo/sample?kind=attack").json()
+    pred = client.post("/api/predict", json={"sample_id": sample["sample_id"]})
+    assert pred.status_code == 200
+    body = pred.json()
+    assert body["prediction"] in ("NORMAL", "ATTACK")
+    assert 0.0 <= body["confidence"] <= 1.0
+    assert len(body["top_reasons"]) == 6
+    assert client.post("/api/predict", json={"sample_id": -99}).status_code == 400
+
+    # Verify mismatched checkpoint guard refuses incompatible weights cleanly.
+    monkeypatch.setattr(demo_mod, "DEMO_EXPERIMENT", "E02_focal_loss")
+    with pytest.raises(demo_mod.DemoUnavailable):
+        demo_mod.DemoModel()

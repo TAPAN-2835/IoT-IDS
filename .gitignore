@@ -24,6 +24,10 @@ models/*.h5
 results/experiments/**/*.pt
 results/experiments/**/*.joblib
 results/experiments/**/*.ubj
+results/stage_b_v2/**/*.pt
+results/stage_b_v2/**/*.ubj
+legacy/checkpoints_archive/**/*.pt
+legacy/checkpoints_archive/**/*.joblib
 
 # DO TRACK small JSON configurations and CSV metrics!
 !models/*.json
@@ -59,3 +63,7 @@ data/processed_ciciot*/
 *.pdf
 # ...but keep the paper's vector figures (paper/main.tex includes them)
 !paper/figures/*.pdf
+
+# Local recovery bundle and manifests (large weights/backups; keep on disk only)
+IoT-IDS_recovery_bundle/
+IoT-IDS_recovery_MANIFEST.txt

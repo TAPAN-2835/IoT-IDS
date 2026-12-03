@@ -1,0 +1,53 @@
+{
+  "sqrt": {
+    "best_epoch": 14,
+    "cic_fine_macro_f1": 0.7284,
+    "cic_detection": 0.9279,
+    "cic_false_alarm": 0.1102,
+    "edge_fine_macro_f1": 0.991,
+    "weak_class_f1": {
+      "BruteForce": 0.473,
+      "DDoS": 0.888,
+      "DoS": 0.712,
+      "Mirai": 0.997,
+      "Recon": 0.683,
+      "Spoofing": 0.813,
+      "Web": 0.395
+    },
+    "minutes": 4.4
+  },
+  "balanced": {
+    "best_epoch": 30,
+    "cic_fine_macro_f1": 0.7299,
+    "cic_detection": 0.9345,
+    "cic_false_alarm": 0.1214,
+    "edge_fine_macro_f1": 0.9942,
+    "weak_class_f1": {
+      "BruteForce": 0.46,
+      "DDoS": 0.885,
+      "DoS": 0.723,
+      "Mirai": 0.997,
+      "Recon": 0.685,
+      "Spoofing": 0.818,
+      "Web": 0.404
+    },
+    "minutes": 7.7
+  },
+  "focal": {
+    "best_epoch": 30,
+    "cic_fine_macro_f1": 0.7331,
+    "cic_detection": 0.9322,
+    "cic_false_alarm": 0.113,
+    "edge_fine_macro_f1": 0.9954,
+    "weak_class_f1": {
+      "BruteForce": 0.479,
+      "DDoS": 0.886,
+      "DoS": 0.721,
+      "Mirai": 0.997,
+      "Recon": 0.69,
+      "Spoofing": 0.82,
+      "Web": 0.403
+    },
+    "minutes": 7.6
+  }
+}

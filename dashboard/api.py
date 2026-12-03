@@ -3,6 +3,7 @@ IoT-IDS Dashboard API
 FastAPI backend serving experiment data, audit info, and model artifacts.
 """
 
+from contextlib import asynccontextmanager
 import csv
 import json
 from pathlib import Path
@@ -11,13 +12,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="IoT-IDS Dashboard API", version="1.0.0")
 
-
-@app.on_event("startup")
-def _warm_demo():
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
     from dashboard.demo import warm_up
     warm_up()
+    yield
+
+
+app = FastAPI(title="IoT-IDS Dashboard API", version="1.1.0", lifespan=_lifespan)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = BASE_DIR / "results"
@@ -38,6 +41,41 @@ def _safe_float(val):
 def _read_csv_as_dicts(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def _read_json(path: Path):
+    if not path.exists():
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _stage_b_snapshot(paper_dir: Path, version: str, label: str, ckpt_dir: Path) -> dict:
+    """Summarize one preserved Stage B UnifiedCNNGRU snapshot cleanly for Results Explorer."""
+    uc = _read_json(paper_dir / "unified_cnn_gru.json") or {}
+    ut = _read_json(paper_dir / "unified_cnn_gru_time.json") or {}
+    uf = _read_json(paper_dir / "unified_cnn_gru_fidelity.json") or {}
+    ud = _read_json(paper_dir / "unified_cnn_gru_deploy.json") or {}
+    st = uc.get("setting", {})
+    return {
+        "version": version,
+        "label": label,
+        "status": "Exploratory (Stage B)",
+        "live_demo_available": False,
+        "checkpoint_present": (ckpt_dir / "best_model.pt").exists(),
+        "classes_count": len(st.get("classes", [])),
+        "loss": st.get("loss", "ce_sqrt"),
+        "distill_alpha": st.get("distill_alpha"),
+        "random_summary": uc.get("summary", {}),
+        "time_summary": ut.get("summary", {}),
+        "fidelity_summary": uf.get("summary", {}),
+        "deploy": {
+            "parameters": ud.get("parameters"),
+            "size_kb": ud.get("size_kb"),
+            "latency_ms_one_thread": ud.get("latency_ms_one_thread"),
+        } if ud else None,
+        "provenance": uc.get("provenance", {}),
+    }
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -86,9 +124,9 @@ def get_status():
             },
             {
                 "id": 6,
-                "name": "Next: Real Time Sequences",
-                "status": "pending",
-                "description": "Feed the GRU consecutive flow windows so it can learn how traffic changes over time; cross-dataset testing; Raspberry-Pi deployment.",
+                "name": "Stage B (Exploratory): 10-Packet Windows & Unified CNN-GRU",
+                "status": "in_progress",
+                "description": "Exploratory sequence extension (20-class UnifiedCNNGRU across 10-pkt Edge windows + CICIoT flows): random-split 0.998 / 0.995 (Edge) and 0.903 / 0.732 (CICIoT); 1-seed time-ordered split 0.980 / 0.970. Windowed-MLP ablation and multi-seed time/Raspberry-Pi validation remain open.",
                 "artifacts": [],
             },
         ]
@@ -139,6 +177,17 @@ def get_experiments():
             row = completed[p["experiment_id"]]
             row["phase"] = p["phase"]
             row["task"] = p["task"]
+            pol = str(row.get("feature_policy", ""))
+            if pol.startswith("ciciot"):
+                row["dataset"] = "CICIoT2023"
+            row["setting_badge"] = (
+                "Historical (Leaky Baseline)"
+                if p["phase"] == 1
+                else "Precomputed (Stage A Verified)"
+            )
+            row["reproducible_locally"] = (
+                (RESULTS_DIR / "experiments" / p["experiment_id"] / "best_model.pt").exists()
+            )
             result.append(row)
         else:
             exp_dir = RESULTS_DIR / "experiments" / p["experiment_id"]
@@ -225,20 +274,130 @@ def get_audit():
     if policy_path.exists():
         rows = _read_csv_as_dicts(policy_path)
         result["feature_policy_count"] = len(rows)
-        result["retained_features"] = [r for r in rows if r.get("decision", "").lower() == "retain"]
-        result["dropped_features"] = [r for r in rows if r.get("decision", "").lower() != "retain"]
+        result["retained_features"] = [
+            r for r in rows
+            if r.get("recommended_action", r.get("decision", "")).lower() in ("keep", "retain")
+        ]
+        result["dropped_features"] = [
+            r for r in rows
+            if r.get("recommended_action", r.get("decision", "")).lower() not in ("keep", "retain")
+        ]
 
     return result
 
 
 @app.get("/api/labels")
 def get_labels():
-    """Return integer → attack-name label mapping."""
+    """Return meaningful class mappings for binary live demo and historical multiclass reports."""
+    raw_map = {}
     label_path = MODELS_DIR / "label_mapping.json"
-    if not label_path.exists():
-        raise HTTPException(status_code=404, detail="label_mapping.json not found.")
-    with open(label_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    if label_path.exists():
+        with open(label_path, "r", encoding="utf-8") as f:
+            raw_map = json.load(f)
+
+    edge_15 = {
+        "0": "Backdoor", "1": "DDoS_HTTP", "2": "DDoS_ICMP", "3": "DDoS_TCP",
+        "4": "DDoS_UDP", "5": "Fingerprinting", "6": "MITM", "7": "Normal",
+        "8": "Password", "9": "Port_Scanning", "10": "Ransomware", "11": "SQL_injection",
+        "12": "Uploading", "13": "Vulnerability_scanner", "14": "XSS",
+    }
+    ciciot_8 = {
+        "0": "Benign", "1": "BruteForce", "2": "DDoS", "3": "DoS",
+        "4": "Mirai", "5": "Recon", "6": "Spoofing", "7": "Web",
+    }
+    return {
+        "0": "Normal",
+        "1": "Attack",
+        "binary": {"0": "Normal", "1": "Attack"},
+        "edge_15": edge_15,
+        "ciciot_8": ciciot_8,
+        "raw_label_mapping": raw_map,
+    }
+
+
+@app.get("/api/results-explorer")
+def get_results_explorer():
+    """Serve verified precomputed Stage A/CICIoT evidence and both Stage B exploratory snapshots."""
+    paper_dir = RESULTS_DIR / "paper"
+    v2_paper = RESULTS_DIR / "stage_b_v2" / "paper"
+
+    pareto_path = paper_dir / "pareto.csv"
+    pareto_rows = []
+    if pareto_path.exists():
+        for r in _read_csv_as_dicts(pareto_path):
+            pareto_rows.append({
+                "model": r.get("model"),
+                "macro_f1": _safe_float(r.get("macro_f1")),
+                "latency_ms_p50": _safe_float(r.get("latency_ms_p50")),
+                "latency_ms_p99": _safe_float(r.get("latency_ms_p99")),
+                "latency_ms_p50_ecore": _safe_float(r.get("latency_ms_p50_ecore")),
+                "throughput_rows_per_s": _safe_float(r.get("throughput_rows_per_s")),
+                "size_kb": _safe_float(r.get("size_kb")),
+                "pareto_optimal": str(r.get("pareto_optimal", "")).lower() == "true",
+                "note": r.get("note", ""),
+            })
+
+    stage_b_v1 = _stage_b_snapshot(
+        paper_dir,
+        version="v1",
+        label="Stage B v1 — Oct 18 (20 classes, distilled alpha=0.8, DDoS_UDP/MITM excluded)",
+        ckpt_dir=RESULTS_DIR / "experiments" / "U_cnn_gru_seq_s42",
+    )
+    stage_b_v2 = _stage_b_snapshot(
+        v2_paper,
+        version="v2",
+        label="Stage B v2 — Nov 3–14 (22 classes recovered, focal loss, no distillation)",
+        ckpt_dir=RESULTS_DIR / "stage_b_v2" / "experiments" / "U_cnn_gru_seq_s42",
+    )
+    stage_b_v2["follow_ups"] = {
+        "recovery_s42": _read_json(v2_paper / "recovery_experiment_s42.json"),
+        "weight_s42": _read_json(v2_paper / "weight_experiment_s42.json"),
+        "two_stage_head": _read_json(v2_paper / "two_stage_head.json"),
+    }
+
+    figures = []
+    for source, folder in (("results", RESULTS_DIR / "figures"), ("paper", BASE_DIR / "paper" / "figures")):
+        if folder.exists():
+            for f in sorted(folder.glob("*.png")):
+                figures.append({"source": source, "filename": f.name, "url": f"/api/figures/{source}/{f.name}"})
+
+    return {
+        "stage_a": {
+            "detection_ceiling": _read_json(RESULTS_DIR / "audit" / "detection_ceiling.json"),
+            "claims_check": _read_json(paper_dir / "claims_check.json"),
+            "fidelity_methods": _read_json(paper_dir / "fidelity_methods.json"),
+            "lime_vs_shap": _read_json(paper_dir / "lime_vs_shap.json"),
+            "ferrag_replication": _read_json(paper_dir / "ferrag_replication.json"),
+            "ciciot_packet_count": _read_json(paper_dir / "ciciot_packet_count.json"),
+            "pareto": pareto_rows,
+        },
+        "stage_b": {
+            "status": "Exploratory Sequence Extension (Offline Precomputed Results Only)",
+            "v1": stage_b_v1,
+            "v2": stage_b_v2,
+            "missing_for_live_demo": [
+                "data/processed_unified/edge_windows_w10.parquet (~171 MB)",
+                "data/processed_ciciot_strict/ (~90 MB)",
+                "results/experiments/U_xgb_unified/model.ubj (~129 MB)",
+            ],
+        },
+        "figures": figures,
+    }
+
+
+@app.get("/api/figures/{source}/{filename}")
+def get_figure_image(source: str, filename: str):
+    """Serve pre-rendered PNG figures from results/figures or paper/figures."""
+    if source == "results":
+        root = RESULTS_DIR / "figures"
+    elif source == "paper":
+        root = BASE_DIR / "paper" / "figures"
+    else:
+        raise HTTPException(status_code=404, detail="Unknown figure source.")
+    path = (root / filename).resolve()
+    if path.parent != root.resolve() or not path.exists() or path.suffix.lower() != ".png":
+        raise HTTPException(status_code=404, detail="Figure not found.")
+    return FileResponse(str(path), media_type="image/png")
 
 
 def _demo_or_503():
@@ -282,11 +441,13 @@ def predict(payload: dict):
 
 @app.get("/api/pipeline-status")
 def get_pipeline_status():
-    """Live pipeline status — updated every 2s by pipeline_monitor.py."""
+    """Live pipeline status — returns clean idle state when no training run is active."""
     status_path = BASE_DIR / "pipeline_status.json"
     if not status_path.exists():
-        # Auto-generate a basic status if monitor isn't running
-        return JSONResponse({"error": "pipeline_status.json not found. Run: python pipeline_monitor.py"})
+        return JSONResponse({
+            "status": "idle",
+            "message": "No active training queue running. Stage A live demo and precomputed results are ready.",
+        })
     with open(status_path, "r", encoding="utf-8") as f:
         return json.load(f)
 

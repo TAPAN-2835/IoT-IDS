@@ -1,0 +1,255 @@
+{
+  "provenance": {
+    "script": "train_cnn_gru_unified.py",
+    "git_commit": "1394540",
+    "git_dirty": true,
+    "finished_at": "2026-11-03T23:35:04",
+    "python": "3.13.3",
+    "torch": "2.11.0+cu128"
+  },
+  "setting": {
+    "variant": "seq_agg_w",
+    "use_agg": true,
+    "conv_filters": 128,
+    "gru_units": 256,
+    "dense_units": 128,
+    "train": {
+      "lr": 0.003,
+      "batch": 8192,
+      "epochs": 40,
+      "patience": 6,
+      "dropout": 0.2
+    },
+    "window_packets": 10,
+    "distill_alpha": 0.0,
+    "loss": "focal",
+    "gamma": 2.0,
+    "edge_split": "time",
+    "classes": [
+      "Benign",
+      "Backdoor",
+      "DDoS_HTTP",
+      "DDoS_ICMP",
+      "DDoS_TCP",
+      "DDoS_UDP",
+      "Fingerprinting",
+      "MITM",
+      "Password",
+      "Port_Scanning",
+      "Ransomware",
+      "SQL_injection",
+      "Uploading",
+      "Vulnerability_scanner",
+      "XSS",
+      "BruteForce",
+      "DDoS",
+      "DoS",
+      "Mirai",
+      "Recon",
+      "Spoofing",
+      "Web"
+    ],
+    "packet_fields": [
+      "flag_fin",
+      "flag_syn",
+      "flag_rst",
+      "flag_psh",
+      "flag_ack",
+      "flag_urg",
+      "conn_fin",
+      "conn_rst",
+      "conn_syn",
+      "conn_synack",
+      "flags_ack",
+      "is_tcp",
+      "is_udp",
+      "is_icmp",
+      "is_arp",
+      "is_http",
+      "is_dns",
+      "is_modbus",
+      "http_response",
+      "dns_query",
+      "dns_qu",
+      "dns_retransmission",
+      "dns_retransmit_request",
+      "arp_reply",
+      "icmp_unused",
+      "http_version_malformed",
+      "http_referer",
+      "http_get",
+      "http_post",
+      "http_put",
+      "http_head",
+      "http_options",
+      "http_delete",
+      "http_trace",
+      "http_propfind",
+      "http_other_method",
+      "tcp_len",
+      "http_content_length",
+      "mbtcp_len",
+      "dns_qry_type",
+      "iat"
+    ]
+  },
+  "runs": {
+    "42": {
+      "best_epoch": 24,
+      "val_score": 0.8558626828949978,
+      "test": {
+        "Edge-IIoTset": {
+          "test_rows": 33246,
+          "binary": {
+            "macro_f1": 0.9818964009157963,
+            "accuracy": 0.9854719364735607,
+            "detection_rate": 0.9980026631158455,
+            "false_alarm_rate": 0.019187917801436
+          },
+          "fine": {
+            "n_classes": 15,
+            "macro_f1": 0.9707430792970222,
+            "accuracy": 0.9833964988269266,
+            "per_class_f1": {
+              "Benign": 0.9899,
+              "Backdoor": 0.996,
+              "DDoS_HTTP": 0.9281,
+              "DDoS_ICMP": 1.0,
+              "DDoS_TCP": 0.9759,
+              "DDoS_UDP": 0.9994,
+              "Fingerprinting": 0.9655,
+              "MITM": 1.0,
+              "Password": 0.9947,
+              "Port_Scanning": 0.9985,
+              "Ransomware": 0.9908,
+              "SQL_injection": 0.9909,
+              "Uploading": 0.9794,
+              "Vulnerability_scanner": 0.7867,
+              "XSS": 0.9651
+            }
+          },
+          "category": {
+            "macro_f1": 0.9751758301936546,
+            "accuracy": 0.9847199663117367
+          }
+        },
+        "CICIoT2023": {
+          "test_rows": 198918,
+          "binary": {
+            "macro_f1": 0.8986081488847435,
+            "accuracy": 0.9144722951165807,
+            "detection_rate": 0.9371579000366824,
+            "false_alarm_rate": 0.13819359794279226
+          },
+          "fine": {
+            "n_classes": 8,
+            "macro_f1": 0.7186946056938586,
+            "accuracy": 0.8202978111583668,
+            "per_class_f1": {
+              "Benign": 0.8585,
+              "BruteForce": 0.4367,
+              "DDoS": 0.8783,
+              "DoS": 0.7118,
+              "Mirai": 0.9971,
+              "Recon": 0.6753,
+              "Spoofing": 0.8063,
+              "Web": 0.3855
+            }
+          },
+          "category": {
+            "macro_f1": 0.7186946056938586,
+            "accuracy": 0.8202978111583668
+          }
+        },
+        "overall": {
+          "fine_accuracy": 0.8436536241622301,
+          "fine_macro_f1": 0.8799215740825889,
+          "binary_accuracy": 0.9246394789889906,
+          "binary_macro_f1": 0.9184609306633863
+        }
+      }
+    }
+  },
+  "summary": {
+    "Edge-IIoTset": {
+      "binary_macro_f1": {
+        "mean": 0.9818964009157963,
+        "sd": 0.0
+      },
+      "binary_accuracy": {
+        "mean": 0.9854719364735607,
+        "sd": 0.0
+      },
+      "detection_rate": {
+        "mean": 0.9980026631158455,
+        "sd": 0.0
+      },
+      "false_alarm_rate": {
+        "mean": 0.019187917801436,
+        "sd": 0.0
+      },
+      "fine_macro_f1": {
+        "mean": 0.9707430792970222,
+        "sd": 0.0
+      },
+      "fine_accuracy": {
+        "mean": 0.9833964988269266,
+        "sd": 0.0
+      },
+      "category_macro_f1": {
+        "mean": 0.9751758301936546,
+        "sd": 0.0
+      }
+    },
+    "CICIoT2023": {
+      "binary_macro_f1": {
+        "mean": 0.8986081488847435,
+        "sd": 0.0
+      },
+      "binary_accuracy": {
+        "mean": 0.9144722951165807,
+        "sd": 0.0
+      },
+      "detection_rate": {
+        "mean": 0.9371579000366824,
+        "sd": 0.0
+      },
+      "false_alarm_rate": {
+        "mean": 0.13819359794279226,
+        "sd": 0.0
+      },
+      "fine_macro_f1": {
+        "mean": 0.7186946056938586,
+        "sd": 0.0
+      },
+      "fine_accuracy": {
+        "mean": 0.8202978111583668,
+        "sd": 0.0
+      },
+      "category_macro_f1": {
+        "mean": 0.7186946056938586,
+        "sd": 0.0
+      }
+    },
+    "overall": {
+      "binary_accuracy": {
+        "mean": 0.9246394789889906,
+        "sd": 0.0
+      },
+      "binary_macro_f1": {
+        "mean": 0.9184609306633863,
+        "sd": 0.0
+      },
+      "fine_accuracy": {
+        "mean": 0.8436536241622301,
+        "sd": 0.0
+      },
+      "fine_macro_f1": {
+        "mean": 0.8799215740825889,
+        "sd": 0.0
+      }
+    }
+  },
+  "explanation": null,
+  "size_kb_fp16": null
+}

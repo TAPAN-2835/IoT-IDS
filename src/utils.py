@@ -35,3 +35,15 @@ def load_json(filepath: str) -> Dict[str, Any]:
     """Load dictionary from a JSON file."""
     with open(filepath, 'r', encoding='utf-8') as f:
         return json.load(f)
+
+
+def infer_dataset_name(meta: Dict[str, Any]) -> str:
+    """Infer canonical dataset name from preprocessing metadata."""
+    if meta.get("dataset"):
+        return str(meta["dataset"])
+    src = f"{meta.get('dataset_file', '')} {meta.get('filename', '')} {meta.get('feature_policy', '')}".lower()
+    if "ciciot" in src:
+        return "CICIoT2023"
+    if "unsw" in src:
+        return "UNSW-NB15"
+    return "Edge-IIoTset"

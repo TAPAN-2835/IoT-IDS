@@ -8,7 +8,7 @@ import torch.nn as nn
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support, f1_score, confusion_matrix
 
 from src import config as cfg
-from src.utils import setup_logger, save_json
+from src.utils import infer_dataset_name, setup_logger, save_json
 from src.models import CNN1D, GRUBaseline, CNN_GRU, MLP
 import torch.nn.functional as F
 
@@ -366,7 +366,7 @@ def train_dl_model(experiment_id, model_name, target_col, task_type, loss_type="
         "experiment_id": experiment_id,
         "timestamp": datetime.now().isoformat(),
         "model": model_name,
-        "dataset": "Edge-IIoTset",
+        "dataset": infer_dataset_name(meta),
         "feature_policy": meta["feature_policy"],
         "split": "stratified_random",
         "seed": seed,

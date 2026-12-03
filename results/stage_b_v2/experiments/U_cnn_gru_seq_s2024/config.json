@@ -1,0 +1,42 @@
+{
+  "variant": "seq_agg_w",
+  "use_agg": true,
+  "conv_filters": 128,
+  "gru_units": 256,
+  "dense_units": 128,
+  "train": {
+    "lr": 0.003,
+    "batch": 8192,
+    "epochs": 40,
+    "patience": 6,
+    "dropout": 0.2
+  },
+  "classes": [
+    "Benign",
+    "Backdoor",
+    "DDoS_HTTP",
+    "DDoS_ICMP",
+    "DDoS_TCP",
+    "DDoS_UDP",
+    "Fingerprinting",
+    "MITM",
+    "Password",
+    "Port_Scanning",
+    "Ransomware",
+    "SQL_injection",
+    "Uploading",
+    "Vulnerability_scanner",
+    "XSS",
+    "BruteForce",
+    "DDoS",
+    "DoS",
+    "Mirai",
+    "Recon",
+    "Spoofing",
+    "Web"
+  ],
+  "distill_alpha": 0.0,
+  "loss": "focal",
+  "gamma": 2.0,
+  "edge_split": "random"
+}
