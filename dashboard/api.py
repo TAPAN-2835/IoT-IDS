@@ -124,10 +124,10 @@ def get_status():
             },
             {
                 "id": 6,
-                "name": "Stage B (Exploratory): 10-Packet Windows & Unified CNN-GRU",
-                "status": "in_progress",
-                "description": "Exploratory sequence extension (20-class UnifiedCNNGRU across 10-pkt Edge windows + CICIoT flows): random-split 0.998 / 0.995 (Edge) and 0.903 / 0.732 (CICIoT); 1-seed time-ordered split 0.980 / 0.970. Windowed-MLP ablation and multi-seed time/Raspberry-Pi validation remain open.",
-                "artifacts": [],
+                "name": "Stage B: Unified 22-Class CNN-GRU (Final Model)",
+                "status": "complete",
+                "description": "One deep-learning UnifiedCNNGRU over 10-packet Edge windows + CICIoT2023 flows, 22 classes, trained with focal loss (no XGBoost distillation — XGBoost kept only as a reference). Random split: Edge 0.997 / 0.993 (15 cls), CICIoT2023 0.897 / 0.716; time-ordered split 0.982 / 0.971. DDoS_UDP and MITM recovered to F1 1.000. 1.55 MB (FP16). SHAP top-5 fidelity drop −0.167 vs −0.000 random on Edge. Open: windowed-MLP ablation and physical Raspberry-Pi validation.",
+                "artifacts": ["U_cnn_gru_seq_s42", "U_cnn_gru_seq_s7", "U_cnn_gru_seq_s2024"],
             },
         ]
     }

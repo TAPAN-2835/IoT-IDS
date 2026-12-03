@@ -65,10 +65,14 @@ To test whether flow-level timing features solve the single-packet bottleneck, w
 ## Stage 7: Paper Replication, Claims Audit & Final `UnifiedCNNGRU` (`26511b5`, `1394540`, Oct 16–18)
 
 1. **Paper Validation (`26511b5`, Oct 16):** Replaced earlier placeholder B1–B11 scripts with real GPU implementations (`experiments/b1_*`–`b11_*`), including Ferrag replication (`B1`: 100% raw → 0.858/0.868 strict no-dedup), Munilla raw audit (`B3`: 1.000 with 8/10 shortcuts), UNSW-NB15 (`B4`), event-level alerting (`B9`: 16/16 sessions, median 8.9 s, 17 FA/h), and adversarial FGSM/PGD (`B11`). `experiments/verify_claims.py` verified **13/13** claims (`claims_check.md`), correcting 4 precision/measurement errors (`A7, A10, A11, A12`).
-2. **Final Unified Sequence + Flow `UnifiedCNNGRU` (`1394540`, Oct 18):**
+2. **Unified Sequence + Flow `UnifiedCNNGRU` — Stage B v1 (`1394540`, Oct 18), superseded by v2 below:**
    - Solved the two remaining structural gaps: gave the Edge-IIoTset GRU real **10-packet consecutive windows** (40 behavioral fields + relative `iat` + 53 summary features) and unified Edge-IIoTset + CICIoT2023 into **one 20-class network** trained with 5-fold out-of-fold XGBoost distillation (`α=0.8`).
    - Excluded `DDoS_UDP` and `MITM` after discovering a third Edge-IIoTset defect (column-shifted CSV rows with IP addresses in `frame.time`).
-   - **3-Seed Test Results:** Edge-IIoTset **0.9982** binary / **0.9953** 13-class (**0.9797 / 0.9695** on chronological time-ordered split); CICIoT2023 **0.9030 / 0.7317**; **1.5 MB (FP16)**, **0.71 ms** per 10-packet window (pinned P-core), and verified retraining SHAP fidelity (`−0.180` fine F1 vs `−0.003` worst random).
+   - **3-Seed Test Results (v1):** Edge-IIoTset **0.9982** binary / **0.9953** 13-class (**0.9797 / 0.9695** on chronological time-ordered split); CICIoT2023 **0.9030 / 0.7317**; **1.5 MB (FP16)**, **0.71 ms** per 10-packet window (pinned P-core), and verified retraining SHAP fidelity (`−0.180` fine F1 vs `−0.003` worst random).
+3. **Stage B v2 — the final model (Nov 3–14):**
+   - **Recovered `DDoS_UDP` + `MITM`:** only their `frame.time` field was corrupt (not the whole row), so their windows are rebuilt in capture row order with timing imputed by sampling real windows (no capture-identifying shortcut). Both now reach F1 **1.000**, taking the label space to **22 classes**.
+   - **Dropped distillation for focal loss:** replaced the XGBoost out-of-fold teacher with class-weighted **focal loss (γ=2)**, keeping the model **pure deep learning** (XGBoost remains only a reference baseline).
+   - **3-Seed Test Results:** Edge-IIoTset **0.9973** binary / **0.9931** 15-class (**0.9819 / 0.9707** chronological); CICIoT2023 **0.8968 / 0.7164**; **1.55 MB (FP16)**; retraining SHAP fidelity **−0.1666** fine F1 vs **−0.0002** mean random. XGBoost reference: Edge 0.999 / 0.995, CICIoT2023 0.915 / 0.757.
 
 ---
 

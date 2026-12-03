@@ -67,3 +67,6 @@ data/processed_ciciot*/
 # Local recovery bundle and manifests (large weights/backups; keep on disk only)
 IoT-IDS_recovery_bundle/
 IoT-IDS_recovery_MANIFEST.txt
+
+# raw CICIoT2023 artifacts (regenerable; keep repo clean)
+data/raw/ciciot2023/

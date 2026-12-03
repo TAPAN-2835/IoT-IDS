@@ -5,10 +5,10 @@ from src.models import UnifiedCNNGRU
 
 def test_unified_cnn_gru_shapes_and_order():
     torch.manual_seed(0)
-    m = UnifiedCNNGRU(d_packet=41, d_cic=36, num_classes=20, d_agg=53).eval()
+    m = UnifiedCNNGRU(d_packet=41, d_cic=36, num_classes=22, d_agg=53).eval()
     seq, agg, cic = torch.randn(4, 10, 41), torch.randn(4, 53), torch.randn(3, 36)
     out = m(seq, agg, cic)
-    assert out.shape == (7, 20)
+    assert out.shape == (7, 22)
     # Edge rows first, then CICIoT2023 rows; each branch on its own gives the same logits
     assert torch.allclose(out[:4], m(seq, agg, None), atol=1e-6)
     assert torch.allclose(out[4:], m(None, None, cic), atol=1e-6)

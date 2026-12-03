@@ -63,11 +63,10 @@ python experiments/verify_claims.py  # re-verify A1-A13 claims only (~3 min)
 Requires `data/raw/DNN-EdgeIIoT-dataset.csv` and `data/processed_ciciot_strict/category` (`python run_ciciot.py --policy strict --stage data`):
 ```powershell
 python experiments/unified/build_edge_windows.py --window 10
-python experiments/unified/train_unified.py
-python experiments/unified/distill_cnn_gru.py --variant seq_agg_w --alphas 0.5 0.8
-python experiments/unified/train_cnn_gru_unified.py --mode final --variant seq_agg_w --distill 0.8
-python experiments/unified/distill_cnn_gru.py --edge-split time --teacher-only
-python experiments/unified/train_cnn_gru_unified.py --mode final --variant seq_agg_w --distill 0.8 --edge-split time --seeds 42
+python experiments/unified/train_unified.py --skip-cnn   # XGBoost reference only (not used by the model)
+python experiments/unified/train_cnn_gru_unified.py --mode search
+python experiments/unified/train_cnn_gru_unified.py --mode final --variant seq_agg_w --loss focal
+python experiments/unified/train_cnn_gru_unified.py --mode final --variant seq_agg_w --loss focal --edge-split time --seeds 42
 python experiments/unified/cnn_gru_deploy.py
 python experiments/unified/fidelity_cnn_gru.py --variant seq_agg_w
 python paper/make_unified_figures.py

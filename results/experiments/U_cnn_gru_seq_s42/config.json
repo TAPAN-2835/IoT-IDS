@@ -17,7 +17,9 @@
     "DDoS_HTTP",
     "DDoS_ICMP",
     "DDoS_TCP",
+    "DDoS_UDP",
     "Fingerprinting",
+    "MITM",
     "Password",
     "Port_Scanning",
     "Ransomware",
@@ -33,6 +35,8 @@
     "Spoofing",
     "Web"
   ],
-  "distill_alpha": 0.8,
+  "distill_alpha": 0.0,
+  "loss": "focal",
+  "gamma": 2.0,
   "edge_split": "random"
 }

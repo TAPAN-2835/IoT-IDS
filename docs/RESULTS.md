@@ -72,7 +72,7 @@ Both teacher and student retrained without the removed features:
 | **CNN-GRU (single-pkt)** | FP32 | 0.8584 | 314.7 KB | 0.877 ms | 2.317 ms | 10.5k rows/s |
 | **CNN-GRU (single-pkt)** | **FP16 storage (FP32 run)** | **0.8584** | **159.5 KB** | **0.873 ms** | **2.298 ms** | 10.4k rows/s |
 | **CNN-GRU (single-pkt)** | INT8 (GRU+Lin) | **0.7816** | 88.3 KB | — *(13.3 ms unpinned)* | — | — |
-| **Stage B `UnifiedCNNGRU`** | **FP16 storage (FP32 run)** | **0.9982 / 0.9956** (Edge) | **1,553.9 KB** (~1.5 MB) | **0.710 ms** (10-pkt) / **0.969 ms** (CIC) | **1.562 ms** / **2.233 ms** | — |
+| **Stage B `UnifiedCNNGRU`** | **FP16 storage (FP32 run)** | **0.9973 / 0.9931** (Edge) | **1,553.9 KB** (~1.55 MB) | **0.710 ms** (10-pkt) / **0.969 ms** (CIC) | **1.562 ms** / **2.233 ms** | — |
 
 ---
 

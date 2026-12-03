@@ -2,7 +2,7 @@
 
 An audited, explainable, and lightweight deep-learning **Intrusion Detection System (IDS)** for IoT networks using hybrid **CNN-GRU** architectures with **SHAP** explainability, evaluated on **Edge-IIoTset** (2,219,201 packets) and **CICIoT2023** (1.41M deduplicated flow sample from 46.8M records), plus an external shortcut probe on **UNSW-NB15**.
 
-> **Core Scientific Finding:** Standard pipelines on Edge-IIoTset achieve **100% accuracy** by exploiting a CSV serialization shortcut—empty protocol fields written as `"0"` in normal captures and `"0.0"` in attack captures. After removing this and other non-behavioral shortcuts, single-packet detectors hit an empirical ceiling of **0.858 Macro-F1** (`31.9%` of attack packets are identical to normal ones). Our paper manuscript covers this verified **Stage A** audit, while **Stage B** retains **`UnifiedCNNGRU`** (10-packet consecutive windows + CICIoT2023 flows) as an exploratory sequence extension achieving **0.998 / 0.995** Macro-F1 (random) and **0.980 / 0.970** (1-seed chronological) on Edge-IIoTset and **0.903 / 0.732** on CICIoT2023 in **1.5 MB (FP16-stored weights)**, pending windowed-MLP and multi-seed temporal controls.
+> **Core Scientific Finding:** Standard pipelines on Edge-IIoTset achieve **100% accuracy** by exploiting a CSV serialization shortcut—empty protocol fields written as `"0"` in normal captures and `"0.0"` in attack captures. After removing this and other non-behavioral shortcuts, single-packet detectors hit an empirical ceiling of **0.858 Macro-F1** (`31.9%` of attack packets are identical to normal ones). Our paper manuscript covers this verified **Stage A** audit, while **Stage B** retains **`UnifiedCNNGRU`** (10-packet consecutive windows + CICIoT2023 flows, **22 classes** with `DDoS_UDP`+`MITM` recovered, trained with **focal loss**) as an exploratory sequence extension achieving **0.997 / 0.993** Macro-F1 (random) and **0.982 / 0.971** (1-seed chronological) on Edge-IIoTset and **0.897 / 0.716** on CICIoT2023 in **1.55 MB (FP16-stored weights)**, pending windowed-MLP and multi-seed temporal controls.
 
 ---
 
@@ -41,7 +41,7 @@ Raw Data (Edge-IIoTset 2.22M pkts | CICIoT2023 46.8M flows)
 [2A. Stage A (Paper): Single-Packet / Flow Models]   [2B. Stage B (Exploratory): UnifiedCNNGRU]
 ├── CNN_GRU (79k params, 159.5 KB FP16 storage)     ├── Edge branch: Conv1d→GRU over 10 pkts + 53 summary
 ├── Baselines: XGBoost, MLP, 1D-CNN, GRU           ├── CICIoT branch: Conv1d→GRU over 36 flow features
-└── SHAP + Retraining Fidelity + Pareto            └── Shared 20-class head + OOF XGBoost KD (1.5 MB FP16)
+└── SHAP + Retraining Fidelity + Pareto            └── Shared 22-class head + focal loss (1.55 MB FP16)
    │
    ▼
 [3. FastAPI Dashboard & Live SHAP Demo]  (dashboard/api.py, dashboard/demo.py)
@@ -80,15 +80,15 @@ Raw Data (Edge-IIoTset 2.22M pkts | CICIoT2023 46.8M flows)
 | **Original Leaky Pipeline** (`E01` / `E05`) | 1.000* | 0.645* (`E08`) | — | — | 88 KB–1.6 GB | — |
 | **Single-Packet `CNN_GRU`** (`F_s42`, 51 feat) | **0.8584** | 0.337 (`L_sqrt`) | 0.890 (`CS02`) | 0.675 (`CS05`) | **159.5 KB** (FP16 storage) | 0.87 ms / pkt |
 | **Single-Packet `XGBoost`** (`N01`, 51 feat) | **0.8679** | 0.429 (`S03`) | **0.917** (`CS01`) | **0.752** (`CS03`) | 492.0 KB | 0.14 ms / pkt |
-| **Stage B (Exploratory) `UnifiedCNNGRU`** (10-pkt, random, 3 seeds) | **0.9982** | **0.9953** (13 cls) | **0.9030** | **0.7317** | **1.5 MB** (FP16 storage) | **0.71 ms** / 10-pkt win |
-| **Stage B (Exploratory) `UnifiedCNNGRU`** (Time-ordered split, s42) | **0.9797** | **0.9695** (13 cls) | 0.9014 | 0.7280 | 1.5 MB (FP16 storage) | 0.71 ms / 10-pkt win |
+| **Stage B (Exploratory) `UnifiedCNNGRU`** (10-pkt, random, 3 seeds) | **0.9973** | **0.9931** (15 cls) | **0.8968** | **0.7164** | **1.55 MB** (FP16 storage) | **0.71 ms** / 10-pkt win |
+| **Stage B (Exploratory) `UnifiedCNNGRU`** (Time-ordered split, s42) | **0.9819** | **0.9707** (15 cls) | 0.8986 | 0.7187 | 1.55 MB (FP16 storage) | 0.71 ms / 10-pkt win |
 
 *\*Inflated by `"0"` vs `"0.0"` serialization and packet-identifier shortcuts.*
 
 ### 2. Explainability Fidelity & Quantization Highlights
 - **SHAP Retraining Proof (Single-Packet):** Removing top-5 SHAP features (`tcp.flags`, `tcp.connection.rst`, `tcp.flags.ack`, `tcp.len`, `tcp.connection.fin`) drops Macro-F1 **0.8584 → 0.6049** (−0.2535), while 20 random 5-feature removals average **−0.0001 ± 0.0001**. Global LIME top-5 fails fidelity (**−0.0001**).
-- **SHAP Retraining Proof (`UnifiedCNNGRU`):** Removing top-5 Edge SHAP features (`flag_psh`, `tcp_len`, `iat`, `is_icmp`, `conn_syn`) drops 13-class Macro-F1 by **−0.1798** vs **−0.0032** worst random draw (>50× margin).
-- **Weight-Storage Compression:** Storing PyTorch weights in FP16 and casting back to FP32 on CPU halves disk size (`159.5 KB` single-packet with identical F1; `1,553.9 KB` unified, CICIoT fine F1 `0.7329` unchanged at 3 decimals) without native FP16 compute speedup; INT8 dynamic quantization on GRU+Linear drops single-packet Macro-F1 to `0.7816`.
+- **SHAP Retraining Proof (`UnifiedCNNGRU`):** Removing top-5 Edge SHAP features (`flag_psh`, `iat`, `tcp_len`, `is_udp`, `is_icmp`) drops 15-class Macro-F1 by **−0.1666** vs **−0.0002** mean random draw (~800× margin).
+- **Weight-Storage Compression:** Storing PyTorch weights in FP16 and casting back to FP32 on CPU halves disk size (`159.5 KB` single-packet with identical F1; `1,553.9 KB` unified, CICIoT fine F1 `0.7164` unchanged at 3 decimals) without native FP16 compute speedup; INT8 dynamic quantization on GRU+Linear drops single-packet Macro-F1 to `0.7816`.
 - **Claim Verification:** `experiments/verify_claims.py` independently verified **13/13** paper claims (`results/paper/claims_check.md`).
 
 ---

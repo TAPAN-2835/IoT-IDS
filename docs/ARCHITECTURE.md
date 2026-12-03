@@ -69,7 +69,7 @@
 | `run_edge_benchmark.py`, `run_operating_points.py`, `run_explainability.py`, `run_ciciot.py` | Quantization benchmark, FPR operating points, standalone SHAP, CICIoT2023 runner |
 | `run_queue.py`, `watch_dashboard.py`, `make_figures.py`, `reproduce_paper.py` | Windows awake runner, terminal monitor, presentation charts, one-command paper reproduction |
 | `experiments/b1_*`–`b11_*`, `experiments/verify_claims.py`, `experiments/unsw/` | Literature replications, XAI/Pareto/event/adversarial audits, 13-claim checker |
-| `experiments/unified/*` | 10-packet Edge windows (`build_edge_windows.py`), unified XGBoost, OOF distillation, `UnifiedCNNGRU` |
+| `experiments/unified/*` | 10-packet Edge windows (`build_edge_windows.py`), unified XGBoost (reference baseline), `UnifiedCNNGRU` (final: focal loss, 22 classes; OOF distillation was a superseded v1 step) |
 | `paper/` | `main.tex`, `references.bib`, `REFERENCES_CHECK.md`, `build_numbers.py` (192 macros), `figures/`, `tables/` |
 | `legacy/` | Pre-fix Phase 1–4 scripts (`run_phase*.py`, `run_E0*.py`, `run_remaining_pipeline.py`, `run_shap_fix.py`, `pipeline_monitor.py`) — historical only |
 | `tests/` | Unit & regression tests covering leakage, canonicalization, guards, splits, dashboard API/demo, and `UnifiedCNNGRU` |

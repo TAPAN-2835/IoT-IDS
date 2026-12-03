@@ -36,7 +36,7 @@
 
 ### 3.2 Unified 10-Packet + Flow Training (`experiments/unified/`)
 - **10-Packet Window Construction (`build_edge_windows.py`):** Non-overlapping consecutive 10-packet windows inside each capture block (`40` behavioral fields + relative `log1p(iat * 1000)` per step; `53` pooled summary statistics). Evaluated on both `split_random` (stratified 70/15/15) and `split_time` (first 70% / next 15% / last 15% chronologically inside each capture).
-- **Out-of-Fold Knowledge Distillation (`distill_cnn_gru.py`):** 5-fold stratified XGBoost teacher generates out-of-fold soft probabilities (`data/processed_unified/teacher_oof*.npy`). `UnifiedCNNGRU` optimizes $(1-\alpha)\,\mathcal{L}_{\text{CE,sqrt}} + \alpha\,\mathrm{KL}(\text{student} \| \text{teacher})$ with $\alpha=0.8$, `Adam(lr=3e-3)`, `CosineAnnealingLR` (40 epochs, patience 6) on mixed Edge+CICIoT batches.
+- **Out-of-Fold Knowledge Distillation (`distill_cnn_gru.py`):** 5-fold stratified XGBoost teacher generates out-of-fold soft probabilities (`data/processed_unified/teacher_oof*.npy`). `UnifiedCNNGRU` optimizes $(1-\alpha)\,\mathcal{L}_{\text{CE,sqrt}} + \alpha\,\mathrm{KL}(\text{student} \| \text{teacher})$ with $\alpha=0.8$, `Adam(lr=3e-3)`, `CosineAnnealingLR` (40 epochs, patience 6) on mixed Edge+CICIoT batches. **(Stage B v1 only.)** The final **Stage B v2** model drops this teacher and instead trains with class-weighted **focal loss** ($\gamma=2$), keeping it a pure deep-learning model with XGBoost as a reference baseline only (`--loss focal`).
 
 ---
 
