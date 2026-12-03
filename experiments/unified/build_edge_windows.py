@@ -15,9 +15,12 @@ Per window (W packets, non-overlapping, inside one capture): means of the binary
 fields, mean/std/max of the lengths, packet rate and inter-arrival statistics
 (relative time only).
 
-Excluded: the DDoS_UDP and MITM captures. Their rows are shifted by one column in the
-published CSV (frame.time holds an IP address), so they have no timestamps and their
-protocol fields are empty or misplaced.
+Recovered (not excluded): the DDoS_UDP and MITM captures. Only their frame.time field is
+corrupt (it holds an IP address / a bare number, not a timestamp); every other column is
+present and aligned and the behavioural packet fields are intact (verified 2026-10-30).
+Their windows are built in capture row order and the 5 timing features are imputed by
+sampling real windows, with no capture-identifying flag, so the model must tell them apart
+from their behaviour, not from a timing sentinel.
 
 Splits stored with every window:
   split_random  stratified random 70/15/15 by attack type (seed 42), after removing
@@ -58,8 +61,13 @@ from experiments.common import (Timer, balanced_accuracy, device, gpu_stump_scan
 from src.data_loader import canonical_token
 
 OUT_DIR = cfg.DATA_DIR / "processed_unified"
-EXCLUDED = {"DDoS_UDP": "rows shifted by one column in the published CSV (no timestamp, fields misplaced)",
-            "MITM": "rows shifted by one column in the published CSV (no timestamp, fields misplaced)"}
+# DDoS_UDP and MITM have a corrupt frame.time (an IP address / a bare number instead of a timestamp),
+# but every other column is present and aligned (verified 2026-10-30). They are RECOVERED, not excluded:
+# windows are built in capture row order and the 5 timing features are imputed by sampling real windows
+# (no capture-identifying flag), so the model separates them from their behavioural features.
+RECOVERED = {"DDoS_UDP": "frame.time corrupt (IP in the timestamp field); timing imputed by sampling",
+             "MITM": "frame.time corrupt (bare number in the timestamp field); timing imputed by sampling"}
+EXCLUDED = {}  # nothing is excluded now (kept so importers that reference it keep working)
 NUMERIC = ["tcp.flags", "tcp.len", "tcp.connection.fin", "tcp.connection.rst", "tcp.connection.syn",
            "tcp.connection.synack", "tcp.flags.ack", "http.content_length", "http.response", "dns.qry.name",
            "dns.qry.qu", "dns.qry.type", "dns.retransmission", "dns.retransmit_request", "arp.opcode",
@@ -127,22 +135,40 @@ def frame_seconds(col) -> np.ndarray:
     return parts[0] * 3600 + parts[1] * 60 + parts[2]
 
 
-def window_features(P: torch.Tensor, t: np.ndarray, W: int):
-    """P: (n, f) per-packet features of one capture (GPU); t: (n,) seconds. Returns (n // W, F) windows."""
+def capture_seconds(t_block: np.ndarray):
+    """(seconds, has_time) for one capture's packets. has_time is False when frame.time is unusable for
+    the whole capture (DDoS_UDP holds an IP, MITM a bare number); zeros are returned and the caller
+    imputes timing. A capture with only *some* timestamps missing is a real error and raises."""
+    tb = pd.Series(t_block).ffill().bfill().to_numpy()
+    if np.isnan(tb).all():
+        return np.zeros(len(t_block), dtype=np.float64), False
+    if np.isnan(tb).any():
+        raise RuntimeError("capture with partial timestamps")
+    return unwrap_midnight(tb), True
+
+
+def window_features(P: torch.Tensor, t: np.ndarray, W: int, has_time: bool = True):
+    """P: (n, f) per-packet features of one capture (GPU); t: (n,) seconds. Returns (n // W, F) windows.
+    When has_time is False (DDoS_UDP, MITM: no usable frame.time) the 5 timing features are left NaN and
+    imputed later from real windows, so no capture-identifying constant is introduced."""
     nw = len(t) // W
     if nw == 0:
         return None
     x = P[:nw * W].reshape(nw, W, -1)
     nb = len(BINARY)
     lens = x[:, :, nb:]
-    tt = torch.as_tensor(t[:nw * W].reshape(nw, W), device=P.device, dtype=torch.float64)
-    iat = torch.diff(tt, dim=1).abs()
-    duration = (tt.max(dim=1).values - tt.min(dim=1).values).clamp(min=1e-6)
-    timing = torch.stack([torch.log1p((W - 1) / duration), torch.log1p(iat.mean(dim=1) * 1e3),
-                          torch.log1p(iat.std(dim=1) * 1e3), torch.log1p(iat.max(dim=1).values * 1e3),
-                          torch.log1p(iat.min(dim=1).values * 1e3)], dim=1).float()
-    return torch.cat([x[:, :, :nb].mean(dim=1), torch.log1p(lens.mean(dim=1)), torch.log1p(lens.std(dim=1)),
-                      torch.log1p(lens.max(dim=1).values), timing], dim=1)
+    base = torch.cat([x[:, :, :nb].mean(dim=1), torch.log1p(lens.mean(dim=1)), torch.log1p(lens.std(dim=1)),
+                      torch.log1p(lens.max(dim=1).values)], dim=1)
+    if has_time:
+        tt = torch.as_tensor(t[:nw * W].reshape(nw, W), device=P.device, dtype=torch.float64)
+        iat = torch.diff(tt, dim=1).abs()
+        duration = (tt.max(dim=1).values - tt.min(dim=1).values).clamp(min=1e-6)
+        timing = torch.stack([torch.log1p((W - 1) / duration), torch.log1p(iat.mean(dim=1) * 1e3),
+                              torch.log1p(iat.std(dim=1) * 1e3), torch.log1p(iat.max(dim=1).values * 1e3),
+                              torch.log1p(iat.min(dim=1).values * 1e3)], dim=1).float()
+    else:
+        timing = torch.full((nw, 5), float("nan"), device=P.device)
+    return torch.cat([base, timing], dim=1)
 
 
 def feature_names():
@@ -171,15 +197,13 @@ def main():
 
     change = np.flatnonzero(code[1:] != code[:-1]) + 1
     bounds = list(zip(np.concatenate([[0], change]), np.concatenate([change, [len(code)]])))
-    windows, labels, block_pos, block_names, starts = [], [], [], [], []
+    windows, labels, block_pos, block_names, starts, had_time = [], [], [], [], [], []
     for s, e in bounds:
         typ = names[code[s]]
         if typ in EXCLUDED:
             continue
-        tb = pd.Series(t[s:e]).ffill().bfill().to_numpy()
-        if np.isnan(tb).any():
-            raise RuntimeError(f"{typ}: capture without timestamps")
-        wf = window_features(P[s:e], unwrap_midnight(tb), W)
+        tsec, has_time = capture_seconds(t[s:e])
+        wf = window_features(P[s:e], tsec, W, has_time)
         if wf is None:
             continue
         windows.append(wf)
@@ -187,12 +211,24 @@ def main():
         block_pos.append(np.arange(len(wf)) / len(wf))  # relative position inside the capture
         starts.append(s + W * np.arange(len(wf)))  # raw row of each window's first packet
         block_names += [typ] * len(wf)
+        had_time.append(np.full(len(wf), has_time, dtype=bool))
     X = torch.cat(windows)
     del P, windows
     y = np.array(labels)
     pos = np.concatenate(block_pos)
     start_row = np.concatenate(starts)
+    had_time = np.concatenate(had_time)
+    # impute the 5 timing features of the no-timestamp windows (DDoS_UDP, MITM) by copying whole timing
+    # vectors from randomly chosen real windows, so recovered windows are indistinguishable from real ones
+    # on timing and the model cannot use a timing sentinel as a capture label.
+    if (~had_time).any():
+        rng = np.random.default_rng(cfg.RANDOM_SEED)
+        real = np.flatnonzero(had_time)
+        notime = np.flatnonzero(~had_time)
+        pick = torch.as_tensor(real[rng.choice(len(real), size=len(notime))], device=X.device)
+        X[torch.as_tensor(notime, device=X.device), -5:] = X[pick, -5:]
     counts = {"packets": int(len(code)), "windows": int(len(y)),
+              "recovered_windows": int((~had_time).sum()),
               "windows_by_type": pd.Series(y).value_counts().to_dict()}
 
     # exact duplicate windows (features + type) are removed before splitting
@@ -230,7 +266,10 @@ def main():
     df["start_row"] = start_row  # lets the CNN-GRU rebuild the packet sequence of each window
     path = OUT_DIR / f"edge_windows_w{W}.parquet"
     df.to_parquet(path)
-    meta = {"window": W, "features": names_f, "excluded_captures": EXCLUDED, "counts": counts, "probes": probes,
+    meta = {"window": W, "features": names_f, "excluded_captures": EXCLUDED, "recovered_captures": RECOVERED,
+            "timing_imputation": "no-timestamp windows (DDoS_UDP, MITM): 5 timing features sampled from real "
+                                 "windows; per-packet iat sampled likewise in train_cnn_gru_unified; no flag",
+            "counts": counts, "probes": probes,
             "split_sizes": {s: pd.Series(df[f"split_{s}"]).value_counts().to_dict() for s in ("random", "time")}}
     (OUT_DIR / f"edge_windows_w{W}.json").write_text(json.dumps(to_jsonable(meta), indent=2), encoding="utf-8")
     save_result(f"edge_windows_w{W}", meta, __file__)

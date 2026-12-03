@@ -96,6 +96,8 @@ def main():
                      sorted(rng.choice([f for f in packet_names if f not in edge_rank[:5]], 5, replace=False).tolist()),
                      sorted(rng.choice([f for f in cic_names if f not in cic_rank[:5]], 5, replace=False).tolist())))
     alpha = final["setting"].get("distill_alpha", 0.0) or 0.0
+    loss_kind = final["setting"].get("loss", "ce")        # match the final model's loss (focal) in every retrain
+    gamma = final["setting"].get("gamma", 2.0)
     results = {}
     for label, edge_fields, cic_feats in sets:
         soft = None
@@ -113,7 +115,8 @@ def main():
         cic_idx = [cic_names.index(f) for f in cic_feats]
         d = without(data, seq_idx, agg_idx, cic_idx)
         with Timer(f"retrain without {label}"):
-            model, _ = train(d, classes, args.variant, seed=42, log_prefix=f"[{label}] ", soft=soft, alpha=alpha)
+            model, _ = train(d, classes, args.variant, seed=42, log_prefix=f"[{label}] ", soft=soft, alpha=alpha,
+                             loss_kind=loss_kind, gamma=gamma)
             res = evaluate(predict(model, d["test"], use_agg), y_te, src_te, classes)
         results[label] = {"edge_removed": edge_fields, "cic_removed": cic_feats}
         for ds in ("Edge-IIoTset", "CICIoT2023"):

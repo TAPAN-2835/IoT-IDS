@@ -1,9 +1,9 @@
 {
   "provenance": {
     "script": "train_unified.py",
-    "git_commit": "d7e2070",
+    "git_commit": "1394540",
     "git_dirty": true,
-    "finished_at": "2026-10-16T00:21:05",
+    "finished_at": "2026-11-03T23:19:48",
     "python": "3.13.3",
     "torch": "2.11.0+cu128"
   },
@@ -17,7 +17,9 @@
       "DDoS_HTTP",
       "DDoS_ICMP",
       "DDoS_TCP",
+      "DDoS_UDP",
       "Fingerprinting",
+      "MITM",
       "Password",
       "Port_Scanning",
       "Ransomware",
@@ -58,507 +60,275 @@
     {
       "max_depth": 8,
       "weighting": "none",
-      "best_iteration": 750,
-      "seconds": 266.48149289999856,
-      "val_selection_score": 0.8728854624753852
+      "best_iteration": 789,
+      "seconds": 238.64660329999606,
+      "val_selection_score": 0.8693560112227651
     },
     {
       "max_depth": 8,
       "weighting": "sqrt",
-      "best_iteration": 1685,
-      "seconds": 631.8304334999993,
-      "val_selection_score": 0.876104163317952
+      "best_iteration": 1683,
+      "seconds": 487.8690748000008,
+      "val_selection_score": 0.8725225021887614
     },
     {
       "max_depth": 10,
       "weighting": "none",
-      "best_iteration": 443,
-      "seconds": 247.7884941999946,
-      "val_selection_score": 0.874400658979186
+      "best_iteration": 465,
+      "seconds": 179.03365209999902,
+      "val_selection_score": 0.8700328076338799
     },
     {
       "max_depth": 10,
       "weighting": "sqrt",
-      "best_iteration": 903,
-      "seconds": 423.4748549999931,
-      "val_selection_score": 0.8760930528686561
+      "best_iteration": 996,
+      "seconds": 331.95009779999964,
+      "val_selection_score": 0.8729773046223595
     }
   ],
   "xgb_selected": {
-    "max_depth": 8,
+    "max_depth": 10,
     "weighting": "sqrt"
   },
   "unified_xgboost": {
     "Edge-IIoTset": {
-      "test_rows": 31445,
+      "test_rows": 33269,
       "binary": {
-        "macro_f1": 0.9991006435496737,
-        "accuracy": 0.9993639688344729,
-        "detection_rate": 0.9991679378726945,
-        "false_alarm_rate": 0.0005777007510109763
+        "macro_f1": 0.9993161999148712,
+        "accuracy": 0.9994589557846644,
+        "detection_rate": 0.9988931931377975,
+        "false_alarm_rate": 0.00033011471486341505
       },
       "fine": {
-        "n_classes": 13,
-        "macro_f1": 0.9920762989184024,
-        "accuracy": 0.999109556368262,
+        "n_classes": 15,
+        "macro_f1": 0.9949736393105583,
+        "accuracy": 0.9990682016291442,
         "per_class_f1": {
           "Benign": 0.9996,
-          "Backdoor": 0.9973,
-          "DDoS_HTTP": 0.992,
+          "Backdoor": 0.9947,
+          "DDoS_HTTP": 0.99,
           "DDoS_ICMP": 1.0,
           "DDoS_TCP": 1.0,
-          "Fingerprinting": 0.9375,
-          "Password": 0.9987,
+          "DDoS_UDP": 1.0,
+          "Fingerprinting": 1.0,
+          "MITM": 0.9714,
+          "Password": 1.0,
           "Port_Scanning": 1.0,
-          "Ransomware": 0.997,
-          "SQL_injection": 0.9987,
-          "Uploading": 0.9965,
-          "Vulnerability_scanner": 0.9987,
-          "XSS": 0.9811
+          "Ransomware": 0.9939,
+          "SQL_injection": 0.9967,
+          "Uploading": 0.9929,
+          "Vulnerability_scanner": 0.998,
+          "XSS": 0.9873
         }
       },
       "category": {
-        "macro_f1": 0.9983622512831319,
-        "accuracy": 0.9992049610430911
+        "macro_f1": 0.995093302996193,
+        "accuracy": 0.9991884336769966
       }
     },
     "CICIoT2023": {
       "test_rows": 198918,
       "binary": {
-        "macro_f1": 0.9147321295383837,
-        "accuracy": 0.9278748026825124,
-        "detection_rate": 0.9446310535060526,
-        "false_alarm_rate": 0.11102576519110992
+        "macro_f1": 0.9145236153205747,
+        "accuracy": 0.9275430076715029,
+        "detection_rate": 0.9427321964166265,
+        "false_alarm_rate": 0.10771953846410741
       },
       "fine": {
         "n_classes": 8,
-        "macro_f1": 0.7563958419799681,
-        "accuracy": 0.847022391136046,
+        "macro_f1": 0.7569112734099371,
+        "accuracy": 0.8471279622759127,
         "per_class_f1": {
-          "Benign": 0.8813,
-          "BruteForce": 0.4985,
-          "DDoS": 0.8954,
-          "DoS": 0.7384,
-          "Mirai": 0.9982,
-          "Recon": 0.7099,
-          "Spoofing": 0.8702,
-          "Web": 0.4594
+          "Benign": 0.8812,
+          "BruteForce": 0.5041,
+          "DDoS": 0.8952,
+          "DoS": 0.7377,
+          "Mirai": 0.9983,
+          "Recon": 0.7087,
+          "Spoofing": 0.8696,
+          "Web": 0.4606
         }
       },
       "category": {
-        "macro_f1": 0.7563958419799681,
-        "accuracy": 0.847022391136046
+        "macro_f1": 0.7569112734099371,
+        "accuracy": 0.8471279622759127
       }
     },
     "overall": {
-      "fine_accuracy": 0.8677825866133017,
-      "fine_macro_f1": 0.8991222782920648,
-      "binary_accuracy": 0.9376332136671254,
-      "binary_macro_f1": 0.9329170980086505
+      "fine_accuracy": 0.8688987755559097,
+      "fine_macro_f1": 0.9097314177206989,
+      "binary_accuracy": 0.9378475108425536,
+      "binary_macro_f1": 0.9330036718840597
     }
   },
   "unified_xgboost_summary": {
     "Edge-IIoTset": {
-      "binary_macro_f1": 0.9991006435496737,
-      "binary_accuracy": 0.9993639688344729,
-      "detection_rate": 0.9991679378726945,
-      "false_alarm_rate": 0.0005777007510109763,
-      "fine_macro_f1": 0.9920762989184024,
-      "category_macro_f1": 0.9983622512831319
+      "binary_macro_f1": 0.9993161999148712,
+      "binary_accuracy": 0.9994589557846644,
+      "detection_rate": 0.9988931931377975,
+      "false_alarm_rate": 0.00033011471486341505,
+      "fine_macro_f1": 0.9949736393105583,
+      "category_macro_f1": 0.995093302996193
     },
     "CICIoT2023": {
-      "binary_macro_f1": 0.9147321295383837,
-      "binary_accuracy": 0.9278748026825124,
-      "detection_rate": 0.9446310535060526,
-      "false_alarm_rate": 0.11102576519110992,
-      "fine_macro_f1": 0.7563958419799681,
-      "category_macro_f1": 0.7563958419799681
+      "binary_macro_f1": 0.9145236153205747,
+      "binary_accuracy": 0.9275430076715029,
+      "detection_rate": 0.9427321964166265,
+      "false_alarm_rate": 0.10771953846410741,
+      "fine_macro_f1": 0.7569112734099371,
+      "category_macro_f1": 0.7569112734099371
     }
   },
   "separate_xgboost": {
     "Edge-IIoTset": {
-      "test_rows": 31445,
+      "test_rows": 33269,
       "binary": {
-        "macro_f1": 0.9990557216786333,
-        "accuracy": 0.9993321672761966,
-        "detection_rate": 0.9991679378726945,
-        "false_alarm_rate": 0.0006189650903689032
+        "macro_f1": 0.9991642443403983,
+        "accuracy": 0.9993387237368121,
+        "detection_rate": 0.9986718317653569,
+        "false_alarm_rate": 0.0004126433935792688
       },
       "fine": {
-        "n_classes": 13,
-        "macro_f1": 0.986094362370594,
-        "accuracy": 0.9988551439020512,
+        "n_classes": 15,
+        "macro_f1": 0.9945286081943892,
+        "accuracy": 0.9988878535573658,
         "per_class_f1": {
-          "Benign": 0.9996,
-          "Backdoor": 0.9973,
-          "DDoS_HTTP": 0.99,
-          "DDoS_ICMP": 1.0,
+          "Benign": 0.9995,
+          "Backdoor": 0.996,
+          "DDoS_HTTP": 0.988,
+          "DDoS_ICMP": 0.9997,
           "DDoS_TCP": 1.0,
-          "Fingerprinting": 0.875,
-          "Password": 0.9973,
-          "Port_Scanning": 1.0,
-          "Ransomware": 0.9939,
-          "SQL_injection": 0.9974,
-          "Uploading": 0.9965,
-          "Vulnerability_scanner": 0.9973,
-          "XSS": 0.9749
+          "DDoS_UDP": 0.9997,
+          "Fingerprinting": 1.0,
+          "MITM": 0.9714,
+          "Password": 1.0,
+          "Port_Scanning": 0.9985,
+          "Ransomware": 0.9909,
+          "SQL_injection": 0.9961,
+          "Uploading": 0.9947,
+          "Vulnerability_scanner": 0.996,
+          "XSS": 0.9873
         }
       },
       "category": {
-        "macro_f1": 0.9973388169432734,
-        "accuracy": 0.9989505485768803
+        "macro_f1": 0.9947846716293538,
+        "accuracy": 0.999008085605218
       }
     },
     "CICIoT2023": {
       "test_rows": 198918,
       "binary": {
-        "macro_f1": 0.915947902276903,
-        "accuracy": 0.9284780663388934,
-        "detection_rate": 0.9404161661787659,
-        "false_alarm_rate": 0.09923689615442416
+        "macro_f1": 0.9160016842333899,
+        "accuracy": 0.9283775223961632,
+        "detection_rate": 0.938725895663557,
+        "false_alarm_rate": 0.09564680147611335
       },
       "fine": {
         "n_classes": 8,
-        "macro_f1": 0.7562284878238794,
-        "accuracy": 0.8479172322263445,
+        "macro_f1": 0.7576804353957893,
+        "accuracy": 0.8485657406569541,
         "per_class_f1": {
-          "Benign": 0.8835,
-          "BruteForce": 0.4965,
-          "DDoS": 0.8949,
-          "DoS": 0.7386,
+          "Benign": 0.8838,
+          "BruteForce": 0.5047,
+          "DDoS": 0.8952,
+          "DoS": 0.7383,
           "Mirai": 0.9983,
-          "Recon": 0.7089,
-          "Spoofing": 0.8715,
-          "Web": 0.4576
+          "Recon": 0.7075,
+          "Spoofing": 0.873,
+          "Web": 0.4607
         }
       },
       "category": {
-        "macro_f1": 0.7562284878238794,
-        "accuracy": 0.8479172322263445
+        "macro_f1": 0.7576804353957893,
+        "accuracy": 0.8485657406569541
       }
     }
   },
-  "unified_cnn_gru": {
-    "42": {
-      "epochs": 30,
-      "Edge-IIoTset": {
-        "test_rows": 31445,
-        "binary": {
-          "macro_f1": 0.9844755166480916,
-          "accuracy": 0.9888694546032756,
-          "detection_rate": 0.9961170434059077,
-          "false_alarm_rate": 0.013287117273252455
-        },
-        "fine": {
-          "n_classes": 13,
-          "macro_f1": 0.966123261749843,
-          "accuracy": 0.9874065829225632,
-          "per_class_f1": {
-            "Benign": 0.9927,
-            "Backdoor": 0.996,
-            "DDoS_HTTP": 0.9364,
-            "DDoS_ICMP": 1.0,
-            "DDoS_TCP": 0.9993,
-            "Fingerprinting": 0.9333,
-            "Password": 0.992,
-            "Port_Scanning": 0.9927,
-            "Ransomware": 0.997,
-            "SQL_injection": 0.9935,
-            "Uploading": 0.8172,
-            "Vulnerability_scanner": 0.9804,
-            "XSS": 0.9291
-          }
-        },
-        "category": {
-          "macro_f1": 0.978043558006228,
-          "accuracy": 0.9875973922722213
-        }
-      },
-      "CICIoT2023": {
-        "test_rows": 198918,
-        "binary": {
-          "macro_f1": 0.892459031571207,
-          "accuracy": 0.9092741732774309,
-          "detection_rate": 0.9333458005768498,
-          "false_alarm_rate": 0.14660944779334414
-        },
-        "fine": {
-          "n_classes": 8,
-          "macro_f1": 0.7082797267113534,
-          "accuracy": 0.8066288621442002,
-          "per_class_f1": {
-            "Benign": 0.8499,
-            "BruteForce": 0.441,
-            "DDoS": 0.8584,
-            "DoS": 0.7032,
-            "Mirai": 0.9958,
-            "Recon": 0.6603,
-            "Spoofing": 0.792,
-            "Web": 0.3657
-          }
-        },
-        "category": {
-          "macro_f1": 0.7082797267113534,
-          "accuracy": 0.8066288621442002
-        }
-      },
-      "overall": {
-        "fine_accuracy": 0.8313053745610189,
-        "fine_macro_f1": 0.8636973839260227,
-        "binary_accuracy": 0.9201390848356724,
-        "binary_macro_f1": 0.9139180790165591
-      }
-    },
-    "7": {
-      "epochs": 30,
-      "Edge-IIoTset": {
-        "test_rows": 31445,
-        "binary": {
-          "macro_f1": 0.991453030544929,
-          "accuracy": 0.9939259023692161,
-          "detection_rate": 0.994314242130079,
-          "false_alarm_rate": 0.006189650903689032
-        },
-        "fine": {
-          "n_classes": 13,
-          "macro_f1": 0.9682518261968045,
-          "accuracy": 0.9923040228971219,
-          "per_class_f1": {
-            "Benign": 0.9961,
-            "Backdoor": 0.9907,
-            "DDoS_HTTP": 0.9082,
-            "DDoS_ICMP": 1.0,
-            "DDoS_TCP": 1.0,
-            "Fingerprinting": 0.8333,
-            "Password": 0.9933,
-            "Port_Scanning": 0.9855,
-            "Ransomware": 0.9939,
-            "SQL_injection": 0.9903,
-            "Uploading": 0.9599,
-            "Vulnerability_scanner": 0.9811,
-            "XSS": 0.9551
-          }
-        },
-        "category": {
-          "macro_f1": 0.9863852462357499,
-          "accuracy": 0.9924630306885037
-        }
-      },
-      "CICIoT2023": {
-        "test_rows": 198918,
-        "binary": {
-          "macro_f1": 0.8917581838143949,
-          "accuracy": 0.9088066439437356,
-          "detection_rate": 0.9340434867044041,
-          "false_alarm_rate": 0.14978208960208392
-        },
-        "fine": {
-          "n_classes": 8,
-          "macro_f1": 0.710725804410401,
-          "accuracy": 0.811877255954715,
-          "per_class_f1": {
-            "Benign": 0.8488,
-            "BruteForce": 0.4531,
-            "DDoS": 0.8712,
-            "DoS": 0.6971,
-            "Mirai": 0.9963,
-            "Recon": 0.663,
-            "Spoofing": 0.7871,
-            "Web": 0.3692
-          }
-        },
-        "category": {
-          "macro_f1": 0.710725804410401,
-          "accuracy": 0.811877255954715
-        }
-      },
-      "overall": {
-        "fine_accuracy": 0.8365058624865972,
-        "fine_macro_f1": 0.8659665991896469,
-        "binary_accuracy": 0.9204255891788178,
-        "binary_macro_f1": 0.914204867666096
-      }
-    },
-    "2024": {
-      "epochs": 30,
-      "Edge-IIoTset": {
-        "test_rows": 31445,
-        "binary": {
-          "macro_f1": 0.9888960208716667,
-          "accuracy": 0.9920814119891874,
-          "detection_rate": 0.9952849812786021,
-          "false_alarm_rate": 0.00887183296195428
-        },
-        "fine": {
-          "n_classes": 13,
-          "macro_f1": 0.9616049598083555,
-          "accuracy": 0.9904913340753697,
-          "per_class_f1": {
-            "Benign": 0.9948,
-            "Backdoor": 0.9973,
-            "DDoS_HTTP": 0.9008,
-            "DDoS_ICMP": 0.9997,
-            "DDoS_TCP": 1.0,
-            "Fingerprinting": 0.7895,
-            "Password": 0.9947,
-            "Port_Scanning": 0.9956,
-            "Ransomware": 0.9939,
-            "SQL_injection": 0.9929,
-            "Uploading": 0.9257,
-            "Vulnerability_scanner": 0.9758,
-            "XSS": 0.9402
-          }
-        },
-        "category": {
-          "macro_f1": 0.984405834407497,
-          "accuracy": 0.9906821434250278
-        }
-      },
-      "CICIoT2023": {
-        "test_rows": 198918,
-        "binary": {
-          "macro_f1": 0.8908653510090317,
-          "accuracy": 0.9078967212620276,
-          "detection_rate": 0.9320870884910559,
-          "false_alarm_rate": 0.14826256115684538
-        },
-        "fine": {
-          "n_classes": 8,
-          "macro_f1": 0.7060626991633447,
-          "accuracy": 0.8093284670065052,
-          "per_class_f1": {
-            "Benign": 0.8478,
-            "BruteForce": 0.4221,
-            "DDoS": 0.8663,
-            "DoS": 0.7005,
-            "Mirai": 0.9959,
-            "Recon": 0.6617,
-            "Spoofing": 0.7958,
-            "Web": 0.3585
-          }
-        },
-        "category": {
-          "macro_f1": 0.7060626991633447,
-          "accuracy": 0.8093284670065052
-        }
-      },
-      "overall": {
-        "fine_accuracy": 0.834057552645173,
-        "fine_macro_f1": 0.8598321752162645,
-        "binary_accuracy": 0.9193880961786398,
-        "binary_macro_f1": 0.913149822237362
-      }
-    }
-  },
-  "unified_cnn_gru_mean": {
-    "Edge-IIoTset/binary/macro_f1": {
-      "mean": 0.9882748560215625,
-      "sd": 0.003529987163346814
-    },
-    "Edge-IIoTset/fine/macro_f1": {
-      "mean": 0.965326682585001,
-      "sd": 0.0033942763545222153
-    },
-    "CICIoT2023/binary/macro_f1": {
-      "mean": 0.8916941887982112,
-      "sd": 0.0007987652691098029
-    },
-    "CICIoT2023/fine/macro_f1": {
-      "mean": 0.7083560767616998,
-      "sd": 0.0023324900072501553
-    },
-    "overall/fine_accuracy": {
-      "mean": 0.8339562632309298,
-      "sd": 0.0026017231453595562
-    },
-    "overall/binary_accuracy": {
-      "mean": 0.9199842567310433,
-      "sd": 0.0005357954253647988
-    }
-  },
+  "unified_cnn_gru": {},
+  "unified_cnn_gru_mean": null,
   "treeshap_top10": {
     "Edge-IIoTset": [
       {
-        "feature": "edge:tcp_len_std",
-        "mean_abs_shap": 0.9323028326034546
-      },
-      {
-        "feature": "edge:tcp_len_mean",
-        "mean_abs_shap": 0.6265122294425964
-      },
-      {
-        "feature": "edge:tcp_len_max",
-        "mean_abs_shap": 0.5049793124198914
-      },
-      {
         "feature": "edge:flag_psh",
-        "mean_abs_shap": 0.45182207226753235
-      },
-      {
-        "feature": "edge:iat_min",
-        "mean_abs_shap": 0.3504202961921692
-      },
-      {
-        "feature": "cic:inter_arrival_time",
-        "mean_abs_shap": 0.3376588225364685
-      },
-      {
-        "feature": "cic:cwr_flag_number",
-        "mean_abs_shap": 0.33595800399780273
+        "mean_abs_shap": 1.3233648538589478
       },
       {
         "feature": "edge:flag_ack",
-        "mean_abs_shap": 0.3221026062965393
+        "mean_abs_shap": 0.7937396764755249
+      },
+      {
+        "feature": "edge:tcp_len_mean",
+        "mean_abs_shap": 0.683046817779541
+      },
+      {
+        "feature": "cic:cwr_flag_number",
+        "mean_abs_shap": 0.659745991230011
+      },
+      {
+        "feature": "edge:tcp_len_max",
+        "mean_abs_shap": 0.422581285238266
       },
       {
         "feature": "edge:is_http",
-        "mean_abs_shap": 0.2686362862586975
+        "mean_abs_shap": 0.36291372776031494
+      },
+      {
+        "feature": "edge:iat_min",
+        "mean_abs_shap": 0.3378462791442871
       },
       {
         "feature": "cic:https",
-        "mean_abs_shap": 0.248225599527359
+        "mean_abs_shap": 0.3324231505393982
+      },
+      {
+        "feature": "cic:inter_arrival_time",
+        "mean_abs_shap": 0.2915726602077484
+      },
+      {
+        "feature": "cic:ece_flag_number",
+        "mean_abs_shap": 0.21866798400878906
       }
     ],
     "CICIoT2023": [
       {
         "feature": "cic:https",
-        "mean_abs_shap": 0.9871056079864502
-      },
-      {
-        "feature": "cic:inter_arrival_time",
-        "mean_abs_shap": 0.756544828414917
+        "mean_abs_shap": 1.0656176805496216
       },
       {
         "feature": "cic:ack_flag_number",
-        "mean_abs_shap": 0.7114195823669434
+        "mean_abs_shap": 0.6357930302619934
       },
       {
         "feature": "cic:syn_flag_number",
-        "mean_abs_shap": 0.5984765887260437
+        "mean_abs_shap": 0.5999984741210938
+      },
+      {
+        "feature": "cic:inter_arrival_time",
+        "mean_abs_shap": 0.5770328640937805
       },
       {
         "feature": "cic:mean_packet_size",
-        "mean_abs_shap": 0.5564654469490051
+        "mean_abs_shap": 0.5447278022766113
       },
       {
         "feature": "cic:time_to_live",
-        "mean_abs_shap": 0.36131006479263306
-      },
-      {
-        "feature": "cic:max_packet_size",
-        "mean_abs_shap": 0.3457338809967041
+        "mean_abs_shap": 0.3217499554157257
       },
       {
         "feature": "cic:dns",
-        "mean_abs_shap": 0.30435293912887573
+        "mean_abs_shap": 0.29054364562034607
       },
       {
-        "feature": "cic:psh_flag_number",
-        "mean_abs_shap": 0.2802937924861908
+        "feature": "cic:max_packet_size",
+        "mean_abs_shap": 0.28639936447143555
       },
       {
         "feature": "cic:header_length",
-        "mean_abs_shap": 0.2574992775917053
+        "mean_abs_shap": 0.2668296992778778
+      },
+      {
+        "feature": "cic:std_packet_size",
+        "mean_abs_shap": 0.2616684138774872
       }
     ]
   },
@@ -584,5 +354,5 @@
       }
     }
   },
-  "model_size_kb": 116643.939453125
+  "model_size_kb": 125847.927734375
 }

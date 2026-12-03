@@ -1,7 +1,8 @@
 # Leakage Fix and Clean Baselines (C-series)
 
-*2026-10-02. Supersedes the conclusions in E01_LEAKAGE_AUDIT, E03_CLASS_IMBALANCE, E05_MQTT_ABLATION
-and PRESENTATION_UPDATE_SUMMARY where they disagree with this document.*
+*2026-10-02. This document consolidates and supersedes the early per-packet audit experiments (the former
+E01–E05 and Phase-2 notes, since removed). The current final model is in
+[FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md).*
 
 ## 1. The actual cause of the 100% binary accuracy
 

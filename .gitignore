@@ -12,6 +12,7 @@ venv/
 
 # Datasets and Large Data Files
 data/raw/*.csv
+data/raw/ciciot2023/
 data/interim/*
 data/processed/*
 *.parquet

@@ -48,7 +48,7 @@ import torch.nn as nn
 import src.config as cfg
 from experiments.b9_event_level import unwrap_midnight
 from experiments.common import (SEEDS, Timer, device, load_labels, load_split_tensor, save_result, stream_raw)
-from experiments.unified.build_edge_windows import EXCLUDED, NUMERIC, TEXT, frame_seconds, packet_features
+from experiments.unified.build_edge_windows import NUMERIC, TEXT, capture_seconds, frame_seconds, packet_features
 from experiments.unified.train_unified import EDGE_PATH, CIC_DIR, class_weights, evaluate, selection_score
 from src.models import UnifiedCNNGRU
 
@@ -88,20 +88,30 @@ def edge_sequences(start_rows: np.ndarray, dev) -> torch.Tensor:
         codes.append(local[enc.indices.to_numpy()])
     P, t, code = torch.cat(parts), np.concatenate(times), np.concatenate(codes)
     del parts
-    names = list(lookup)
-    tu = np.full(len(t), np.nan)
+    tu = np.zeros(len(t))
+    row_has_time = np.ones(len(t), dtype=bool)
     change = np.flatnonzero(code[1:] != code[:-1]) + 1
     for s, e in zip(np.concatenate([[0], change]), np.concatenate([change, [len(code)]])):
-        if names[code[s]] not in EXCLUDED:
-            tu[s:e] = unwrap_midnight(pd.Series(t[s:e]).ffill().bfill().to_numpy())
+        tsec, has_time = capture_seconds(t[s:e])
+        tu[s:e] = tsec                                               # zeros for DDoS_UDP / MITM
+        if not has_time:
+            row_has_time[s:e] = False
     idx = torch.as_tensor(start_rows[:, None] + np.arange(W)[None, :], device=dev)
     seq = P[idx]                                                    # (n, W, 40)
     seq[:, :, -4:] = torch.log1p(seq[:, :, -4:])                     # length fields
     tw = torch.as_tensor(tu, device=dev)[idx]
     iat = torch.cat([torch.zeros_like(tw[:, :1]), torch.diff(tw, dim=1).abs()], dim=1)
-    if torch.isnan(iat).any():
-        raise RuntimeError("window without timestamps")
     seq = torch.cat([seq, torch.log1p(iat * 1e3).float()[:, :, None]], dim=2)
+    # recovered captures (DDoS_UDP, MITM) have no timestamps, so their per-packet iat was set to 0 above;
+    # impute it by copying the iat row of a random real window, matching build_edge_windows' window-level
+    # timing imputation so recovered windows carry no timing sentinel the model could exploit.
+    win_recovered = ~row_has_time[start_rows]
+    if win_recovered.any():
+        rng = np.random.default_rng(cfg.GLOBAL_SEED)
+        real = np.flatnonzero(~win_recovered)
+        rec = np.flatnonzero(win_recovered)
+        pick = torch.as_tensor(real[rng.choice(len(real), size=len(rec))], device=dev)
+        seq[torch.as_tensor(rec, device=dev), :, -1] = seq[pick, :, -1]
     del P
     torch.cuda.empty_cache()
     return seq
@@ -156,9 +166,11 @@ def labels_and_source(d):
     return y, src
 
 
-def train(data, classes, variant, seed, log_prefix="", soft=None, alpha=0.5):
+def train(data, classes, variant, seed, log_prefix="", soft=None, alpha=0.5, loss_kind="ce", gamma=2.0):
     """soft: optional teacher probabilities for the training rows, (n_edge + n_cic, K) on the GPU in the
-    same row order (knowledge distillation: loss = (1 - alpha) * CE + alpha * KL(teacher || model))."""
+    same row order (knowledge distillation: loss = (1 - alpha) * CE + alpha * KL(teacher || model)).
+    loss_kind: 'ce' = square-root-weighted cross-entropy; 'focal' = class-weighted focal loss (gamma),
+    which handles the imbalanced minority attack types without the XGBoost distillation dependency."""
     v = VARIANTS[variant]
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -170,7 +182,14 @@ def train(data, classes, variant, seed, log_prefix="", soft=None, alpha=0.5):
                           gru_units=v["gru_units"], dense_units=v["dense_units"], dropout=TRAIN["dropout"]).to(dev)
     y_tr, _ = labels_and_source(tr)
     w = torch.as_tensor(class_weights(y_tr, K, "sqrt"), dtype=torch.float32, device=dev)
-    loss_fn = nn.CrossEntropyLoss(weight=w)
+    ce = nn.CrossEntropyLoss(weight=w)
+
+    def loss_fn(logits, target):
+        if loss_kind == "focal":                                    # class-weighted focal loss
+            logp = torch.log_softmax(logits, dim=1)
+            logpt = logp.gather(1, target[:, None]).squeeze(1)
+            return (-w[target] * (1 - logpt.exp()).pow(gamma) * logpt).mean()
+        return ce(logits, target)
     epochs, patience = v.get("epochs", TRAIN["epochs"]), v.get("patience", TRAIN["patience"])
     opt = torch.optim.Adam(model.parameters(), lr=v.get("lr", TRAIN["lr"]))
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=1e-5)
@@ -293,6 +312,9 @@ def main():
     ap.add_argument("--round", type=int, choices=list(ROUNDS), default=1)
     ap.add_argument("--distill", type=float, default=0.0,
                     help="alpha of the distillation loss (teacher: data/processed_unified/teacher_oof.npy); 0 = off")
+    ap.add_argument("--loss", choices=["ce", "focal"], default="ce",
+                    help="ce = sqrt-weighted cross-entropy; focal = class-weighted focal loss (no XGBoost needed)")
+    ap.add_argument("--gamma", type=float, default=2.0, help="focal-loss focusing parameter")
     args = ap.parse_args()
     data, classes, agg_names, cic_names = load(args.edge_split)
     packet_names = packet_field_names()
@@ -327,7 +349,7 @@ def main():
     for seed in args.seeds:
         with Timer(f"final {args.variant} seed {seed}"):
             model, info = train(data, classes, args.variant, seed, log_prefix=f"[s{seed}] ", soft=soft,
-                                alpha=args.distill)
+                                alpha=args.distill, loss_kind=args.loss, gamma=args.gamma)
             res = evaluate(predict(model, data["test"], use_agg), y_te, src_te, classes)
         runs[seed] = {"best_epoch": info["best_epoch"], "val_score": info["best_val_score"], "test": res}
         out_dir = cfg.EXPERIMENTS_DIR / f"U_cnn_gru_seq{suffix}_s{seed}"
@@ -335,6 +357,7 @@ def main():
         torch.save(model.state_dict(), out_dir / "best_model.pt")
         (out_dir / "config.json").write_text(json.dumps({"variant": args.variant, **VARIANTS[args.variant],
                                                          "train": TRAIN, "classes": classes, "distill_alpha": args.distill,
+                                                         "loss": args.loss, "gamma": args.gamma,
                                                          "edge_split": args.edge_split}, indent=2))
         print(f"   test: Edge bin {res['Edge-IIoTset']['binary']['macro_f1']:.4f} fine "
               f"{res['Edge-IIoTset']['fine']['macro_f1']:.4f} | CIC bin {res['CICIoT2023']['binary']['macro_f1']:.4f} "
@@ -362,7 +385,7 @@ def main():
     print(json.dumps(summary, indent=1))
     save_result(f"unified_cnn_gru{suffix}", {
         "setting": {"variant": args.variant, **VARIANTS[args.variant], "train": TRAIN, "window_packets": W,
-                    "distill_alpha": args.distill,
+                    "distill_alpha": args.distill, "loss": args.loss, "gamma": args.gamma,
                     "edge_split": args.edge_split, "classes": classes, "packet_fields": packet_names},
         "runs": {str(k): v for k, v in runs.items()}, "summary": summary,
         "explanation": explanation, "size_kb_fp16": size_kb if explanation else None,

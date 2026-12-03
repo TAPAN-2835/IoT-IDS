@@ -1,7 +1,12 @@
 # Viva Q&A: the hardest questions, with honest answers
 
-*Prepared for the presentation. All numbers are from `docs/FINAL_RESULTS.md`. Rule for answering:
-short, honest, then point to the evidence. Never claim more than the evidence shows.*
+*Prepared for the presentation. Rule for answering: short, honest, then point to the evidence. Never claim more than
+the evidence shows.*
+
+> **Update (Nov 2026):** the project's final model is now the **22-class unified CNN-GRU trained with focal loss**
+> (Edge 0.997 / 0.993, CICIoT2023 0.897 / 0.716; DDoS_UDP + MITM recovered). Q&A 1–10 below (the per-packet audit)
+> stay valid as the foundation; see **[FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md)** for the final model and
+> Q11 below for the corrected focal-loss answer.
 
 ---
 
@@ -67,10 +72,14 @@ data. Edge-IIoTset remains the main dataset. CICIoT2023 went through the same ho
 we found and removed a second shortcut there too (`packet_count` is the window size: 10 for
 Benign/Recon, 100 for floods). Results held after removing it (0.9166 → 0.9165).
 
-### 11. "Did focal loss help with class imbalance? Your earlier slides said so."
-No. The earlier comparison used undertrained models (5 epochs). Re-done at 15 epochs over 3 seeds:
-square-root class weights 0.337 > focal 0.253 > cross-entropy 0.238. Raw inverse-frequency weights
-made training collapse; the square root fixes that.
+### 11. "Did focal loss help with class imbalance?"
+It depends on the setting, and we have evidence for both. On the **old single-packet** task focal did *not* help —
+that comparison was undertrained (5 epochs); redone at 15 epochs, square-root class weights (0.337) beat focal
+(0.253). But on the **final 10-packet-window 22-class model**, focal loss **is the chosen loss**: it beat full
+inverse-frequency weighting (which raised false alarms and hurt the rarest class) without any false-alarm cost, and
+it let us **drop the XGBoost knowledge-distillation entirely** so the model is pure deep learning. So: focal is not a
+magic fix for imbalance, but on the final model it is the right loss. Evidence: `results/paper/weight_experiment_s42.json`,
+`docs/MENTOR_FEEDBACK_RESPONSE.md`.
 
 ### 12. "Can this actually run on an IoT device?"
 Measured on one CPU thread: the CNN-GRU takes 6.4 ms per packet; in FP16 it is 159 KB with no

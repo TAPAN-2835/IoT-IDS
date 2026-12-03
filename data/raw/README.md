@@ -20,3 +20,13 @@ To ensure reproducibility and manage large data dependencies safely, the dataset
 ## Dataset Metadata Registration
 
 When placing the dataset here, the data loader pipeline will automatically record the dataset version, file size, SHA-256 hash, and row/column counts into the audit logs during the dataset audit phase.
+
+# CICIoT2023 (second dataset)
+
+A local copy lives in `ciciot2023/` (ignored by git; its own folder so the Edge-IIoTset CSV discovery never picks it up):
+
+- `ciciot2023.parquet` (718 MB): the full dataset, 46,776,697 rows × 43 columns. Copied from the kagglehub cache (`~/.cache/kagglehub/datasets/dhoogla/ciciotdataset2023/versions/2/`), Kaggle dataset `dhoogla/ciciotdataset2023`, CC BY-NC-SA 4.0. Citation: Neto et al., "CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment", Sensors 23(13), 2023.
+- `cleaning_report.json`: the Kaggle uploader's notes on how the official CSVs were converted.
+- `ciciot2023_sample_10000_per_category.csv` (22 MB): 10,000 random rows per category (8 categories, seed 42), all 43 columns, small enough to open in Excel.
+
+`src/ciciot.py` still reads the dataset from the kagglehub cache; this copy is for browsing and backup.

@@ -1,7 +1,12 @@
 # Final Results: Explainable Lightweight IDS for IoT
 
-*Source of truth for the presentation (2026-10-03). Every number here comes from a committed
-result file; the file is named next to each table. Older documents that disagree are superseded.*
+*Presentation-era snapshot (2026-10-03), kept for history. Every number here comes from a committed
+result file named next to each table.*
+
+> **⚠️ Superseded for the final model.** The current, authoritative model is the **22-class focal
+> CNN-GRU** described in **[FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md)**. Sections 1–10 below are the
+> clean per-packet audit (still valid as the foundation); section 11 has been updated to the final numbers.
+> Where any older number here differs, FINAL_MODEL_CNN_GRU.md wins.
 
 ---
 
@@ -274,16 +279,16 @@ and each correction is noted in the check's output:
 ## 11. Final model: one CNN-GRU for both datasets (after the presentation)
 
 Single packets have a ceiling (section 4). The final model classifies **windows of 10 consecutive packets**, reads them
-in order with the CNN-GRU, and covers **Edge-IIoTset and CICIoT2023 in one network with 20 classes**. Full write-up,
-including what changed, why and how: [FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md).
+in order with the CNN-GRU, and covers **Edge-IIoTset and CICIoT2023 in one network with 22 classes**, trained with
+**focal loss** (pure deep learning — XGBoost is only a reference). Full write-up: [FINAL_MODEL_CNN_GRU.md](FINAL_MODEL_CNN_GRU.md).
 
-| Test Macro-F1 (mean of 3 seeds) | Before (presentation) | Final CNN-GRU | Unified XGBoost |
+| Test Macro-F1 (mean of 3 seeds) | Before (presentation) | **Final CNN-GRU** | XGBoost (reference) |
 |---|---|---|---|
-| Edge-IIoTset attack vs normal | 0.858 | **0.998** | 0.999 |
-| Edge-IIoTset attack type | 0.337 | **0.995** | 0.992 |
-| CICIoT2023 attack vs normal | 0.890 | **0.903** | 0.915 |
-| CICIoT2023 attack category | 0.669 | **0.732** | 0.756 |
+| Edge-IIoTset attack vs normal | 0.858 | **0.997** | 0.999 |
+| Edge-IIoTset attack type | 0.337 | **0.993** | 0.995 |
+| CICIoT2023 attack vs normal | 0.890 | **0.897** | 0.915 |
+| CICIoT2023 attack category | 0.669 | **0.716** | 0.757 |
 
-1.5 MB (FP16), 0.71 ms per 10-packet window on one CPU core. Stricter time-ordered test on Edge-IIoTset: 0.980 /
-0.970. The DDoS_UDP and MITM captures are excluded from windows: their rows are shifted by one column in the published
-CSV (a third data problem of Edge-IIoTset). Result files: `results/paper/unified_cnn_gru*.json`.
+1.55 MB (FP16), sub-millisecond per 10-packet window on one CPU core. Stricter time-ordered test: Edge-IIoTset
+0.982 / 0.971, CICIoT2023 0.899 / 0.719. The **DDoS_UDP and MITM captures are now recovered** (only their `frame.time`
+field was corrupt, not the whole row) and both reach **F1 1.000**. Result files: `results/paper/unified_cnn_gru*.json`.
