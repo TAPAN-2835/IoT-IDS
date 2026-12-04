@@ -617,8 +617,8 @@
           <span class="mode-badge badge-live">LIVE INFERENCE · VERIFIED STAGE A CHECKPOINT</span>
           <h2 class="section-title mt-sm">Live Intrusion Detection &amp; SHAP Explanation</h2>
           <p class="section-sub">
-            Select a held-out <code>Edge-IIoTset</code> test packet (51 cleaned <code>strict_no_mqtt</code> features)
-            and execute live inference via FastAPI <code>/api/predict</code>.
+            Pick a held-out <code>CICIoT2023</code> network flow (36 strict features) and watch it travel through the
+            live CNN-GRU, step by step, via FastAPI <code>/api/predict</code>.
           </p>
         </div>
 
@@ -626,8 +626,8 @@
           <div class="predict-lock" id="predict-lock">
             <div class="lock-icon">⏳</div>
             <h3 class="lock-title" id="predict-lock-title">Initializing verified CNN-GRU &amp; SHAP explainer…</h3>
-            <p class="lock-desc" id="predict-lock-desc">Validating 51-feature schema, checkpoint parameters (79,169),
-              and test split fingerprint.</p>
+            <p class="lock-desc" id="predict-lock-desc">Loading the 22-class CNN-GRU (790,934 parameters) and the
+              SHAP explainer.</p>
           </div>
 
           <div class="predict-form" id="predict-form" style="display:none;">
@@ -636,9 +636,9 @@
             <!-- 1. Input Kind Selector + Primary Run Detection CTA -->
             <div class="demo-controls-bar">
               <div class="kind-pills" role="radiogroup" aria-label="Test Packet Selection">
-                <button type="button" class="kind-pill" data-select-kind="normal">Normal Packet</button>
-                <button type="button" class="kind-pill active" data-select-kind="attack">Attack Packet</button>
-                <button type="button" class="kind-pill" data-select-kind="any">Random Held-Out Packet</button>
+                <button type="button" class="kind-pill" data-select-kind="normal">Normal Flow</button>
+                <button type="button" class="kind-pill active" data-select-kind="attack">Attack Flow</button>
+                <button type="button" class="kind-pill" data-select-kind="any">Random Flow</button>
               </div>
               <button type="button" class="btn-primary" id="btn-run-detection">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
@@ -652,7 +652,7 @@
             <div class="exec-steps" id="exec-steps" aria-live="polite">
               <div class="exec-step" data-exec="1"><span class="exec-dot">1</span><span>Input Received</span></div>
               <div class="exec-line"></div>
-              <div class="exec-step" data-exec="2"><span class="exec-dot">2</span><span>Features Prepared (51)</span>
+              <div class="exec-step" data-exec="2"><span class="exec-dot">2</span><span>Features Prepared (36)</span>
               </div>
               <div class="exec-line"></div>
               <div class="exec-step" data-exec="3"><span class="exec-dot">3</span><span>CNN-GRU Inference</span></div>
@@ -661,10 +661,13 @@
               </div>
             </div>
 
-            <!-- 3. Actual API Result Output -->
+            <!-- 3. Data Journey visualization (the flow travelling through the model) -->
+            <div id="data-journey" class="data-journey" aria-live="polite"></div>
+
+            <!-- 4. Actual API Result Output -->
             <div id="predict-result" class="predict-result demo-result" aria-live="polite">
-              <span class="demo-muted">Select a packet type above and click <strong>Run Detection</strong> to classify
-                an unseen test packet.</span>
+              <span class="demo-muted">Select a flow type above and click <strong>Run Detection</strong> to watch an
+                unseen network flow travel through the model.</span>
             </div>
           </div>
         </div>

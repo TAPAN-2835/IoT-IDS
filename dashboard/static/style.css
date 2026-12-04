@@ -1386,3 +1386,40 @@ section[id] { scroll-margin-top: 76px; }
   .dt-mob-flow { display: flex; }
   .dti-meta { grid-template-columns: 1fr; }
 }
+
+/* ===== Live Demo: Data Journey walkthrough ===== */
+.data-journey { margin: 18px 0 8px; }
+.data-journey:empty { display: none; }
+.journey-title { font-weight: 700; font-size: 1.02rem; margin: 4px 0 14px; color: #1f3864; letter-spacing: .2px; }
+.jstage, .jarrow { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+.jstage.shown, .jarrow.shown { opacity: 1; transform: translateY(0); }
+.jstage { background: #f7faff; border: 1px solid #d6e0f2; border-left: 4px solid #2f5597;
+  border-radius: 10px; padding: 12px 16px; }
+.jhead { font-weight: 650; color: #21365e; font-size: .98rem; display: flex; align-items: center; gap: 10px; }
+.jnum { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 50%; background: #2f5597; color: #fff; font-size: .82rem; font-weight: 700; flex: 0 0 auto; }
+.jbody { margin-top: 8px; padding-left: 34px; }
+.jnote { margin: 0; color: #3a4a66; font-size: .9rem; line-height: 1.55; }
+.jnote code { background: #eaf0fb; color: #27406e; padding: 1px 6px; border-radius: 4px; font-size: .83rem; white-space: nowrap; }
+.jmuted { color: #8893a8; font-size: .78rem; margin-top: 6px; }
+.jarrow { text-align: center; color: #9db3d6; font-size: 1rem; margin: 2px 0; line-height: 1; }
+/* input feature tiles */
+.jtiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.jtile { background: #fff; border: 1px solid #d6e0f2; border-radius: 8px; padding: 7px 10px; min-width: 92px; text-align: center; }
+.jtile-val { font-weight: 700; color: #1f3864; font-variant-numeric: tabular-nums; font-size: .95rem; }
+.jtile-name { color: #6b7890; font-size: .72rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+/* class probability bars */
+.jprobs { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.jprob-row { display: grid; grid-template-columns: 96px 1fr 56px; align-items: center; gap: 10px; }
+.jprob-name { font-size: .83rem; color: #3a4a66; text-align: right; }
+.jprob-track { background: #e6ecf7; border-radius: 6px; height: 16px; overflow: hidden; }
+.jprob-bar { height: 100%; background: #8aa6d6; border-radius: 6px; transition: width .5s ease; }
+.jprob-bar.top { background: #2f5597; }
+.jprob-bar.benign { background: #86b386; }
+.jprob-val { font-size: .8rem; color: #27406e; font-variant-numeric: tabular-nums; text-align: left; }
+/* verdict stage */
+.jverdict.attack { border-left-color: #c0392b; background: #fdf3f1; }
+.jverdict.attack .jnum { background: #c0392b; }
+.jverdict.normal { border-left-color: #2e7d32; background: #f1f8f1; }
+.jverdict.normal .jnum { background: #2e7d32; }
+@media (max-width: 640px) { .jprob-row { grid-template-columns: 76px 1fr 46px; } .jbody { padding-left: 0; } }

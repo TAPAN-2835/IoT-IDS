@@ -10,6 +10,7 @@
   const form = document.getElementById('predict-form');
   const modelLine = document.getElementById('demo-model-line');
   const result = document.getElementById('predict-result');
+  const journey = document.getElementById('data-journey');
   const runBtn = document.getElementById('btn-run-detection');
   const kindButtons = Array.from(document.querySelectorAll('[data-select-kind]'));
   const execSteps = Array.from(document.querySelectorAll('.exec-step'));
@@ -56,10 +57,10 @@
       form.style.display = 'flex';
       modelLine.innerHTML =
         `<strong>${esc(info.model)}</strong> (<code>${esc(info.experiment_id)}</code>) · ` +
-        `${esc(info.dataset)} · ${info.parameters.toLocaleString()} params · ${info.size_kb} KB FP32<br>` +
+        `${esc(info.dataset)} · ${info.parameters.toLocaleString()} params · ${info.size_kb} KB (FP16)<br>` +
         `<span class="demo-muted">Held-out benchmark reference: Macro-F1 ${info.test_macro_f1.toFixed(4)}, ` +
         `Detection ${pct(info.test_detection_rate)}, False Alarms ${pct(info.test_false_alarm_rate)} ` +
-        `(Threshold ${info.threshold.toFixed(2)}, Pool ${info.pool_size} unseen packets).</span>`;
+        `(Threshold ${info.threshold.toFixed(2)}, Pool ${info.pool_size} unseen flows).</span>`;
 
       if ((location.hash === '#predict-demo' || location.hash === '#demo') && !window._autoDemoTriggered) {
         window._autoDemoTriggered = true;
@@ -79,6 +80,62 @@
     }
   }
 
+  function renderJourney(r) {
+    if (!journey) return;
+    const n = r.n_features || 36;
+    const tiles = (r.active_fields || []).slice(0, 8).map((f) =>
+      `<div class="jtile"><div class="jtile-val">${esc(f.value)}</div><div class="jtile-name" title="${esc(f.feature)}">${esc(f.feature)}</div></div>`).join('');
+    const probs = r.class_probabilities || [];
+    const topP = probs.length ? Math.max(...probs.map((p) => p.prob)) : 1;
+    const bars = probs.map((p) => {
+      const w = Math.max(2, (p.prob / Math.max(topP, 1e-9)) * 100);
+      const cls = p.class === r.predicted_category ? 'top' : (p.class === 'Benign' ? 'benign' : '');
+      return `<div class="jprob-row">
+          <div class="jprob-name">${esc(p.class)}</div>
+          <div class="jprob-track"><div class="jprob-bar ${cls}" style="width:${w}%"></div></div>
+          <div class="jprob-val">${pct(p.prob)}</div>
+        </div>`;
+    }).join('');
+    const atk = r.prediction === 'ATTACK';
+    const notBenign = r.predicted_category !== 'Benign' ? '<em>not</em> ' : '';
+    journey.innerHTML = `
+      <div class="journey-title">Watch the flow travel through the model</div>
+      <div class="jstage" data-j="1">
+        <div class="jhead"><span class="jnum">1</span> The network flow goes in</div>
+        <div class="jbody">
+          <p class="jnote">One CICIoT2023 flow is summarised into <strong>${n} numbers</strong> — measurements such as packet rate, packet sizes, time-to-live and TCP-flag fractions.&nbsp; <code>shape (1,&nbsp;${n})</code></p>
+          <div class="jtiles">${tiles}</div>
+          <div class="jmuted">the most active measurements for this flow</div>
+        </div>
+      </div>
+      <div class="jarrow">&#9660;</div>
+      <div class="jstage" data-j="2">
+        <div class="jhead"><span class="jnum">2</span> CNN &mdash; 128 pattern detectors scan it</div>
+        <div class="jbody"><p class="jnote">128 small filters slide across the measurements looking for tell-tale local patterns (for example, a burst of identical packet sizes).&nbsp; <code>(1,&nbsp;${n}) &rarr; (1,&nbsp;128,&nbsp;18)</code></p></div>
+      </div>
+      <div class="jarrow">&#9660;</div>
+      <div class="jstage" data-j="3">
+        <div class="jhead"><span class="jnum">3</span> GRU &mdash; condenses it into a 256-number memory</div>
+        <div class="jbody"><p class="jnote">A recurrent memory reads the sequence and squeezes the whole flow into a single 256-number summary.&nbsp; <code>(1,&nbsp;128,&nbsp;18) &rarr; (1,&nbsp;256)</code></p></div>
+      </div>
+      <div class="jarrow">&#9660;</div>
+      <div class="jstage" data-j="4">
+        <div class="jhead"><span class="jnum">4</span> Classifier &mdash; scores every class</div>
+        <div class="jbody">
+          <p class="jnote">The summary becomes a confidence score for each class; the tallest bar wins.&nbsp; <code>(1,&nbsp;256) &rarr; (1,&nbsp;22)</code></p>
+          <div class="jprobs">${bars}</div>
+        </div>
+      </div>
+      <div class="jarrow">&#9660;</div>
+      <div class="jstage jverdict ${atk ? 'attack' : 'normal'}" data-j="5">
+        <div class="jhead"><span class="jnum">5</span> Verdict &amp; report</div>
+        <div class="jbody"><p class="jnote">The top class is <strong>${esc(r.predicted_category)}</strong>. Because that is ${notBenign}&ldquo;Benign&rdquo;, the model reports <strong>${atk ? 'ATTACK' : 'NORMAL'}</strong>. The features that drove the decision are shown below.</p></div>
+      </div>`;
+    const steps = journey.querySelectorAll('.jstage, .jarrow');
+    if (reducedMotion) { steps.forEach((s) => s.classList.add('shown')); return; }
+    steps.forEach((s, i) => setTimeout(() => s.classList.add('shown'), i * 240));
+  }
+
   function renderResult(r) {
     const maxAbs = Math.max(...r.top_reasons.map((x) => Math.abs(x.contribution)), 1e-9);
     const verdictClass = r.prediction === 'ATTACK' ? 'verdict-attack' : 'verdict-normal';
@@ -87,8 +144,8 @@
     const check = r.correct
       ? '<span class="demo-ok">✓ Matches ground truth</span>'
       : '<span class="demo-miss">✗ Ground truth: ' + esc(r.actual) + '</span>';
-    const missNote = (!r.correct && r.actual === 'ATTACK')
-      ? '<p class="demo-note">Ambiguous Attack Packet: 31.9% of Edge-IIoTset attack rows share identical feature vectors with Normal packets, capping single-packet recall.</p>'
+    const missNote = (!r.correct)
+      ? '<p class="demo-note">Note: the rare application-layer categories (Web, BruteForce) and the DoS–DDoS overlap are genuinely hard to separate on flow features — they stay difficult for every model, classical baselines included.</p>'
       : '';
 
     const rows = r.top_reasons.map((x) => {
@@ -103,7 +160,7 @@
 
     const fieldsHtml = (r.active_fields && r.active_fields.length)
       ? `<div class="demo-fields-wrap">
-           <div class="demo-reasons-title">Relevant Non-Zero Input Packet Fields</div>
+           <div class="demo-reasons-title">Key input features for this flow</div>
            <div class="demo-chips">${r.active_fields.map((f) => `<span class="feature-chip"><strong>${esc(f.feature)}</strong>: ${esc(f.value)}</span>`).join('')}</div>
          </div>`
       : '';
@@ -123,7 +180,7 @@
       <div class="demo-reasons-title">Live SHAP Feature Attribution (GradientExplainer)</div>
       ${rows}
       ${fieldsHtml}
-      <div class="demo-muted demo-footnote">Held-out Edge-IIoTset packet #${r.sample_id} · Flagged for monitoring (no auto-blocking).</div>`;
+      <div class="demo-muted demo-footnote">Held-out CICIoT2023 flow #${r.sample_id} · Flagged for monitoring (no auto-blocking).</div>`;
     result.classList.add('visible');
   }
 
@@ -132,7 +189,8 @@
     runBtn.disabled = true;
     kindButtons.forEach((b) => (b.disabled = true));
     result.classList.add('visible');
-    result.innerHTML = '<span class="demo-muted">Drawing held-out test sample and running live CNN-GRU + SHAP…</span>';
+    if (journey) journey.innerHTML = '';
+    result.innerHTML = '<span class="demo-muted">Drawing an unseen held-out flow and running the live CNN-GRU + SHAP…</span>';
 
     let failedStage = 1;
     try {
@@ -152,6 +210,7 @@
       });
 
       setExecStep(4);
+      renderJourney(prediction);
       renderResult(prediction);
     } catch (err) {
       setExecStep(failedStage, true);

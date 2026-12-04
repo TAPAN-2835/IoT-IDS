@@ -150,6 +150,11 @@ class DemoModel:
         actual_attack = bool(self.y[sample_id] == 1)
         confidence = prob_attack if predicted_attack else (1.0 - prob_attack)
         pred_cat = self.classes[pred_idx]
+        # per-class scores over the 8 CICIoT2023 classes (Benign + 7 categories), for the "data journey" chart
+        cic_names = [self.cic_label[i] for i in range(len(self.cic_label))]
+        class_probabilities = sorted(
+            [{"class": n, "prob": float(probs[self.classes.index(n)])} for n in cic_names],
+            key=lambda d: -d["prob"])
         vals = self.X[sample_id]                                   # flow features with the largest magnitude
         active_fields = [{"feature": self.feature_names[j], "value": f"{vals[j]:.4g}"}
                          for j in np.argsort(-np.abs(vals))[:10]]
@@ -174,6 +179,8 @@ class DemoModel:
             "top_reasons": reasons,
             "active_fields": active_fields,
             "interpretation": interpretation,
+            "class_probabilities": class_probabilities,
+            "n_features": int(self.X.shape[1]),
         }
 
 
