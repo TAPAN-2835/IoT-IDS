@@ -156,6 +156,7 @@ IoT-IDS/
 
 | Document | Contents |
 |---|---|
+| **[docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md)** | **Complete single-document report:** scope & motivation, datasets, full ML pipeline, the CNN-GRU explained layer-by-layer with a real numerical example (shapes/params in→out), model comparison, pros/cons/limitations, and all results & evaluation. |
 | [docs/PROJECT_JOURNEY.md](docs/PROJECT_JOURNEY.md) | Complete chronological story from initial 100% leaky baselines to `UnifiedCNNGRU`, plus Git contribution history. |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | Datasets, leakage discoveries, preprocessing policies, training, Optuna, OOF distillation, and XAI fidelity protocols. |
 | [docs/RESULTS.md](docs/RESULTS.md) | Full verified tables: leaky vs clean, ablations, ceiling, quantization, CICIoT2023, unified model, and B1–B11. |
