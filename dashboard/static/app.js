@@ -1,6 +1,6 @@
 /**
  * IoT-IDS Dashboard — app.js
- * Drives Overview narrative, Interactive 6-Stage IoT Security Workflow & Guided Tour,
+ * Drives Overview narrative, Interactive 5-Stage IoT Workflow & Guided Tour,
  * Results Explorer (Stage A + Clean Multiclass + Stage B exploratory v1/v2),
  * and Explainability & Audit views using real backend APIs only.
  */
@@ -29,84 +29,75 @@ const COLORS = {
 let LABEL_INFO = {};
 const charts = {};
 
-// ── Interactive 6-Stage Workflow Metadata (Grounded strictly in repo) ────────
+// ── Interactive 5-Stage Workflow Metadata (Clear & Beginner-Friendly) ────────
 const WORKFLOW_STAGES = {
   1: {
-    badge: 'Stage 1 of 6 · Conceptual Source Context',
+    badge: 'Stage 1 of 5 · Traffic Source',
     title: 'IoT Environment',
-    description: 'IoT devices continuously generate network traffic while communicating with other devices and services.',
+    description: 'IoT devices such as smart cameras, sensors, smart meters, and industrial devices continuously generate network traffic as they communicate with services and controllers.',
     facts: [
-      { label: 'Representative Devices', value: 'Smart Sensors, Smart Cameras, Industrial IoT (Modbus/IIoT), Smart Meters' },
-      { label: 'Threats Represented', value: 'Volumetric floods (DDoS/DoS/Mirai), Scanning, Web/Application exploits' },
-      { label: 'Implementation Boundary', value: 'Conceptual IoT context; current demo replays held-out Edge-IIoTset test records' },
+      { label: 'Purpose', value: 'Represents where normal device activity and potential cyberattacks (floods, scans, exploits) originate.' },
+      { label: 'Input', value: 'Ongoing network packets and communications emitted by connected smart devices.' },
+      { label: 'Operation', value: 'Devices exchange sensor readings, commands, and status traffic across the local network.' },
+      { label: 'Output', value: 'Raw network traffic flowing toward the local network gateway.' },
     ],
-    actions: [{ label: 'See Next: Traffic Collection →', nextStage: 2 }],
+    actions: [{ label: 'Next: Network Gateway →', nextStage: 2 }],
   },
   2: {
-    badge: 'Stage 2 of 6 · Monitoring & Capture Stage',
-    title: 'Network Traffic Collection',
-    description: 'Network traffic is collected at the monitoring point and supplied for analysis.',
+    badge: 'Stage 2 of 5 · Gateway & Monitoring Point',
+    title: 'Network Gateway',
+    description: 'A network gateway connects IoT devices to another network (such as a local LAN or the internet), forwards or aggregates traffic, and gives operators a point to observe traffic.',
     facts: [
-      { label: 'Role in Pipeline', value: 'Aggregates incoming packet fields from monitored network links at a central gateway point' },
-      { label: 'Datasets Audited', value: 'Edge-IIoTset (2,219,201 packets) & CICIoT2023 (1.41M deduplicated flows)' },
-      { label: 'Implementation Boundary', value: 'No physical router or live NIC capture is attached; input comes from held-out test splits' },
+      { label: 'Purpose', value: 'Acts as a traffic junction and monitoring point where IoT network traffic can be observed.' },
+      { label: 'Input', value: 'Incoming and outgoing packets sent by connected IoT devices.' },
+      { label: 'Operation', value: 'Forwards or aggregates traffic; it does not itself perform our CNN-GRU prediction in the current prototype.' },
+      { label: 'Output', value: 'Observed packet fields made available to preprocessing (held-out dataset records in our local demo).' },
     ],
-    actions: [{ label: 'See Next: Preprocessing →', nextStage: 3 }],
+    actions: [{ label: 'Next: Feature Extraction →', nextStage: 3 }],
   },
   3: {
-    badge: 'Stage 3 of 6 · Implemented Preprocessing Pipeline',
-    title: 'Feature Extraction & Preprocessing',
-    description: 'Traffic information is transformed into a structured numerical representation compatible with the detection model.',
+    badge: 'Stage 3 of 5 · Feature Preparation',
+    title: 'Feature Extraction and Preprocessing',
+    description: 'Network traffic is converted into clean numerical features using our selected strict_no_mqtt pipeline (51 features) in the exact format expected by the trained model.',
     facts: [
-      { label: 'Feature Policy', value: 'strict_no_mqtt — 51 encoded traffic features (7 packet IDs & all MQTT columns dropped)' },
-      { label: 'Leakage Repair', value: 'Canonicalized numeric tokens ("0" == "0.0") so CSV serialization artifacts cannot leak labels' },
-      { label: 'Scaling Guard', value: 'Train-only StandardScaler + OneHotEncoder locked by SHA-1 fingerprint 7552e1d5005b53a1' },
+      { label: 'Purpose', value: 'Turns raw packet attributes into clean numbers while removing dataset shortcuts ("0"/"0.0" formatting, IDs, MQTT).' },
+      { label: 'Input', value: 'Network packet records from Edge-IIoTset or held-out test traffic.' },
+      { label: 'Operation', value: 'Standardizes numeric values, one-hot encodes protocol categories, and locks the 51-feature schema by fingerprint.' },
+      { label: 'Output', value: 'A 51-feature numerical vector ready for the CNN-GRU model.' },
     ],
     actions: [
       { label: 'Open Explainability & Audit', goTab: 'audit' },
-      { label: 'See Next: CNN-GRU Core →', nextStage: 4 },
+      { label: 'Next: CNN-GRU Model →', nextStage: 4 },
     ],
   },
   4: {
-    badge: 'Stage 4 of 6 · Highlighted Core Detection Engine',
-    title: 'Lightweight CNN-GRU Detection',
-    description: 'CNN learns relevant traffic patterns, while GRU captures sequential relationships represented in the model input. The model classifies traffic as Normal or Attack.',
+    badge: 'Stage 4 of 5 · Our Detection Engine (Centerpiece)',
+    title: 'CNN-GRU Detection Model',
+    description: 'This is where our trained intrusion detection model fits in the pipeline. The FastAPI backend feeds the 51 features into the verified Stage A binary CNN-GRU checkpoint.',
     facts: [
-      { label: 'Active Checkpoint', value: 'F_strict_no_mqtt_binary_best_s42 (79,169 trainable params · 314.9 KB FP32)' },
-      { label: 'Input / Threshold', value: '51 cleaned features -> Conv1d(64) -> GRU(128) -> Dense(32->1) · Threshold 0.59' },
-      { label: 'Relative Footprint', value: 'Lightweight vs exploratory Stage B UnifiedCNNGRU (~791k params) & compact XGBoost (22.6 MB)' },
+      { label: 'Purpose', value: 'Automatically distinguishes Normal IoT traffic from Attack traffic using a lightweight hybrid neural network.' },
+      { label: 'Input', value: '51 cleaned numerical features prepared by Stage 3 preprocessing.' },
+      { label: 'Operation', value: 'CNN extracts local feature patterns; GRU learns sequential relationships across those features (79,169 trainable params, threshold 0.59).' },
+      { label: 'Output', value: 'Calibrated attack probability and binary classification (Normal or Attack).' },
     ],
     actions: [
-      { label: 'Run Live Inference', goTab: 'demo' },
-      { label: 'See Next: Outcomes →', nextStage: 5 },
+      { label: 'Try Live Prediction →', goTab: 'demo' },
+      { label: 'Next: Monitoring & SHAP →', nextStage: 5 },
     ],
   },
   5: {
-    badge: 'Stage 5 of 6 · Binary Verdict Branches',
-    title: 'Detection Outcome (Normal vs. Attack)',
-    description: 'Evaluates calibrated attack probability against validation threshold 0.59 and routes verdicts cleanly into Normal Traffic or Attack Detected flags.',
+    badge: 'Stage 5 of 5 · Verdict & Explanations',
+    title: 'Monitoring and Explainability',
+    description: 'The FastAPI backend returns the classification verdict, probability scores, measured CPU latency, and SHAP explanations so operators understand why a packet was flagged.',
     facts: [
-      { label: 'NORMAL (Green)', value: 'Traffic classified as normal by the detection model (Edge FPR: 0.71%)' },
-      { label: 'ATTACK (Red)', value: 'Traffic classified as suspicious and flagged for further investigation (no automatic firewall blocking)' },
-      { label: 'Measured Ceiling', value: 'Macro-F1 0.8584 on clean single-packet test data (31.9% ambiguous application-layer packets)' },
+      { label: 'Purpose', value: 'Makes predictions understandable and actionable for human security monitoring (no automatic firewall blocking).' },
+      { label: 'Input', value: 'Model probability score, classification threshold (0.59), and per-packet SHAP feature attributions.' },
+      { label: 'Operation', value: 'Formats prediction confidence, CPU inference time, and top contributing input features.' },
+      { label: 'Output', value: 'Normal / Attack verdict, confidence, attack probability, latency, and SHAP bar chart in Live Demo.' },
     ],
     actions: [
-      { label: 'Test Both Outcomes Live', goTab: 'demo' },
-      { label: 'See Next: Monitoring & SHAP →', nextStage: 6 },
-    ],
-  },
-  6: {
-    badge: 'Stage 6 of 6 · Operator Visibility & XAI',
-    title: 'Monitoring & Explainability Dashboard',
-    description: 'Operators can inspect the prediction and supporting feature contributions through the dashboard.',
-    facts: [
-      { label: 'Live Outputs Shown', value: 'Verdict (NORMAL / ATTACK), confidence %, CPU inference latency, & top non-zero fields' },
-      { label: 'SHAP Attribution', value: 'Live GradientExplainer reasons proven via retraining ablation (-0.2535 F1 drop vs 0.0001 random)' },
-      { label: 'Where to Explore', value: 'Use Live Demo for real packets or Results Explorer for historical benchmarks' },
-    ],
-    actions: [
-      { label: 'Launch Live Demo →', goTab: 'demo' },
-      { label: 'Explore Results →', goTab: 'explorer' },
+      { label: 'Try Live Demo →', goTab: 'demo' },
+      { label: 'View Results Explorer →', goTab: 'explorer' },
     ],
   },
 };
@@ -178,7 +169,7 @@ function activateSubtab(name) {
 }
 
 function selectWorkflowStage(stageNum) {
-  const num = Math.min(6, Math.max(1, Number(stageNum) || 1));
+  const num = Math.min(5, Math.max(1, Number(stageNum) || 1));
   activeWorkflowStage = num;
   const spec = WORKFLOW_STAGES[num];
 
@@ -189,10 +180,10 @@ function selectWorkflowStage(stageNum) {
   });
 
   if (tourActive) {
-    document.getElementById('tour-step-label').textContent = `Guided Tour · Stage ${num} of 6`;
+    document.getElementById('tour-step-label').textContent = `Guided Tour · Stage ${num} of 5`;
     document.getElementById('tour-step-title').textContent = spec.title;
     document.getElementById('tour-prev').disabled = num <= 1;
-    document.getElementById('tour-next').textContent = num >= 6 ? 'Finish Tour' : 'Next Stage →';
+    document.getElementById('tour-next').textContent = num >= 5 ? 'Finish Tour' : 'Next →';
   }
 
   const inspector = document.getElementById('wf-inspector');
@@ -253,7 +244,7 @@ function setupWorkflowAndTour() {
   });
   prevBtn?.addEventListener('click', () => selectWorkflowStage(activeWorkflowStage - 1));
   nextBtn?.addEventListener('click', () => {
-    if (activeWorkflowStage >= 6) stopTour();
+    if (activeWorkflowStage >= 5) stopTour();
     else selectWorkflowStage(activeWorkflowStage + 1);
   });
   exitBtn?.addEventListener('click', stopTour);
