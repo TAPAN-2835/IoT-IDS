@@ -18,12 +18,12 @@ const API = {
 };
 
 const COLORS = {
-  cyan:    '#22d3ee',
-  green:   '#10b981',
-  amber:   '#f59e0b',
-  red:     '#ef4444',
-  purple:  '#a78bfa',
-  textSec: '#94a3b8',
+  cyan:    '#c84b31',
+  green:   '#15803d',
+  amber:   '#b45309',
+  red:     '#dc2626',
+  purple:  '#6d28d9',
+  textSec: '#5e544d',
 };
 
 let LABEL_INFO = {};
@@ -32,53 +32,57 @@ const charts = {};
 // ── Interactive 5-Stage Workflow Metadata (Clear & Beginner-Friendly) ────────
 const WORKFLOW_STAGES = {
   1: {
-    badge: 'Stage 1 of 5 · Traffic Source',
+    badge: 'Stage 1 of 5 · IoT Network Side',
     title: 'IoT Environment',
     description: 'IoT devices such as smart cameras, sensors, smart meters, and industrial devices continuously generate network traffic as they communicate with services and controllers.',
     facts: [
+      { label: 'Runs On', value: 'IoT Devices (smart cameras, sensors, meters, IIoT nodes) — no IDS model runs on these devices.' },
       { label: 'Purpose', value: 'Represents where normal device activity and potential cyberattacks (floods, scans, exploits) originate.' },
-      { label: 'Input', value: 'Ongoing network packets and communications emitted by connected smart devices.' },
-      { label: 'Operation', value: 'Devices exchange sensor readings, commands, and status traffic across the local network.' },
-      { label: 'Output', value: 'Raw network traffic flowing toward the local network gateway.' },
+      { label: 'Input', value: 'Device sensor/control payloads and network communications.' },
+      { label: 'Operation', value: 'Devices transmit traffic toward the local network router/gateway.' },
+      { label: 'Output', value: 'Raw network packets flowing to Stage 2 (Network Gateway).' },
     ],
     actions: [{ label: 'Next: Network Gateway →', nextStage: 2 }],
   },
   2: {
-    badge: 'Stage 2 of 5 · Gateway & Monitoring Point',
+    badge: 'Stage 2 of 5 · IoT Network Side',
     title: 'Network Gateway',
-    description: 'A network gateway connects IoT devices to another network (such as a local LAN or the internet), forwards or aggregates traffic, and gives operators a point to observe traffic.',
+    description: 'A network gateway connects IoT devices to another network, forwards or aggregates traffic, and gives operators a point where packets can be observed.',
     facts: [
-      { label: 'Purpose', value: 'Acts as a traffic junction and monitoring point where IoT network traffic can be observed.' },
+      { label: 'Runs On', value: 'Router / Network Gateway (traffic forwarding & mirroring point only — does NOT run CNN-GRU).' },
+      { label: 'Purpose', value: 'Acts as the network junction where IoT traffic is aggregated and forwarded/captured.' },
       { label: 'Input', value: 'Incoming and outgoing packets sent by connected IoT devices.' },
-      { label: 'Operation', value: 'Forwards or aggregates traffic; it does not itself perform our CNN-GRU prediction in the current prototype.' },
-      { label: 'Output', value: 'Observed packet fields made available to preprocessing (held-out dataset records in our local demo).' },
+      { label: 'Operation', value: 'Forwards or mirrors packets to the IDS host machine (replayed from held-out Edge-IIoTset in our demo).' },
+      { label: 'Output', value: 'Observed packet fields sent into Stage 3 on our IDS host.' },
     ],
     actions: [{ label: 'Next: Feature Extraction →', nextStage: 3 }],
   },
   3: {
-    badge: 'Stage 3 of 5 · Feature Preparation',
+    badge: 'Stage 3 of 5 · Inside Our IDS Host Machine',
     title: 'Feature Extraction and Preprocessing',
-    description: 'Network traffic is converted into clean numerical features using our selected strict_no_mqtt pipeline (51 features) in the exact format expected by the trained model.',
+    description: 'Runs on the same IDS host computer right before the CNN-GRU model: transforms packets into 51 clean numerical features (strict_no_mqtt pipeline).',
     facts: [
-      { label: 'Purpose', value: 'Turns raw packet attributes into clean numbers while removing dataset shortcuts ("0"/"0.0" formatting, IDs, MQTT).' },
-      { label: 'Input', value: 'Network packet records from Edge-IIoTset or held-out test traffic.' },
-      { label: 'Operation', value: 'Standardizes numeric values, one-hot encodes protocol categories, and locks the 51-feature schema by fingerprint.' },
-      { label: 'Output', value: 'A 51-feature numerical vector ready for the CNN-GRU model.' },
+      { label: 'Runs On', value: 'IDS Host Machine — Python / FastAPI backend on this PC right now (Raspberry Pi / Edge Server / Central Server in deployment), NOT on sensors.' },
+      { label: 'Purpose', value: 'Converts raw packet fields into the exact 51 numerical inputs required by CNN-GRU while removing dataset shortcuts ("0"/"0.0", IDs, MQTT).' },
+      { label: 'Input', value: 'Packet records passed from the monitored network / test split.' },
+      { label: 'Operation', value: 'Standardizes numeric columns, one-hot encodes categories, and checks the 51-feature schema fingerprint.' },
+      { label: 'Output', value: 'A 51-feature scaled numerical vector passed directly to Stage 4 (CNN-GRU).' },
     ],
     actions: [
-      { label: 'Open Explainability & Audit', goTab: 'audit' },
+      { label: 'See Methodology & Proof', goTab: 'about' },
       { label: 'Next: CNN-GRU Model →', nextStage: 4 },
     ],
   },
   4: {
-    badge: 'Stage 4 of 5 · Our Detection Engine (Centerpiece)',
+    badge: 'Stage 4 of 5 · Inside Our IDS Host Machine (Our Model)',
     title: 'CNN-GRU Detection Model',
-    description: 'This is where our trained intrusion detection model fits in the pipeline. The FastAPI backend feeds the 51 features into the verified Stage A binary CNN-GRU checkpoint.',
+    description: 'This is where our trained intrusion detection model fits. Running on the same FastAPI IDS host, it takes the 51 preprocessed features and classifies traffic as Normal or Attack.',
     facts: [
-      { label: 'Purpose', value: 'Automatically distinguishes Normal IoT traffic from Attack traffic using a lightweight hybrid neural network.' },
+      { label: 'Runs On', value: 'Same IDS Host Machine — PyTorch checkpoint loaded by FastAPI on this PC now (or Raspberry Pi / Server in deployment).' },
+      { label: 'Purpose', value: 'Automatically separates Normal IoT traffic from Attack traffic with high speed and small footprint.' },
       { label: 'Input', value: '51 cleaned numerical features prepared by Stage 3 preprocessing.' },
-      { label: 'Operation', value: 'CNN extracts local feature patterns; GRU learns sequential relationships across those features (79,169 trainable params, threshold 0.59).' },
-      { label: 'Output', value: 'Calibrated attack probability and binary classification (Normal or Attack).' },
+      { label: 'Operation', value: 'CNN extracts local feature patterns; GRU learns sequential links across them (79,169 trainable params, threshold 0.59).' },
+      { label: 'Output', value: 'Attack probability and Normal / Attack classification passed to Stage 5.' },
     ],
     actions: [
       { label: 'Try Live Prediction →', goTab: 'demo' },
@@ -86,14 +90,15 @@ const WORKFLOW_STAGES = {
     ],
   },
   5: {
-    badge: 'Stage 5 of 5 · Verdict & Explanations',
+    badge: 'Stage 5 of 5 · Operator Browser Screen',
     title: 'Monitoring and Explainability',
-    description: 'The FastAPI backend returns the classification verdict, probability scores, measured CPU latency, and SHAP explanations so operators understand why a packet was flagged.',
+    description: 'Results returned by the FastAPI IDS host are shown in your browser so operators see the verdict, confidence, latency, and SHAP explanations.',
     facts: [
-      { label: 'Purpose', value: 'Makes predictions understandable and actionable for human security monitoring (no automatic firewall blocking).' },
-      { label: 'Input', value: 'Model probability score, classification threshold (0.59), and per-packet SHAP feature attributions.' },
-      { label: 'Operation', value: 'Formats prediction confidence, CPU inference time, and top contributing input features.' },
-      { label: 'Output', value: 'Normal / Attack verdict, confidence, attack probability, latency, and SHAP bar chart in Live Demo.' },
+      { label: 'Runs On', value: 'Operator Web Browser (receives JSON prediction + SHAP values from the FastAPI IDS host).' },
+      { label: 'Purpose', value: 'Helps operators verify alerts quickly (monitoring & explanation only — does not automatically block attacks).' },
+      { label: 'Input', value: 'Normal/Attack decision, probability score, latency timing, and SHAP attributions.' },
+      { label: 'Operation', value: 'Renders confidence score, attack probability vs 0.59 threshold, and top feature bar chart.' },
+      { label: 'Output', value: 'Interactive verdict and explainability report inside Live Demo.' },
     ],
     actions: [
       { label: 'Try Live Demo →', goTab: 'demo' },
@@ -152,6 +157,10 @@ function activateTab(tabName, options = {}) {
   if (options.highlightWorkflow) {
     document.querySelector('[data-go-workflow]')?.classList.add('active');
     const sec = document.getElementById('workflow-section');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (options.highlightTwin) {
+    document.querySelector('[data-go-twin]')?.classList.add('active');
+    const sec = document.getElementById('digital-twin-section');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else {
     document.querySelector(`.nav-tab[data-tab="${tabName}"]`)?.classList.add('active');
@@ -262,6 +271,9 @@ function setupNavigation() {
   document.querySelectorAll('[data-go-workflow]').forEach((el) => {
     el.addEventListener('click', () => activateTab('overview', { highlightWorkflow: true }));
   });
+  document.querySelectorAll('[data-go-twin]').forEach((el) => {
+    el.addEventListener('click', () => activateTab('overview', { highlightTwin: true }));
+  });
   document.querySelectorAll('[data-subtab]').forEach((btn) => {
     btn.addEventListener('click', () => activateSubtab(btn.dataset.subtab));
   });
@@ -277,8 +289,7 @@ function setupNavigation() {
   if (h === 'predict-demo' || h === 'predict' || h === 'demo') activateTab('demo');
   else if (h === 'workflow' || h === 'workflow-section') activateTab('overview', { highlightWorkflow: true });
   else if (h === 'results' || h === 'explorer' || h === 'experiments') activateTab('explorer');
-  else if (h === 'audit' || h === 'explainability' || h === 'dataset') activateTab('audit');
-  else if (h === 'about' || h === 'methodology') activateTab('about');
+  else if (h === 'about' || h === 'methodology' || h === 'audit' || h === 'explainability' || h === 'dataset') activateTab('about');
 }
 
 window.addEventListener('scroll', () => {
@@ -470,12 +481,12 @@ function renderFeatureImportanceChart(features) {
   const values = features.map((f) => parseFloat(f.importance) || 0);
   charts.fi = new Chart(document.getElementById('fi-chart').getContext('2d'), {
     type: 'bar',
-    data: { labels, datasets: [{ label: 'Importance', data: values, backgroundColor: 'rgba(34,211,238,0.65)', borderRadius: 4 }] },
+    data: { labels, datasets: [{ label: 'Importance', data: values, backgroundColor: 'rgba(200, 75, 49, 0.80)', borderRadius: 4 }] },
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        x: { ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(44, 36, 32, 0.08)' } },
         y: { ticks: { color: COLORS.textSec, font: { size: 10 }, autoSkip: false }, grid: { display: false } },
       },
     },
@@ -492,7 +503,7 @@ function renderPerClassChart(classRows, expId) {
       labels,
       datasets: [{
         label: 'F1 Score', data: f1Vals,
-        backgroundColor: f1Vals.map((v) => f1Color(v) + 'BB'),
+        backgroundColor: f1Vals.map((v) => f1Color(v) + 'CC'),
         borderColor: f1Vals.map((v) => f1Color(v)), borderWidth: 1, borderRadius: 4,
       }],
     },
@@ -500,7 +511,7 @@ function renderPerClassChart(classRows, expId) {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { min: 0, max: 1, ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        x: { min: 0, max: 1, ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(44, 36, 32, 0.08)' } },
         y: { ticks: { color: COLORS.textSec, font: { size: 10 }, autoSkip: false }, grid: { display: false } },
       },
     },
@@ -516,16 +527,16 @@ function renderComparisonChart(experiments) {
     data: {
       labels: completed.map((e) => e.experiment_id.split('_').slice(0, 3).join('_')),
       datasets: [
-        { label: 'Accuracy (%)', data: completed.map((e) => (e.accuracy || 0) * 100), backgroundColor: 'rgba(34,211,238,0.6)', borderColor: COLORS.cyan, borderWidth: 1, borderRadius: 4 },
-        { label: 'Macro-F1 (%)', data: completed.map((e) => (e.macro_f1 || 0) * 100), backgroundColor: 'rgba(16,185,129,0.55)', borderColor: COLORS.green, borderWidth: 1, borderRadius: 4 },
+        { label: 'Accuracy (%)', data: completed.map((e) => (e.accuracy || 0) * 100), backgroundColor: 'rgba(200, 75, 49, 0.78)', borderColor: COLORS.cyan, borderWidth: 1, borderRadius: 4 },
+        { label: 'Macro-F1 (%)', data: completed.map((e) => (e.macro_f1 || 0) * 100), backgroundColor: 'rgba(44, 36, 32, 0.72)', borderColor: '#2c2420', borderWidth: 1, borderRadius: 4 },
       ],
     },
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { labels: { color: COLORS.textSec } } },
       scales: {
-        x: { ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { min: 0, max: 100, ticks: { color: COLORS.textSec, callback: (v) => v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+        x: { ticks: { color: COLORS.textSec, font: { size: 10 } }, grid: { color: 'rgba(44, 36, 32, 0.08)' } },
+        y: { min: 0, max: 100, ticks: { color: COLORS.textSec, callback: (v) => v + '%' }, grid: { color: 'rgba(44, 36, 32, 0.09)' } },
       },
     },
   });
@@ -550,7 +561,7 @@ async function renderAttackSection(expId = 'S03_xgb_multiclass_strict') {
       labels,
       datasets: [{
         label: 'F1 Score', data: f1Vals,
-        backgroundColor: f1Vals.map((v) => f1Color(v) + 'BB'),
+        backgroundColor: f1Vals.map((v) => f1Color(v) + 'CC'),
         borderColor: f1Vals.map((v) => f1Color(v)), borderWidth: 1, borderRadius: 4,
       }],
     },
@@ -558,7 +569,7 @@ async function renderAttackSection(expId = 'S03_xgb_multiclass_strict') {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { min: 0, max: 1, ticks: { color: COLORS.textSec }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        x: { min: 0, max: 1, ticks: { color: COLORS.textSec }, grid: { color: 'rgba(44, 36, 32, 0.08)' } },
         y: { ticks: { color: COLORS.textSec, font: { size: 11 }, autoSkip: false }, grid: { display: false } },
       },
     },
@@ -634,70 +645,35 @@ function renderParetoAndFigures(explorer) {
   }
 }
 
-function renderAuditAndFidelity(auditData, explorer) {
-  const grid = document.getElementById('audit-grid');
-  if (grid && auditData) {
-    const cards = [];
-    if (auditData.dataset_summary) {
-      const s = auditData.dataset_summary;
-      cards.push(`
-        <div class="audit-card">
-          <div class="audit-card-title">Edge-IIoTset Dataset Summary</div>
-          <div class="audit-stat-row"><span class="audit-stat-key">File</span><span class="audit-stat-val">${s.filename}</span></div>
-          <div class="audit-stat-row"><span class="audit-stat-key">Rows</span><span class="audit-stat-val">${parseInt(s.num_rows, 10).toLocaleString()}</span></div>
-          <div class="audit-stat-row"><span class="audit-stat-key">Raw Columns</span><span class="audit-stat-val">${s.num_columns}</span></div>
-          <div class="audit-stat-row"><span class="audit-stat-key">Size</span><span class="audit-stat-val">${((s.file_size_bytes || 0) / 1e9).toFixed(2)} GB</span></div>
-        </div>`);
-    }
-    cards.push(`
-      <div class="audit-card">
-        <div class="audit-card-title">Strict Preprocessing Policy</div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Operational Kept / Dropped</span><span class="audit-stat-val">${auditData.retained_features?.length ?? 0} / ${auditData.leakage_candidates?.length ?? 0}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Final strict_no_mqtt</span><span class="audit-stat-val">51 encoded features</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Empty Token Fix</span><span class="audit-stat-val">"0" == "0.0" canonicalized</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">CICIoT2023 Policy</span><span class="audit-stat-val">36 strict features (87,418 dupes removed)</span></div>
-      </div>`);
-    if (auditData.leakage_candidates?.length) {
-      cards.push(`
-        <div class="audit-card">
-          <div class="audit-card-title">Leakage Features Removed</div>
-          <ul class="leakage-list">${auditData.leakage_candidates.slice(0, 12).map((l) => `<li class="leakage-item">${l.trim()}</li>`).join('')}</ul>
-        </div>`);
-    }
-    cards.push(`
-      <div class="audit-card">
-        <div class="audit-card-title">Binary &amp; Multiclass Label Mappings</div>
-        <div class="audit-stat-row"><span class="audit-stat-key">0 (Live Demo)</span><span class="audit-stat-val">Normal</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">1 (Live Demo)</span><span class="audit-stat-val">Attack</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Edge Multiclass</span><span class="audit-stat-val">15 Attack_type classes</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">CICIoT2023</span><span class="audit-stat-val">8 Categories</span></div>
-      </div>`);
-    grid.innerHTML = cards.join('');
-  }
-
-  const fgrid = document.getElementById('fidelity-grid');
+function renderAboutEvidence(auditData, explorer) {
+  const grid = document.getElementById('about-evidence-grid');
+  if (!grid) return;
   const fid = explorer?.stage_a?.fidelity_methods;
   const lime = explorer?.stage_a?.lime_vs_shap;
   const ceil = explorer?.stage_a?.detection_ceiling?.['Edge-IIoTset (strict, no MQTT)'];
   const claims = explorer?.stage_a?.claims_check;
-  if (fgrid && fid) {
-    fgrid.innerHTML = `
-      <div class="audit-card">
-        <div class="audit-card-title">Retraining XAI Fidelity (Macro-F1 Drop)</div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Permutation Top-5 Drop</span><span class="audit-stat-val">${fmt(fid.explainers?.permutation?.drop, 4)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">SHAP Top-5 Drop</span><span class="audit-stat-val">${fmt(fid.explainers?.shap?.drop, 4)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">XGBoost Gain Top-5 Drop</span><span class="audit-stat-val">${fmt(fid.explainers?.xgb_gain?.drop, 4)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">LIME Global Top-5 Drop</span><span class="audit-stat-val">${fmt(lime?.fidelity_retrain?.lime_drop, 4)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">20 Random 5-Feature Draws</span><span class="audit-stat-val">${fmt(fid.random?.drop_mean, 4)} ± ${fmt(fid.random?.drop_sd, 4)}</span></div>
-      </div>
-      <div class="audit-card">
-        <div class="audit-card-title">Ceiling &amp; Claims Verification</div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Distinct Train Patterns</span><span class="audit-stat-val">${(ceil?.distinct_train_patterns || 0).toLocaleString()}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Hidden Attack Packets</span><span class="audit-stat-val">${fmtPct(ceil?.attacks_with_mostly_normal_pattern, 2)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Oracle Lookup Ceiling</span><span class="audit-stat-val">${fmtPct(ceil?.lookup_detection_rate_on_seen, 2)}</span></div>
-        <div class="audit-stat-row"><span class="audit-stat-key">Automated Claims Check</span><span class="audit-stat-val">${claims?.summary?.PASS ?? 0} PASS / ${claims?.summary?.FAIL ?? 0} FAIL</span></div>
-      </div>`;
-  }
+  const rawLeak = auditData?.leakage_candidates || [];
+  const leakCount = rawLeak.filter((l) => l.trim().startsWith('- ')).length || 15;
+
+  grid.innerHTML = `
+    <div class="audit-card">
+      <div class="audit-card-title">Why Recall Stops at ~0.858 (Data Audit Proof)</div>
+      <p class="about-p mb-sm">After stripping ${leakCount} packet identifiers/timestamps and fixing the "0" vs "0.0" formatting shortcut, many routine and attack packets look identical—setting a hard physical ceiling.</p>
+      <div class="audit-stat-row"><span class="audit-stat-key">Cleaned Leakage Columns Dropped</span><span class="audit-stat-val">${leakCount} IDs/timestamps + MQTT</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">Distinct Train Feature Patterns</span><span class="audit-stat-val">${(ceil?.distinct_train_patterns || 0).toLocaleString()}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">Ambiguous Attack Packets</span><span class="audit-stat-val">${fmtPct(ceil?.attacks_with_mostly_normal_pattern, 2)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">Oracle Lookup Upper Bound</span><span class="audit-stat-val">${fmtPct(ceil?.lookup_detection_rate_on_seen, 2)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">Automated Paper Claim Checks</span><span class="audit-stat-val">${claims?.summary?.PASS ?? 0} PASS / ${claims?.summary?.FAIL ?? 0} FAIL</span></div>
+    </div>
+    <div class="audit-card">
+      <div class="audit-card-title">How We Prove SHAP Isn't Guessing (Retraining XAI Proof)</div>
+      <p class="about-p mb-sm">Dropping top-ranked features and retraining from scratch must hurt accuracy if an explainer is faithful; dropping 5 random features causes nearly zero change.</p>
+      <div class="audit-stat-row"><span class="audit-stat-key">SHAP Top-5 Removed (Macro-F1 Drop)</span><span class="audit-stat-val">${fmt(fid?.explainers?.shap?.drop, 4)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">Permutation Top-5 Drop</span><span class="audit-stat-val">${fmt(fid?.explainers?.permutation?.drop, 4)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">XGBoost Gain Top-5 Drop</span><span class="audit-stat-val">${fmt(fid?.explainers?.xgb_gain?.drop, 4)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">LIME Global Top-5 Drop</span><span class="audit-stat-val">${fmt(lime?.fidelity_retrain?.lime_drop, 4)}</span></div>
+      <div class="audit-stat-row"><span class="audit-stat-key">20 Random 5-Feature Draws</span><span class="audit-stat-val">${fmt(fid?.random?.drop_mean, 4)} ± ${fmt(fid?.random?.drop_sd, 4)}</span></div>
+    </div>`;
 }
 
 function openModal(src) {
@@ -734,7 +710,7 @@ async function init() {
   document.getElementById('mc-selector')?.addEventListener('change', (e) => renderAttackSection(e.target.value));
   renderStageB(explorerData?.stage_b);
   renderParetoAndFigures(explorerData);
-  renderAuditAndFidelity(auditData, explorerData);
+  renderAboutEvidence(auditData, explorerData);
 }
 
 document.addEventListener('DOMContentLoaded', init);

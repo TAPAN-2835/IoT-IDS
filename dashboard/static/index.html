@@ -8,7 +8,7 @@
   <meta name="description"
     content="Enterprise-grade cybersecurity dashboard for Explainable, Lightweight Hybrid CNN-GRU Intrusion Detection System for IoT Networks." />
   <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c84b31' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
   <script src="/static/vendor/chart.umd.min.js"></script>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
@@ -37,12 +37,11 @@
 
       <ul class="nav-links" id="nav-links">
         <li><button class="nav-tab active" data-tab="overview">Overview</button></li>
+        <li><button class="nav-tab" data-go-twin="true">3D Digital Twin</button></li>
         <li><button class="nav-tab" data-go-workflow="true">IoT Workflow</button></li>
         <li><button class="nav-tab" data-tab="demo">Live Demo</button></li>
         <li><button class="nav-tab" data-tab="explorer">Results Explorer</button></li>
-        <li><button class="nav-tab" data-tab="audit">Explainability &amp; Audit</button></li>
         <li><button class="nav-tab" data-tab="about">Methodology</button></li>
-        <li><a href="/pipeline" class="nav-tab nav-link-anchor">Pipeline</a></li>
       </ul>
 
       <div class="nav-right">
@@ -59,25 +58,212 @@
        ═══════════════════════════════════════════════════════════════════════ -->
   <div id="view-overview" class="view-pane active">
 
-    <!-- 1. Clean Hero Section -->
-    <header id="hero" class="hero-compact hero-clean">
-      <div class="container hero-single">
-        <h1 class="hero-title-pro">
-          Explainable, Lightweight Hybrid <span class="accent-cyan">CNN-GRU</span><br />
-          Intrusion Detection System for IoT Networks
-        </h1>
-        <p class="hero-subtitle-pro">
-          IoT devices continuously exchange network traffic where cyberattacks can blend into normal activity.
-          This system inspects traffic features with a lightweight CNN-GRU model to classify packets as
-          <strong>Normal</strong> or <strong>Attack</strong> and explains every decision with SHAP.
-        </p>
-        <div class="hero-actions-left">
-          <button class="btn-primary" data-go-workflow="true">Explore How It Works</button>
-          <button class="btn-secondary" data-go="demo">Try Live Demo</button>
-          <button class="btn-ghost" data-go="explorer">View Benchmark Results</button>
+    <!-- 1. Editorial Clean Hero Section -->
+    <header id="hero" class="hero-editorial">
+      <div class="container">
+        <div class="hero-editorial-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title-pro hero-title-editorial">
+              Explainable, Lightweight Hybrid <span class="accent-cyan">CNN-GRU</span> Intrusion Detection System for IoT Networks
+            </h1>
+            <p class="hero-subtitle-pro">
+              An audited intrusion detection system blending deep learning with SHAP explainability—eliminating hidden dataset shortcuts and explaining every packet prediction clearly.
+            </p>
+            <div class="hero-actions-left">
+              <button class="btn-primary btn-pill" data-go-workflow="true">Explore How It Works &rarr;</button>
+              <button class="btn-secondary btn-pill" data-go="demo">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                View Demo
+              </button>
+              <button class="btn-ghost btn-pill" data-go="explorer">Results Explorer</button>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 380 300" width="100%" height="100%" class="hero-geo-svg">
+              <defs>
+                <linearGradient id="ed-terra" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#e9b29d" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#c84b31" stop-opacity="0.92" />
+                </linearGradient>
+                <linearGradient id="ed-espresso" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7c5649" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#2c2420" stop-opacity="0.88" />
+                </linearGradient>
+                <linearGradient id="ed-cream" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f5e8da" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#e6d3c3" stop-opacity="0.7" />
+                </linearGradient>
+              </defs>
+              <!-- Soft outer geometric rotated squares -->
+              <rect x="115" y="18" width="168" height="168" rx="22" transform="rotate(42 199 102)" fill="#f3e6dd" stroke="#e2cfc2" stroke-width="1.2" />
+              <rect x="65" y="128" width="110" height="110" rx="16" transform="rotate(42 120 183)" fill="#f7efe8" stroke="#e6d8cc" stroke-width="1" />
+              <!-- Terracotta top-right crystal plane -->
+              <rect x="160" y="34" width="128" height="128" rx="18" transform="rotate(42 224 98)" fill="url(#ed-terra)" />
+              <!-- Warm cream lower crystal plane -->
+              <rect x="166" y="124" width="112" height="112" rx="18" transform="rotate(42 222 180)" fill="url(#ed-cream)" />
+              <!-- Espresso dark accent fold -->
+              <polygon points="150,152 214,122 252,166 196,198" fill="url(#ed-espresso)" opacity="0.85" />
+              <!-- Architectural grid hairlines & nodes -->
+              <line x1="78" y1="92" x2="298" y2="92" stroke="#c84b31" stroke-opacity="0.18" stroke-width="1" />
+              <line x1="220" y1="22" x2="220" y2="262" stroke="#2c2420" stroke-opacity="0.14" stroke-width="1" />
+              <circle cx="152" cy="92" r="2.5" fill="#c84b31" opacity="0.55" />
+              <circle cx="294" cy="144" r="3" fill="#2c2420" opacity="0.35" />
+              <circle cx="104" cy="176" r="2" fill="#c84b31" opacity="0.45" />
+              <!-- Center Solid Shield Emblem -->
+              <g transform="translate(182, 108)">
+                <rect x="-12" y="-12" width="76" height="76" rx="18" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" />
+                <path d="M26 2L6 10.5V25.5C6 39 14.6 51.4 26 55C37.4 51.4 46 39 46 25.5V10.5L26 2Z" fill="#2c2420" />
+                <path d="M18.5 28.5L23.5 33.5L34 22.5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3 Compact Feature Highlight Strip -->
+        <div class="hero-feature-strip">
+          <div class="hero-mini-pill">
+            <span class="hero-mini-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <div>
+              <strong>Explainable AI</strong>
+              <span>SHAP attribution for every prediction</span>
+            </div>
+          </div>
+          <div class="hero-mini-pill">
+            <span class="hero-mini-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </span>
+            <div>
+              <strong>Hybrid Model</strong>
+              <span>CNN + GRU architecture (79,169 params)</span>
+            </div>
+          </div>
+          <div class="hero-mini-pill">
+            <span class="hero-mini-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </span>
+            <div>
+              <strong>Verified Stage A</strong>
+              <span>51 cleaned features · Live backend inference</span>
+            </div>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- 1B. INTERACTIVE 3D IOT SECURITY DIGITAL TWIN -->
+    <section id="digital-twin-section" class="section section-tight">
+      <div class="container">
+        <div class="workflow-header-bar">
+          <div>
+            <span class="section-kicker">INTERACTIVE 3D IOT DIGITAL TWIN</span>
+            <h2 class="section-title">Explore the IoT Network &amp; Detection Flow</h2>
+            <p class="section-sub">Inspect each device and stage in 3D, compare traffic with vs. without our CNN-GRU IDS, or run a live prediction against the trained backend model.</p>
+          </div>
+          <div class="dt-top-actions">
+            <button type="button" class="btn-primary btn-sm" id="dt-start-pres">Start Presentation</button>
+            <button type="button" class="btn-ghost btn-sm" id="dt-toggle-renderer">Switch to 2.5D Schematic</button>
+            <button type="button" class="btn-ghost btn-sm" id="dt-reset-cam">Reset 3D View</button>
+          </div>
+        </div>
+
+        <!-- Mode Toggle + Scope Disclaimer -->
+        <div class="dt-toolbar">
+          <div class="dt-mode-toggle" role="group" aria-label="IDS Comparison Mode">
+            <button type="button" class="dt-mode-btn" data-dt-mode="without" aria-pressed="false">WITHOUT IDS</button>
+            <button type="button" class="dt-mode-btn active" data-dt-mode="with" aria-pressed="true">WITH CNN-GRU IDS</button>
+          </div>
+          <div class="dt-sim-disclaimer">
+            <span>Educational Architecture Visualization</span> · Illustrative network simulation (not connected to live routers/hardware). Inference below calls real <code>/api/predict</code>.
+          </div>
+        </div>
+
+        <div class="dt-mode-banner is-with" id="dt-mode-note" aria-live="polite"></div>
+
+        <!-- Guided Presentation Bar -->
+        <div class="dt-pres-bar" id="dt-pres-bar" style="display:none;" aria-live="polite">
+          <div class="dt-pres-info">
+            <span class="dt-pres-step" id="dt-pres-step">Stage 1 of 6</span>
+            <strong id="dt-pres-title">IoT Devices Generating Traffic</strong>
+            <p id="dt-pres-caption"></p>
+          </div>
+          <div class="dt-pres-actions">
+            <button type="button" id="dt-pres-prev">Previous</button>
+            <button type="button" class="dt-pres-primary" id="dt-pres-pause">Pause</button>
+            <button type="button" id="dt-pres-next">Next</button>
+            <button type="button" id="dt-pres-exit">Exit</button>
+          </div>
+        </div>
+
+        <!-- 3D Viewport + Side Inspector -->
+        <div class="dt-layout mt-sm">
+          <div class="dt-stage-panel">
+            <div class="dt-controls-bar" aria-label="Camera Controls">
+              <div class="dt-presets" role="group" aria-label="Camera Presets">
+                <button type="button" class="dt-preset-btn active" data-dt-preset="full">Full Network View</button>
+                <button type="button" class="dt-preset-btn" data-dt-preset="devices">IoT Devices</button>
+                <button type="button" class="dt-preset-btn" data-dt-preset="gateway">Gateway</button>
+                <button type="button" class="dt-preset-btn" data-dt-preset="model">CNN-GRU Model</button>
+                <button type="button" class="dt-preset-btn" data-dt-preset="outputs">Detection Outputs</button>
+              </div>
+              <div class="dt-zoom-group" role="group" aria-label="Zoom Controls">
+                <button type="button" class="dt-zoom-btn" id="dt-zoom-out" title="Zoom out">Zoom &minus;</button>
+                <button type="button" class="dt-zoom-btn" id="dt-zoom-in" title="Zoom in">Zoom +</button>
+                <button type="button" class="dt-zoom-btn" id="dt-reset-cam-mini" title="Reset camera">Reset</button>
+              </div>
+            </div>
+            <div class="dt-viewport-box" id="dt-viewport-box">
+              <div class="dt-canvas-wrap" id="dt-canvas-wrap" aria-label="Interactive 3D IoT Network Scene (drag to orbit, scroll or use zoom buttons, click objects to inspect)"></div>
+              <div class="dt-labels-layer" id="dt-labels-layer" aria-hidden="true"></div>
+            </div>
+            <div class="dt-fallback-wrap" id="dt-fallback-wrap" style="display:none;"></div>
+            <!-- Visual Legend -->
+            <div class="dt-legend" aria-label="Scene Color Legend">
+              <span class="dt-leg-item"><i class="dt-leg-dot" style="background:#38bdf8;"></i> Network Traffic (Devices &rarr; Gateway)</span>
+              <span class="dt-leg-item"><i class="dt-leg-dot" style="background:#10b981;"></i> Normal Verdict</span>
+              <span class="dt-leg-item"><i class="dt-leg-dot" style="background:#ef4444;"></i> Attack Verdict</span>
+              <span class="dt-leg-item"><i class="dt-leg-dot" style="background:#818cf8;"></i> Feature Extraction &amp; CNN-GRU Model</span>
+              <span class="dt-leg-item"><i class="dt-leg-dash"></i> Unmonitored Bypass / Proposed Edge Path</span>
+            </div>
+            <!-- Accessible Object Quick-Select Bar -->
+            <div class="dt-node-bar" role="tablist" aria-label="Digital Twin Components">
+              <button type="button" class="dt-node-btn" data-dt-node="camera" aria-pressed="false">Smart Camera</button>
+              <button type="button" class="dt-node-btn" data-dt-node="sensor" aria-pressed="false">Sensors</button>
+              <button type="button" class="dt-node-btn" data-dt-node="meter" aria-pressed="false">Smart Meter</button>
+              <button type="button" class="dt-node-btn" data-dt-node="industrial" aria-pressed="false">Industrial IIoT</button>
+              <button type="button" class="dt-node-btn" data-dt-node="gateway" aria-pressed="false">Gateway (Not Model)</button>
+              <button type="button" class="dt-node-btn" data-dt-node="raspberry_pi" aria-pressed="false">Raspberry Pi (Proposed)</button>
+              <button type="button" class="dt-node-btn" data-dt-node="preprocessing" aria-pressed="false">51 Features</button>
+              <button type="button" class="dt-node-btn active" data-dt-node="cnn_gru" aria-pressed="true">OUR CNN-GRU MODEL</button>
+              <button type="button" class="dt-node-btn" data-dt-node="monitoring" aria-pressed="false">Monitoring Output</button>
+            </div>
+          </div>
+
+          <aside class="dt-side">
+            <div class="dt-inspector" id="dt-inspector" aria-live="polite"></div>
+
+            <!-- Actual Backend Inference Integration -->
+            <div class="dt-live-box">
+              <div class="dt-live-head">
+                <strong>Run Live Model Demonstration</strong>
+                <span>Calls real <code>/api/predict</code></span>
+              </div>
+              <div class="dt-kind-row" role="radiogroup" aria-label="Live Packet Sample Kind">
+                <button type="button" class="dt-kind-pill" data-dt-kind="normal">Normal</button>
+                <button type="button" class="dt-kind-pill active" data-dt-kind="attack">Attack</button>
+                <button type="button" class="dt-kind-pill" data-dt-kind="any">Random Held-Out</button>
+              </div>
+              <button type="button" class="btn-primary btn-sm dt-live-btn" id="dt-run-live">
+                Run Live Model Demonstration &rarr;
+              </button>
+              <div class="dt-live-output" id="dt-live-output" style="display:none;" aria-live="polite"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
 
     <!-- 2. MAIN EDUCATIONAL SECTION: 5-STAGE IOT WORKFLOW -->
     <section id="workflow-section" class="section">
@@ -86,7 +272,8 @@
           <div>
             <span class="section-kicker">END-TO-END WORKFLOW</span>
             <h2 class="section-title">How IoT-IDS Works</h2>
-            <p class="section-sub">Follow traffic step by step from IoT devices to explainable detection. Click any stage or use the Guided Tour.</p>
+            <p class="section-sub">Follow traffic step by step from IoT devices to explainable detection. Click any
+              stage or use the Guided Tour.</p>
           </div>
           <div class="workflow-toolbar">
             <button class="btn-primary" id="btn-start-tour">
@@ -113,125 +300,170 @@
           </div>
         </div>
 
-        <!-- Horizontal 5-Stage Flow (Desktop) / Vertical Flow (Mobile) -->
+        <!-- Horizontal 3-Zone Physical Layout (Desktop) / Stacked (Mobile) -->
         <div class="iot-workflow" id="iot-workflow" role="tablist" aria-label="5-Stage IoT-IDS Workflow">
 
-          <!-- STAGE 1: IoT Environment -->
-          <button type="button" class="wf-stage active" data-stage="1" aria-pressed="true">
-            <span class="wf-step-num">STAGE 1</span>
-            <div class="wf-devices-mini" aria-hidden="true">
-              <span title="Smart Sensors"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
-                  stroke-width="1.8" fill="none">
-                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                  <line x1="12" y1="20" x2="12.01" y2="20" />
-                </svg></span>
-              <span title="Smart Cameras"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
-                  stroke-width="1.8" fill="none">
-                  <path d="M23 7l-7 5 7 5V7z" />
-                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-                </svg></span>
-              <span title="Industrial IoT"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
-                  stroke-width="1.8" fill="none">
-                  <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-                </svg></span>
-              <span title="Smart Meters"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
-                  stroke-width="1.8" fill="none">
-                  <path d="M12 14l4-4" />
-                  <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-                </svg></span>
+          <!-- ZONE 1: ON IOT NETWORK -->
+          <div class="wf-zone wf-zone-net">
+            <div class="wf-zone-head">
+              <span>1. IoT Network Side</span>
+              <span class="wf-zone-sub">No ML model runs here</span>
             </div>
-            <h3 class="wf-title">IoT Environment</h3>
-            <p class="wf-short">Smart cameras, sensors, smart meters, and industrial devices continuously generate network traffic.</p>
-            <span class="wf-tag wf-tag-concept">Traffic Source</span>
-          </button>
+            <div class="wf-zone-cards">
+              <!-- STAGE 1 -->
+              <button type="button" class="wf-stage active" data-stage="1" aria-pressed="true">
+                <span class="wf-step-num">STAGE 1</span>
+                <div class="wf-devices-mini" aria-hidden="true">
+                  <span title="Smart Sensors"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><line x1="12" y1="20" x2="12.01" y2="20" /></svg></span>
+                  <span title="Smart Cameras"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg></span>
+                  <span title="Industrial IoT"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /></svg></span>
+                  <span title="Smart Meters"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 14l4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></span>
+                </div>
+                <h3 class="wf-title">IoT Environment</h3>
+                <p class="wf-short">Smart cameras, sensors, smart meters, and industrial devices continuously generate network traffic.</p>
+                <span class="wf-tag wf-tag-concept">Devices: Sensors &amp; Cameras</span>
+              </button>
 
-          <div class="wf-connector" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </div>
-
-          <!-- STAGE 2: Network Gateway -->
-          <button type="button" class="wf-stage" data-stage="2" aria-pressed="false">
-            <span class="wf-step-num">STAGE 2</span>
-            <div class="wf-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none">
-                <rect x="2" y="14" width="20" height="6" rx="2" />
-                <path d="M6 14V6" />
-                <path d="M18 14V9" />
-                <circle cx="6" cy="4.5" r="1.5" />
-                <circle cx="18" cy="7.5" r="1.5" />
-                <line x1="6" y1="17" x2="6.01" y2="17" />
-                <line x1="10" y1="17" x2="10.01" y2="17" />
-              </svg>
-            </div>
-            <h3 class="wf-title">Network Gateway</h3>
-            <p class="wf-short">Connects IoT devices to another network, forwards or aggregates traffic, and gives a point to observe packets (does not run CNN-GRU here).</p>
-            <span class="wf-tag wf-tag-concept">Monitoring Point</span>
-          </button>
-
-          <div class="wf-connector" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </div>
-
-          <!-- STAGE 3: Feature Extraction & Preprocessing -->
-          <button type="button" class="wf-stage" data-stage="3" aria-pressed="false">
-            <span class="wf-step-num">STAGE 3</span>
-            <div class="wf-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-              </svg>
-            </div>
-            <h3 class="wf-title">Feature Extraction &amp; Preprocessing</h3>
-            <p class="wf-short">Converts traffic into 51 numerical features (<code>strict_no_mqtt</code> pipeline) scaled and formatted for the model.</p>
-            <span class="wf-tag wf-tag-real">Backend Pipeline</span>
-          </button>
-
-          <div class="wf-connector" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </div>
-
-          <!-- STAGE 4: CNN-GRU Detection Model (Visual Centerpiece) -->
-          <button type="button" class="wf-stage wf-stage-core" data-stage="4" aria-pressed="false">
-            <span class="wf-step-num">STAGE 4 · OUR DETECTION MODEL</span>
-            <div class="nn-mini-diagram" aria-hidden="true">
-              <span class="nn-layer" title="51 Features">51</span>
-              <span class="nn-wire"></span>
-              <span class="nn-layer nn-conv" title="CNN extracts patterns">CNN</span>
-              <span class="nn-wire"></span>
-              <span class="nn-layer nn-gru" title="GRU learns sequence links">GRU</span>
-              <span class="nn-wire"></span>
-              <span class="nn-layer nn-out" title="Normal or Attack">0/1</span>
-            </div>
-            <h3 class="wf-title">CNN-GRU Detection Model</h3>
-            <p class="wf-short">CNN extracts traffic patterns, GRU learns sequence relationships, and the classifier outputs Normal or Attack (79,169 params · threshold 0.59).</p>
-            <span class="wf-tag wf-tag-core">Runs in FastAPI Backend</span>
-          </button>
-
-          <div class="wf-connector" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </div>
-
-          <!-- STAGE 5: Monitoring and Explainability -->
-          <button type="button" class="wf-stage wf-stage-outcome" data-stage="5" aria-pressed="false">
-            <span class="wf-step-num">STAGE 5</span>
-            <div class="wf-branches-mini">
-              <div class="wf-branch-ok">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>Normal</span>
+              <div class="wf-connector" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
               </div>
-              <div class="wf-branch-atk">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span>Attack</span>
-              </div>
+
+              <!-- STAGE 2 -->
+              <button type="button" class="wf-stage" data-stage="2" aria-pressed="false">
+                <span class="wf-step-num">STAGE 2</span>
+                <div class="wf-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="2" y="14" width="20" height="6" rx="2" /><path d="M6 14V6" /><path d="M18 14V9" /><circle cx="6" cy="4.5" r="1.5" /><circle cx="18" cy="7.5" r="1.5" /><line x1="6" y1="17" x2="6.01" y2="17" /><line x1="10" y1="17" x2="10.01" y2="17" /></svg>
+                </div>
+                <h3 class="wf-title">Network Gateway</h3>
+                <p class="wf-short">Connects IoT devices to another network, forwards or aggregates traffic, and gives a point to observe packets.</p>
+                <span class="wf-tag wf-tag-concept">Device: Router / Gateway</span>
+              </button>
             </div>
-            <h3 class="wf-title">Monitoring &amp; Explainability</h3>
-            <p class="wf-short">Reports Normal/Attack verdict, confidence, attack probability, latency, and SHAP explanations showing top influencing features.</p>
-            <span class="wf-tag wf-tag-real">Dashboard Output</span>
-          </button>
+          </div>
+
+          <div class="wf-connector wf-connector-zone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
+          </div>
+
+          <!-- ZONE 2: OUR IDS HOST MACHINE (Feature Extraction + CNN-GRU Model Together) -->
+          <div class="wf-zone wf-zone-ids">
+            <div class="wf-zone-head">
+              <span>2. Our IoT-IDS Host (Same Machine)</span>
+              <span class="wf-zone-sub">Local PC now · Pi or Server in deployment</span>
+            </div>
+            <div class="wf-zone-cards">
+              <!-- STAGE 3 -->
+              <button type="button" class="wf-stage" data-stage="3" aria-pressed="false">
+                <span class="wf-step-num">STAGE 3</span>
+                <div class="wf-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
+                </div>
+                <h3 class="wf-title">Feature Extraction &amp; Preprocessing</h3>
+                <p class="wf-short">Runs on our IDS host before the model: converts packets into 51 numerical features (<code>strict_no_mqtt</code>).</p>
+                <span class="wf-tag wf-tag-real">Host: FastAPI Python Backend</span>
+              </button>
+
+              <div class="wf-connector" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
+              </div>
+
+              <!-- STAGE 4 -->
+              <button type="button" class="wf-stage wf-stage-core" data-stage="4" aria-pressed="false">
+                <span class="wf-step-num">STAGE 4 · OUR MODEL HERE</span>
+                <div class="nn-mini-diagram" aria-hidden="true">
+                  <span class="nn-layer" title="51 Features">51</span>
+                  <span class="nn-wire"></span>
+                  <span class="nn-layer nn-conv" title="CNN extracts patterns">CNN</span>
+                  <span class="nn-wire"></span>
+                  <span class="nn-layer nn-gru" title="GRU learns sequence links">GRU</span>
+                  <span class="nn-wire"></span>
+                  <span class="nn-layer nn-out" title="Normal or Attack">0/1</span>
+                </div>
+                <h3 class="wf-title">CNN-GRU Detection Model</h3>
+                <p class="wf-short">CNN extracts traffic patterns, GRU learns sequence links, and outputs Normal or Attack (79,169 params · thr 0.59).</p>
+                <span class="wf-tag wf-tag-core">Trained PyTorch Model Here</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-connector wf-connector-zone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
+          </div>
+
+          <!-- ZONE 3: OPERATOR SCREEN -->
+          <div class="wf-zone wf-zone-ui">
+            <div class="wf-zone-head">
+              <span>3. Dashboard</span>
+            </div>
+            <div class="wf-zone-cards">
+              <!-- STAGE 5 -->
+              <button type="button" class="wf-stage wf-stage-outcome" data-stage="5" aria-pressed="false">
+                <span class="wf-step-num">STAGE 5</span>
+                <div class="wf-branches-mini">
+                  <div class="wf-branch-ok">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+                    <span>Normal</span>
+                  </div>
+                  <div class="wf-branch-atk">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    <span>Attack</span>
+                  </div>
+                </div>
+                <h3 class="wf-title">Monitoring &amp; Explainability</h3>
+                <p class="wf-short">Shows Normal/Attack verdict, confidence, attack probability, latency, and SHAP explanations.</p>
+                <span class="wf-tag wf-tag-real">View: Web Browser UI</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Stage Details Inspector (Purpose, Input, Operation, Output) -->
         <div class="wf-inspector" id="wf-inspector" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 2B. CNN-GRU ARCHITECTURE EXPLORER -->
+    <section id="arch-explorer-section" class="section section-tight">
+      <div class="container">
+        <div class="section-header section-header-left">
+          <span class="section-kicker">MODEL INTERNALS (SIMPLE STEP-BY-STEP VIEW)</span>
+          <h2 class="section-title">How Our CNN-GRU Model Processes a Packet</h2>
+          <p class="section-sub">Click any layer below to see what enters, what operation runs, why it is needed, and what comes out (79,169 verified parameters, threshold 0.59).</p>
+        </div>
+
+        <div class="arch-flow" role="tablist" aria-label="CNN-GRU Model Layers">
+          <button type="button" class="arch-block" data-arch-block="input" aria-pressed="false">
+            <span class="arch-step">INPUT</span>
+            <strong>51 Features</strong>
+            <span>strict_no_mqtt vector</span>
+          </button>
+          <div class="arch-arr" aria-hidden="true">&rarr;</div>
+          <button type="button" class="arch-block active" data-arch-block="cnn" aria-pressed="true">
+            <span class="arch-step">PATTERN LAYER</span>
+            <strong>CNN Block</strong>
+            <span>Conv1d(1&rarr;64, k=5) + Pool</span>
+          </button>
+          <div class="arch-arr" aria-hidden="true">&rarr;</div>
+          <button type="button" class="arch-block" data-arch-block="gru" aria-pressed="false">
+            <span class="arch-step">SEQUENCE LAYER</span>
+            <strong>GRU Block</strong>
+            <span>128 hidden units</span>
+          </button>
+          <div class="arch-arr" aria-hidden="true">&rarr;</div>
+          <button type="button" class="arch-block" data-arch-block="dense" aria-pressed="false">
+            <span class="arch-step">CLASSIFIER</span>
+            <strong>Dense Head</strong>
+            <span>128 &rarr; 32 &rarr; 1 score</span>
+          </button>
+          <div class="arch-arr" aria-hidden="true">&rarr;</div>
+          <button type="button" class="arch-block" data-arch-block="decision" aria-pressed="false">
+            <span class="arch-step">VERDICT</span>
+            <strong>Normal / Attack</strong>
+            <span>Threshold 0.59</span>
+          </button>
+        </div>
+
+        <div class="wf-inspector mt-sm" id="arch-explorer-detail" aria-live="polite"></div>
       </div>
     </section>
 
@@ -241,7 +473,8 @@
         <div class="section-header section-header-left">
           <span class="section-kicker">DEPLOYMENT ARCHITECTURES</span>
           <h2 class="section-title">Where Can the Model Run?</h2>
-          <p class="section-sub">How the proposed real-world deployment options relate to our current working prototype.</p>
+          <p class="section-sub">How the proposed real-world deployment options relate to our current working prototype.
+          </p>
         </div>
 
         <div class="two-col">
@@ -250,15 +483,19 @@
               <span class="mode-badge badge-historical">A. Edge Deployment · Proposed Future Option</span>
             </div>
             <h3 class="surface-h3">Near IoT Devices (e.g., Raspberry Pi / Local Edge Computer)</h3>
-            <p class="card-text">A Raspberry Pi or another suitable edge computer can potentially host a lightweight IDS model near IoT devices. Analyzing traffic locally reduces the need to send every observation to a distant server.</p>
+            <p class="card-text">A Raspberry Pi or another suitable edge computer can potentially host a lightweight IDS
+              model near IoT devices. Analyzing traffic locally reduces the need to send every observation to a distant
+              server.</p>
             <div class="deploy-why-title">Why Raspberry Pi is relevant:</div>
             <ul class="compare-list">
               <li>Compact and relatively low power for local network placement.</li>
               <li>Can run standard Linux and Python applications (including PyTorch / FastAPI).</li>
               <li>Provides CPU and memory capacity suitable for lightweight workloads.</li>
-              <li>Actual suitability depends on the model size, memory, traffic rate, and measured inference performance.</li>
+              <li>Actual suitability depends on the model size, memory, traffic rate, and measured inference
+                performance.</li>
             </ul>
-            <p class="deploy-honesty-note">Note: We have not deployed or benchmarked this model on physical Raspberry Pi hardware yet.</p>
+            <p class="deploy-honesty-note">Note: We have not deployed or benchmarked this model on physical Raspberry Pi
+              hardware yet.</p>
           </div>
 
           <div class="surface-card surface-concept">
@@ -266,10 +503,12 @@
               <span class="mode-badge badge-historical">B. Centralized Deployment · Proposed Architecture</span>
             </div>
             <h3 class="surface-h3">Central Server or Dedicated Workstation</h3>
-            <p class="card-text">A more powerful server or monitoring workstation receives network traffic or extracted features from one or more gateways and runs intrusion detection centrally.</p>
+            <p class="card-text">A more powerful server or monitoring workstation receives network traffic or extracted
+              features from one or more gateways and runs intrusion detection centrally.</p>
             <ul class="compare-list mt-sm">
               <li>Easier to monitor multiple IoT subnetworks from one central point.</li>
-              <li>Accommodates heavier logging, historical inspection, and multi-model analysis when edge compute is constrained.</li>
+              <li>Accommodates heavier logging, historical inspection, and multi-model analysis when edge compute is
+                constrained.</li>
             </ul>
           </div>
         </div>
@@ -281,13 +520,19 @@
             <h3 class="prototype-title">Current Working Prototype</h3>
           </div>
           <div class="arch-chain">
-            <span>Dashboard Selection</span> &rarr; <span>FastAPI Backend (<code>/api/predict</code>)</span> &rarr; <span>51-Feature Preprocessing Check</span> &rarr; <span>Stage A CNN-GRU Inference (79,169 params, thr 0.59)</span> &rarr; <span>SHAP Explanation &rarr; Frontend</span>
+            <span>Dashboard Selection</span> &rarr; <span>FastAPI Backend (<code>/api/predict</code>)</span> &rarr;
+            <span>51-Feature Preprocessing Check</span> &rarr; <span>Stage A CNN-GRU Inference (79,169 params, thr
+              0.59)</span> &rarr; <span>SHAP Explanation &rarr; Frontend</span>
           </div>
           <ul class="compare-list mt-sm">
-            <li>The verified Stage A CNN-GRU checkpoint is loaded by our FastAPI backend on this development computer.</li>
-            <li>When testing a packet, the dashboard sends a held-out sample ID through the actual backend prediction API.</li>
-            <li>The backend checks preprocessing compatibility, runs CNN-GRU inference and SHAP attribution on CPU, and returns real outputs to the UI.</li>
-            <li>Raspberry Pi deployment is a possible future edge option—not an implemented hardware feature in this demo.</li>
+            <li>The verified Stage A CNN-GRU checkpoint is loaded by our FastAPI backend on this development computer.
+            </li>
+            <li>When testing a packet, the dashboard sends a held-out sample ID through the actual backend prediction
+              API.</li>
+            <li>The backend checks preprocessing compatibility, runs CNN-GRU inference and SHAP attribution on CPU, and
+              returns real outputs to the UI.</li>
+            <li>Raspberry Pi deployment is a possible future edge option—not an implemented hardware feature in this
+              demo.</li>
           </ul>
         </div>
       </div>
@@ -304,21 +549,33 @@
         <div class="two-col">
           <div class="compare-card compare-without">
             <div class="compare-head">
-              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+              </svg>
               <h3>Before Detection (Without IoT-IDS)</h3>
             </div>
-            <p class="card-text">Network traffic may contain malicious activity that is difficult to identify manually, leaving suspicious protocol flags or attack patterns unnoticed inside normal device communication.</p>
+            <p class="card-text">Network traffic may contain malicious activity that is difficult to identify manually,
+              leaving suspicious protocol flags or attack patterns unnoticed inside normal device communication.</p>
           </div>
           <div class="compare-card compare-with">
             <div class="compare-head">
-              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
               <h3>After Detection (With IoT-IDS)</h3>
             </div>
-            <p class="card-text">The IDS analyzes traffic and provides a clear <strong>Normal</strong> or <strong>Attack</strong> classification, together with prediction confidence, attack probability, and SHAP explainability showing which features drove the verdict.</p>
+            <p class="card-text">The IDS analyzes traffic and provides a clear <strong>Normal</strong> or
+              <strong>Attack</strong> classification, together with prediction confidence, attack probability, and SHAP
+              explainability showing which features drove the verdict.
+            </p>
           </div>
         </div>
         <div class="notice-banner notice-slate mt-md">
-          <strong>Scope Note:</strong> IoT-IDS provides automated classification and SHAP explanations for monitoring and investigation. It does not automatically block attacks or modify router/firewall rules.
+          <strong>Scope Note:</strong> IoT-IDS provides automated classification and SHAP explanations for monitoring
+          and investigation. It does not automatically block attacks or modify router/firewall rules.
         </div>
       </div>
     </section>
@@ -329,7 +586,8 @@
         <div class="section-header section-header-left">
           <span class="section-kicker">BENCHMARK EVIDENCE</span>
           <h2 class="section-title">Verified Stage A Summary</h2>
-          <p class="section-sub">Key measured numbers from the audited Stage A evaluation (see Results Explorer for full tables and Stage B history).</p>
+          <p class="section-sub">Key measured numbers from the audited Stage A evaluation (see Results Explorer for full
+            tables and Stage B history).</p>
         </div>
 
         <div class="metrics-grid" id="metrics-grid"></div>
@@ -337,7 +595,8 @@
         <div class="cta-banner mt-lg">
           <div>
             <h3>Test Live Predictions or Explore All Experiments</h3>
-            <p class="card-text">Run real CNN-GRU + SHAP inference on held-out packets in Live Demo, or inspect all 15 Stage A studies and Stage B exploratory snapshots.</p>
+            <p class="card-text">Run real CNN-GRU + SHAP inference on held-out packets in Live Demo, or inspect all 15
+              Stage A studies and Stage B exploratory snapshots.</p>
           </div>
           <div class="cta-actions">
             <button class="btn-primary" data-go="demo">Launch Live Demo &rarr;</button>
@@ -532,26 +791,7 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       VIEW 4: EXPLAINABILITY & AUDIT
-       ═══════════════════════════════════════════════════════════════════════ -->
-  <div id="view-audit" class="view-pane">
-    <section class="section section-page-top">
-      <div class="container">
-        <div class="section-header">
-          <span class="mode-badge badge-verified">LEAKAGE AUDIT &amp; RETRAINING XAI PROOF</span>
-          <h2 class="section-title mt-sm">Shortcut Auditing, Detection Ceiling &amp; SHAP Fidelity</h2>
-          <p class="section-sub">How shortcut removal exposed the true 0.858 ceiling and why retraining-based ablation
-            proves SHAP faithfulness over naive zeroing.</p>
-        </div>
-
-        <div class="audit-grid" id="audit-grid"></div>
-        <div class="audit-grid mt-lg" id="fidelity-grid"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       VIEW 5: METHODOLOGY
+       VIEW 4: METHODOLOGY & VERIFIED EVIDENCE
        ═══════════════════════════════════════════════════════════════════════ -->
   <div id="view-about" class="view-pane">
     <section class="section section-page-top">
@@ -597,6 +837,8 @@
               Patel (23BIT144) &amp; Tapan Patel (23BIT158) · Guide: Dr. Devlina Adhikari.</p>
           </div>
         </div>
+
+        <div class="audit-grid mt-lg" id="about-evidence-grid"></div>
       </div>
     </section>
   </div>
@@ -610,8 +852,6 @@
         Explainable Hybrid Deep Learning for IoT Intrusion Detection
       </div>
       <div class="footer-right">
-        <a href="/pipeline" class="footer-link">Pipeline Monitor</a>
-        <span class="footer-sep">·</span>
         <span>Stage A Binary Demo Ready</span>
       </div>
     </div>
@@ -625,6 +865,8 @@
     </div>
   </div>
 
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/digital_twin.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/predict.js"></script>
 </body>
