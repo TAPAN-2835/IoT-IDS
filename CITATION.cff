@@ -1,8 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software or methodology, please cite it as below."
 authors:
-- family-names: "YOUR_LAST_NAME"
-  given-names: "YOUR_FIRST_NAME"
+- family-names: "Patel"
+  given-names: "Anish"
+  alias: "23BIT144"
+- family-names: "Patel"
+  given-names: "Tapan"
+  alias: "23BIT158"
 title: "Auditing Shortcut Learning in IoT Intrusion Detection"
 version: 1.0.0
 date-released: 2026-10-06
